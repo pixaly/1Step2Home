@@ -10,6 +10,7 @@ import {
   Send,
   ShieldCheck,
 } from 'lucide-react';
+import { detectExtendedPii } from '../utils/navigatorLogic';
 import {
   StepGuideResponse,
   StepGuideTurn,
@@ -39,7 +40,11 @@ const QA_SUGGESTIONS = [
   'Who helps pay for my security deposit after a unit match?',
 ];
 
-export function StepGuideAssistant() {
+interface StepGuideAssistantProps {
+  strictPiiGuard?: boolean;
+}
+
+export function StepGuideAssistant({ strictPiiGuard = true }: StepGuideAssistantProps) {
   const [mode, setMode] = useState<AssistantMode>('navigator');
 
   // Step-by-Step Guide state
@@ -71,6 +76,14 @@ export function StepGuideAssistant() {
   ) => {
     const trimmed = message.trim();
     if (!trimmed || isStepLoading) return;
+
+    const piiCheck = detectExtendedPii(trimmed, strictPiiGuard);
+    if (piiCheck.hasPii) {
+      setStepError(
+        `Privacy block: Please remove the ${piiCheck.reasons.join(' and ')} before sending. Enter sensitive details only on portal.scchousingauthority.org.`
+      );
+      return;
+    }
 
     setStepError(null);
     setLastFailedTurn(null);
@@ -173,6 +186,14 @@ export function StepGuideAssistant() {
   const submitQaQuestion = async (rawQuestion: string) => {
     const trimmed = rawQuestion.trim();
     if (!trimmed || isQaLoading) return;
+
+    const piiCheck = detectExtendedPii(trimmed, strictPiiGuard);
+    if (piiCheck.hasPii) {
+      setQaError(
+        `Privacy block: Please remove the ${piiCheck.reasons.join(' and ')} before sending. Enter sensitive details only on portal.scchousingauthority.org.`
+      );
+      return;
+    }
 
     setQaError(null);
     const nextHistory = [...qaMessages, { role: 'user' as const, text: trimmed }];
@@ -295,7 +316,7 @@ export function StepGuideAssistant() {
       </div>
 
       {mode === 'navigator' ? (
-        <CommunityNavigatorChat />
+        <CommunityNavigatorChat strictPiiGuard={strictPiiGuard} />
       ) : mode === 'step-guide' ? (
         <div className="space-y-4">
           {!activeGoal ? (

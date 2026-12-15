@@ -3,7 +3,7 @@ import { AlertCircle, RotateCcw, Send } from 'lucide-react';
 import {
   ChatMessage,
   NAVIGATOR_PHASES,
-  detectSensitivePii,
+  detectExtendedPii,
   inferNavigatorPhase,
 } from '../utils/navigatorLogic';
 import { LinkedText } from './LinkedText';
@@ -21,7 +21,13 @@ const QUICK_REPLIES = [
   'Jump to Phase 4: HCV and PBV list order',
 ];
 
-export function CommunityNavigatorChat() {
+interface CommunityNavigatorChatProps {
+  strictPiiGuard?: boolean;
+}
+
+export function CommunityNavigatorChat({
+  strictPiiGuard = true,
+}: CommunityNavigatorChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_NAVIGATOR_MESSAGE]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -72,7 +78,7 @@ export function CommunityNavigatorChat() {
     const trimmed = rawText.trim();
     if (!trimmed || isLoading) return;
 
-    const piiCheck = detectSensitivePii(trimmed);
+    const piiCheck = detectExtendedPii(trimmed, strictPiiGuard);
     if (piiCheck.hasPii) {
       setPiiWarning(
         `Privacy block: Please delete the ${piiCheck.reasons.join(' and ')} before sending. Enter sensitive details only on the official portal.scchousingauthority.org website.`

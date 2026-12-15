@@ -6,6 +6,7 @@ import {
   FolderOpen,
   Home,
   Laptop,
+  Monitor,
   ShieldAlert,
   ShieldCheck,
   Volume2,
@@ -17,6 +18,7 @@ interface HeaderNavProps {
   activePage: ActivePage;
   isVoiceActive: boolean;
   isCloudSynced: boolean;
+  isSharedDeviceMode: boolean;
   onSelectPage: (page: ActivePage) => void;
   onToggleVoice: () => void;
   onOpenPrivacy: () => void;
@@ -76,6 +78,7 @@ export function HeaderNav({
   activePage,
   isVoiceActive,
   isCloudSynced,
+  isSharedDeviceMode,
   onSelectPage,
   onToggleVoice,
   onOpenPrivacy,
@@ -112,7 +115,7 @@ export function HeaderNav({
             <span>1Step2Home</span>
           </button>
 
-          {/* Right: Voice Toggle & Privacy Modal Button */}
+          {/* Right: Voice Toggle & Privacy/Security Settings Button */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
@@ -135,14 +138,26 @@ export function HeaderNav({
             <button
               type="button"
               onClick={onOpenPrivacy}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap"
+              className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border transition-colors whitespace-nowrap ${
+                isSharedDeviceMode
+                  ? 'border-[#FCD34D] bg-[#FFFBEB] text-[#92400E] hover:bg-[#FEF3C7]'
+                  : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC]'
+              }`}
             >
-              {isCloudSynced ? (
+              {isSharedDeviceMode ? (
+                <Monitor className="w-4 h-4 text-[#B45309] shrink-0" aria-hidden="true" />
+              ) : isCloudSynced ? (
                 <Cloud className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
               ) : (
                 <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
               )}
-              <span>{isCloudSynced ? 'Synced' : 'Sync & Privacy'}</span>
+              <span>
+                {isSharedDeviceMode
+                  ? 'Shared Device'
+                  : isCloudSynced
+                    ? 'Synced · Privacy'
+                    : 'Privacy & Security'}
+              </span>
             </button>
           </div>
         </div>

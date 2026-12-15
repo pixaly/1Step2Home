@@ -154,9 +154,50 @@ function parseApiError(err: unknown, fallbackMessage: string): { status: number;
   return { status, message };
 }
 
+const AI_RATE_LIMIT_WINDOW_MS = 60_000;
+const AI_RATE_LIMIT_MAX_REQUESTS = 30;
+const aiRequestTimestamps = new Map<string, number[]>();
+
+function isRateLimited(clientKey: string): boolean {
+  const now = Date.now();
+  const windowStart = now - AI_RATE_LIMIT_WINDOW_MS;
+  const recent = (aiRequestTimestamps.get(clientKey) ?? []).filter((ts) => ts > windowStart);
+  if (recent.length >= AI_RATE_LIMIT_MAX_REQUESTS) {
+    aiRequestTimestamps.set(clientKey, recent);
+    return true;
+  }
+  recent.push(now);
+  aiRequestTimestamps.set(clientKey, recent);
+  // Prevent unbounded map growth under rotating IPs
+  if (aiRequestTimestamps.size > 1000) {
+    for (const [key, timestamps] of aiRequestTimestamps.entries()) {
+      if (timestamps.every((ts) => ts <= windowStart)) {
+        aiRequestTimestamps.delete(key);
+      }
+    }
+  }
+  return false;
+}
+
+const PII_BLOCK_ERROR =
+  'For your privacy, please remove any SSN, date of birth, or password. Enter those details only on the official portal.scchousingauthority.org site.';
+
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '1mb' }));
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '256kb' }));
+
+  // Iframe-safe HTTP security headers
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (req.path.startsWith('/api/')) {
+      res.setHeader('Cache-Control', 'no-store');
+    }
+    next();
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
@@ -164,6 +205,11 @@ async function startServer() {
 
   app.post('/api/step-guide', async (req, res) => {
     try {
+      if (isRateLimited(req.ip || 'unknown')) {
+        res.status(429).json({ error: 'Too many requests. Please wait a minute and try again.' });
+        return;
+      }
+
       const { message, history } = req.body as {
         message?: unknown;
         history?: unknown;
@@ -175,6 +221,11 @@ async function startServer() {
       }
 
       const trimmedMessage = message.trim().slice(0, 1500);
+      if (detectSensitivePii(trimmedMessage).hasPii) {
+        res.status(400).json({ error: PII_BLOCK_ERROR });
+        return;
+      }
+
       const sanitizedHistory = sanitizeStepHistory(history);
       const ai = getAiClient();
 
@@ -208,6 +259,11 @@ async function startServer() {
 
   app.post('/api/advocate-assistant', async (req, res) => {
     try {
+      if (isRateLimited(req.ip || 'unknown')) {
+        res.status(429).json({ error: 'Too many requests. Please wait a minute and try again.' });
+        return;
+      }
+
       const { question, history } = req.body as {
         question?: unknown;
         history?: ChatTurn[];
@@ -219,6 +275,11 @@ async function startServer() {
       }
 
       const trimmedQuestion = question.trim().slice(0, 1500);
+      if (detectSensitivePii(trimmedQuestion).hasPii) {
+        res.status(400).json({ error: PII_BLOCK_ERROR });
+        return;
+      }
+
       const ai = getAiClient();
 
       const recentTurns = Array.isArray(history)
@@ -266,6 +327,11 @@ async function startServer() {
 
   app.post('/api/chat', async (req, res) => {
     try {
+      if (isRateLimited(req.ip || 'unknown')) {
+        res.status(429).json({ error: 'Too many requests. Please wait a minute and try again.' });
+        return;
+      }
+
       const { messages } = req.body as { messages?: unknown };
       const sanitizedMessages = sanitizeChatMessages(messages);
 
@@ -280,10 +346,7 @@ async function startServer() {
       if (lastUserMessage) {
         const piiCheck = detectSensitivePii(lastUserMessage.text);
         if (piiCheck.hasPii) {
-          res.status(400).json({
-            error:
-              'For your privacy, please remove any SSN, date of birth, or password. Enter those details only on the official portal.scchousingauthority.org site.',
-          });
+          res.status(400).json({ error: PII_BLOCK_ERROR });
           return;
         }
       }

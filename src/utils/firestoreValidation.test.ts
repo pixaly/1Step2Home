@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  DEFAULT_PRIVACY_SETTINGS,
   MAX_COMPLETED_STEPS,
   MAX_HANDOFF_CHECKS,
   NOTE_BODY_MAX,
   NOTE_TITLE_MAX,
   createSafeNoteId,
   isValidFirestoreId,
+  maskEmailAddress,
   mergeUserProgress,
+  sanitizePrivacySettings,
   sanitizeUserProgress,
   validateWorkflowNoteDraft,
 } from './firestoreValidation';
+import { detectExtendedPii } from './navigatorLogic';
 
 test('isValidFirestoreId enforces blueprint regex and length limits', () => {
   assert.equal(isValidFirestoreId('user_123-ABC'), true);
@@ -87,4 +91,53 @@ test('validateWorkflowNoteDraft enforces lengths and blocks PII', () => {
     category: 'handoff',
   });
   assert.equal(ssnBlocked.ok, false);
+
+  const strictEmailBlocked = validateWorkflowNoteDraft(
+    {
+      title: 'Follow up',
+      body: 'Email resident at jane.doe@example.com tomorrow',
+      category: 'handoff',
+    },
+    true
+  );
+  assert.equal(strictEmailBlocked.ok, false);
+});
+
+test('sanitizePrivacySettings enforces allowlisted autoLockMinutes and boolean defaults', () => {
+  assert.deepEqual(sanitizePrivacySettings(undefined), DEFAULT_PRIVACY_SETTINGS);
+  assert.deepEqual(
+    sanitizePrivacySettings({
+      cloudSyncEnabled: false,
+      sharedDeviceMode: true,
+      strictPiiGuard: false,
+      maskEmailInUi: true,
+      autoLockMinutes: 5,
+    }),
+    {
+      cloudSyncEnabled: false,
+      sharedDeviceMode: true,
+      strictPiiGuard: false,
+      maskEmailInUi: true,
+      autoLockMinutes: 5,
+    }
+  );
+  // Invalid autoLockMinutes falls back to default (15)
+  const sanitizedInvalid = sanitizePrivacySettings({
+    autoLockMinutes: 99 as never,
+  });
+  assert.equal(sanitizedInvalid.autoLockMinutes, 15);
+});
+
+test('maskEmailAddress obscures local part while preserving domain', () => {
+  assert.equal(maskEmailAddress('1step2home@gmail.com'), '1s***@gmail.com');
+  assert.equal(maskEmailAddress('a@example.org'), 'a***@example.org');
+  assert.equal(maskEmailAddress(''), '');
+});
+
+test('detectExtendedPii blocks personal contact/HMIS data in strict mode while allowing official hotlines', () => {
+  assert.equal(detectExtendedPii('Call WeHOPE at 650-330-8000 or ce@homefirstservices.org', true).hasPii, false);
+  assert.equal(detectExtendedPii('My phone is 408-555-0199', true).hasPii, true);
+  assert.equal(detectExtendedPii('HMIS ID: 98421', true).hasPii, true);
+  assert.equal(detectExtendedPii('1234 Oak Street Apt 4', true).hasPii, true);
+  assert.equal(detectExtendedPii('My phone is 408-555-0199', false).hasPii, false);
 });

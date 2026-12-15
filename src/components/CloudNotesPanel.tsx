@@ -20,6 +20,7 @@ interface CloudNotesPanelProps {
   authReady: boolean;
   user: User | null;
   progress: UserProgressData;
+  strictPiiGuard?: boolean;
   onSignIn: () => Promise<void>;
   isSigningIn: boolean;
 }
@@ -47,6 +48,7 @@ export function CloudNotesPanel({
   authReady,
   user,
   progress,
+  strictPiiGuard = true,
   onSignIn,
   isSigningIn,
 }: CloudNotesPanelProps) {
@@ -105,7 +107,12 @@ export function CloudNotesPanel({
     setIsSaving(true);
 
     try {
-      const created = await createWorkflowNote(uid, { title, body, category }, progress);
+      const created = await createWorkflowNote(
+        uid,
+        { title, body, category },
+        progress,
+        strictPiiGuard
+      );
       setNotes((prev) => [created, ...prev].slice(0, 25));
       setTitle('');
       setBody('');

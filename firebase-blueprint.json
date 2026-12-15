@@ -108,6 +108,61 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "UserPrivacySettings": {
+      "title": "UserPrivacySettings",
+      "description": "Zero-PII per-user privacy and security preferences synced across sessions for a signed-in 1Step2Home user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the settings owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cloudSyncEnabled": {
+          "type": "boolean",
+          "description": "Whether automatic Firestore checklist sync is enabled for this signed-in user."
+        },
+        "sharedDeviceMode": {
+          "type": "boolean",
+          "description": "Whether public/shared kiosk hygiene mode is active (no localStorage checklist persistence, masked UI)."
+        },
+        "strictPiiGuard": {
+          "type": "boolean",
+          "description": "Whether extended client-side Zero-PII screening (emails, phone numbers, street addresses, HMIS IDs) is enforced."
+        },
+        "maskEmailInUi": {
+          "type": "boolean",
+          "description": "Whether the signed-in email address is visually masked in the interface."
+        },
+        "autoLockMinutes": {
+          "type": "integer",
+          "description": "Inactivity auto-lock duration in minutes for partner staff workspaces (0 disables auto-lock).",
+          "enum": [0, 5, 15, 30]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when privacy settings were first saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when privacy settings were last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "cloudSyncEnabled",
+        "sharedDeviceMode",
+        "strictPiiGuard",
+        "maskEmailInUi",
+        "autoLockMinutes",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -122,6 +177,12 @@
         "$ref": "#/entities/WorkflowNote"
       },
       "description": "Per-user Zero-PII housing pathway notes subcollection gated by the parent userProgress document."
+    },
+    "/userPrivacySettings/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivacySettings"
+      },
+      "description": "Per-user privacy and security preferences document keyed by Firebase Auth UID."
     }
   }
 }

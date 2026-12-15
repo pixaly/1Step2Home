@@ -113,6 +113,65 @@ function evaluateWorkflowNoteUpdate(
   return 'ALLOW';
 }
 
+interface SimulatedPrivacySettingsDoc {
+  userId: string;
+  cloudSyncEnabled: unknown;
+  sharedDeviceMode: unknown;
+  strictPiiGuard: unknown;
+  maskEmailInUi: unknown;
+  autoLockMinutes: unknown;
+  createdAt: string;
+  updatedAt: string;
+  [extra: string]: unknown;
+}
+
+const VALID_AUTO_LOCK = new Set([0, 5, 15, 30]);
+
+function evaluatePrivacySettingsWrite(
+  auth: SimulatedAuth | null,
+  docId: string,
+  data: SimulatedPrivacySettingsDoc,
+  existing?: SimulatedPrivacySettingsDoc
+): 'ALLOW' | 'PERMISSION_DENIED' {
+  if (!auth || !auth.emailVerified || auth.uid !== docId) return 'PERMISSION_DENIED';
+  if (!VALID_ID_REGEX.test(docId)) return 'PERMISSION_DENIED';
+  const allowedKeys = new Set([
+    'userId',
+    'cloudSyncEnabled',
+    'sharedDeviceMode',
+    'strictPiiGuard',
+    'maskEmailInUi',
+    'autoLockMinutes',
+    'createdAt',
+    'updatedAt',
+  ]);
+  const keys = Object.keys(data);
+  if (keys.length !== allowedKeys.size || keys.some((k) => !allowedKeys.has(k))) {
+    return 'PERMISSION_DENIED';
+  }
+  if (data.userId !== docId || data.userId !== auth.uid) return 'PERMISSION_DENIED';
+  if (
+    typeof data.cloudSyncEnabled !== 'boolean' ||
+    typeof data.sharedDeviceMode !== 'boolean' ||
+    typeof data.strictPiiGuard !== 'boolean' ||
+    typeof data.maskEmailInUi !== 'boolean'
+  ) {
+    return 'PERMISSION_DENIED';
+  }
+  if (typeof data.autoLockMinutes !== 'number' || !VALID_AUTO_LOCK.has(data.autoLockMinutes)) {
+    return 'PERMISSION_DENIED';
+  }
+  if (!existing) {
+    if (data.createdAt !== SERVER_TIME || data.updatedAt !== SERVER_TIME) return 'PERMISSION_DENIED';
+  } else {
+    if (data.userId !== existing.userId || data.createdAt !== existing.createdAt) {
+      return 'PERMISSION_DENIED';
+    }
+    if (data.updatedAt !== SERVER_TIME) return 'PERMISSION_DENIED';
+  }
+  return 'ALLOW';
+}
+
 test('Firestore rules file contains mandatory Eight Pillars security primitives', () => {
   const source = loadRulesSource();
   assert.match(source, /rules_version = '2';/);
@@ -120,6 +179,8 @@ test('Firestore rules file contains mandatory Eight Pillars security primitives'
   assert.match(source, /request\.auth\.token\.email_verified == true/);
   assert.match(source, /function isValidUserProgress\(data, userId\)/);
   assert.match(source, /function isValidWorkflowNote\(data, userId\)/);
+  assert.match(source, /function isValidUserPrivacySettings\(data, userId\)/);
+  assert.match(source, /match \/userPrivacySettings\/\{userId\}/);
   assert.match(source, /function parentProgressExists\(userId\)/);
   assert.match(source, /existing\(\)\.status == 'active'/);
   assert.match(source, /incoming\(\)\.createdAt == request\.time/);
@@ -259,9 +320,50 @@ test('Dirty Dozen adversarial payloads all return PERMISSION_DENIED', () => {
     'PERMISSION_DENIED'
   );
 
-  // Valid create succeeds
+  // UserPrivacySettings adversarial payloads
+  const validPrivacy: SimulatedPrivacySettingsDoc = {
+    userId: 'userA',
+    cloudSyncEnabled: true,
+    sharedDeviceMode: false,
+    strictPiiGuard: true,
+    maskEmailInUi: false,
+    autoLockMinutes: 15,
+    createdAt: SERVER_TIME,
+    updatedAt: SERVER_TIME,
+  };
+
+  assert.equal(evaluatePrivacySettingsWrite(null, 'userA', validPrivacy), 'PERMISSION_DENIED');
+  assert.equal(
+    evaluatePrivacySettingsWrite({ uid: 'userA', emailVerified: true }, 'userA', {
+      ...validPrivacy,
+      autoLockMinutes: 999,
+    }),
+    'PERMISSION_DENIED'
+  );
+  assert.equal(
+    evaluatePrivacySettingsWrite({ uid: 'userA', emailVerified: true }, 'userA', {
+      ...validPrivacy,
+      isAdmin: true,
+    }),
+    'PERMISSION_DENIED'
+  );
+  assert.equal(
+    evaluatePrivacySettingsWrite(
+      { uid: 'userA', emailVerified: true },
+      'userA',
+      { ...validPrivacy, createdAt: '2020-01-01T00:00:00Z', updatedAt: SERVER_TIME },
+      { ...validPrivacy, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
+    ),
+    'PERMISSION_DENIED'
+  );
+
+  // Valid creates succeed
   assert.equal(
     evaluateUserProgressCreate({ uid: 'userA', emailVerified: true }, 'userA', validPayload),
+    'ALLOW'
+  );
+  assert.equal(
+    evaluatePrivacySettingsWrite({ uid: 'userA', emailVerified: true }, 'userA', validPrivacy),
     'ALLOW'
   );
 });

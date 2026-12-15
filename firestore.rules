@@ -112,6 +112,41 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidUserPrivacySettings(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'cloudSyncEnabled',
+          'sharedDeviceMode',
+          'strictPiiGuard',
+          'maskEmailInUi',
+          'autoLockMinutes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'cloudSyncEnabled',
+          'sharedDeviceMode',
+          'strictPiiGuard',
+          'maskEmailInUi',
+          'autoLockMinutes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.cloudSyncEnabled is bool
+        && data.sharedDeviceMode is bool
+        && data.strictPiiGuard is bool
+        && data.maskEmailInUi is bool
+        && data.autoLockMinutes is int
+        && data.autoLockMinutes in [0, 5, 15, 30]
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Master Gate lookup (keyed on parent userId, evaluated after auth & static validation)
     function parentProgressExists(userId) {
       return exists(/databases/$(database)/documents/userProgress/$(userId))
@@ -194,6 +229,38 @@ service cloud.firestore {
           && isValidId(noteId)
           && parentProgressExists(userId);
       }
+    }
+
+    // --- Collection: /userPrivacySettings/{userId} ---
+    match /userPrivacySettings/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPrivacySettings(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPrivacySettings(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: UpdatePrivacySettings
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'cloudSyncEnabled',
+            'sharedDeviceMode',
+            'strictPiiGuard',
+            'maskEmailInUi',
+            'autoLockMinutes',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
     }
   }
 }

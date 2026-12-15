@@ -1,4 +1,4 @@
-import { detectSensitivePii } from './navigatorLogic';
+import { detectExtendedPii } from './navigatorLogic';
 
 // Validation constants synchronized verbatim with firebase-blueprint.json & firestore.rules
 export const VALID_ID_REGEX = /^[a-zA-Z0-9_\-]+$/;
@@ -21,6 +21,25 @@ export type WorkflowNoteCategory = (typeof NOTE_CATEGORIES)[number];
 
 export const NOTE_STATUSES = ['active', 'archived'] as const;
 export type WorkflowNoteStatus = (typeof NOTE_STATUSES)[number];
+
+export const AUTO_LOCK_OPTIONS = [0, 5, 15, 30] as const;
+export type AutoLockMinutes = (typeof AUTO_LOCK_OPTIONS)[number];
+
+export interface UserPrivacySettings {
+  cloudSyncEnabled: boolean;
+  sharedDeviceMode: boolean;
+  strictPiiGuard: boolean;
+  maskEmailInUi: boolean;
+  autoLockMinutes: AutoLockMinutes;
+}
+
+export const DEFAULT_PRIVACY_SETTINGS: UserPrivacySettings = {
+  cloudSyncEnabled: true,
+  sharedDeviceMode: false,
+  strictPiiGuard: true,
+  maskEmailInUi: false,
+  autoLockMinutes: 15,
+};
 
 export interface UserProgressData {
   completedSteps: number[];
@@ -54,6 +73,52 @@ export function isValidFirestoreId(id: string): boolean {
     id.length <= MAX_ID_LENGTH &&
     VALID_ID_REGEX.test(id)
   );
+}
+
+export function sanitizePrivacySettings(
+  input: Partial<UserPrivacySettings> | null | undefined
+): UserPrivacySettings {
+  const autoLockCandidate = input?.autoLockMinutes;
+  const autoLockMinutes: AutoLockMinutes =
+    typeof autoLockCandidate === 'number' &&
+    (AUTO_LOCK_OPTIONS as readonly number[]).includes(autoLockCandidate)
+      ? (autoLockCandidate as AutoLockMinutes)
+      : DEFAULT_PRIVACY_SETTINGS.autoLockMinutes;
+
+  return {
+    cloudSyncEnabled:
+      typeof input?.cloudSyncEnabled === 'boolean'
+        ? input.cloudSyncEnabled
+        : DEFAULT_PRIVACY_SETTINGS.cloudSyncEnabled,
+    sharedDeviceMode:
+      typeof input?.sharedDeviceMode === 'boolean'
+        ? input.sharedDeviceMode
+        : DEFAULT_PRIVACY_SETTINGS.sharedDeviceMode,
+    strictPiiGuard:
+      typeof input?.strictPiiGuard === 'boolean'
+        ? input.strictPiiGuard
+        : DEFAULT_PRIVACY_SETTINGS.strictPiiGuard,
+    maskEmailInUi:
+      typeof input?.maskEmailInUi === 'boolean'
+        ? input.maskEmailInUi
+        : DEFAULT_PRIVACY_SETTINGS.maskEmailInUi,
+    autoLockMinutes,
+  };
+}
+
+export function serializePrivacyFingerprint(settings: UserPrivacySettings): string {
+  return JSON.stringify(sanitizePrivacySettings(settings));
+}
+
+export function maskEmailAddress(email: string | null | undefined): string {
+  if (!email) return '';
+  const trimmed = email.trim();
+  const atIndex = trimmed.indexOf('@');
+  if (atIndex <= 0) return '***';
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1);
+  const visiblePrefix = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+  return `${visiblePrefix}***@${domain}`;
 }
 
 function sanitizeIntArray(values: unknown, maxLen: number): number[] {
@@ -118,7 +183,8 @@ export function mergeUserProgress(
 }
 
 export function validateWorkflowNoteDraft(
-  draft: WorkflowNoteDraft
+  draft: WorkflowNoteDraft,
+  strictPiiGuard = true
 ): { ok: true; value: WorkflowNoteDraft } | { ok: false; error: string } {
   const title = draft.title.trim();
   const body = draft.body.trim();
@@ -139,13 +205,13 @@ export function validateWorkflowNoteDraft(
     return { ok: false, error: 'Please select a valid note category.' };
   }
 
-  const piiTitle = detectSensitivePii(title);
-  const piiBody = detectSensitivePii(body);
+  const piiTitle = detectExtendedPii(title, strictPiiGuard);
+  const piiBody = detectExtendedPii(body, strictPiiGuard);
   if (piiTitle.hasPii || piiBody.hasPii) {
+    const reasons = Array.from(new Set([...piiTitle.reasons, ...piiBody.reasons]));
     return {
       ok: false,
-      error:
-        'Zero-PII protection: remove any SSN, date of birth, or password before saving a note. Enter personal identifiers only on portal.scchousingauthority.org.',
+      error: `Zero-PII protection: remove any ${reasons.join(' or ')} before saving a note. Enter personal identifiers only on portal.scchousingauthority.org.`,
     };
   }
 

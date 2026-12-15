@@ -51,6 +51,22 @@ export interface PiiDetectionResult {
 const SSN_PATTERN = /\b\d{3}[-\s]\d{2}[-\s]\d{4}\b|\b\d{9}\b/;
 const DOB_PATTERN = /\b(date of birth|dob\s*[:=]|born\s+on\s+\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\b/i;
 const PASSWORD_PATTERN = /\b(my\s+password\s+is|password\s*[:=]|passcode\s*[:=]|pin\s+is\s+\d{4,})\b/i;
+const EMAIL_PATTERN = /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g;
+const PHONE_PATTERN = /\b(?:\+?1[-\s.]?)?(?:\(\d{3}\)|\d{3})[-\s.]\d{3}[-\s.]\d{4}\b/g;
+const HMIS_ID_PATTERN = /\b(hmis\s*(?:id|#|number)\s*[:=#]?\s*[a-z0-9-]+|client\s*(?:id|#)\s*[:=#]?\s*[a-z0-9-]+|case\s*(?:id|#|number)\s*[:=#]?\s*[a-z0-9-]+)\b/i;
+const STREET_ADDRESS_PATTERN = /\b\d{2,5}\s+[A-Za-z0-9.\s]{2,30}\s+(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pl|Place)\b(?:\s*(?:#|Apt|Unit)\s*[A-Za-z0-9-]+)?/i;
+
+const PUBLIC_OFFICIAL_EMAILS = new Set(['ce@homefirstservices.org']);
+const PUBLIC_OFFICIAL_PHONES = new Set([
+  '6503308000',
+  '4084022402',
+  '4082758770',
+  '4085392100',
+  '4083852400',
+  '8665425480',
+  '4082430222',
+  '4087384321',
+]);
 
 export function detectSensitivePii(text: string): PiiDetectionResult {
   const reasons: string[] = [];
@@ -63,6 +79,45 @@ export function detectSensitivePii(text: string): PiiDetectionResult {
   if (PASSWORD_PATTERN.test(text)) {
     reasons.push('portal password or PIN');
   }
+  return {
+    hasPii: reasons.length > 0,
+    reasons,
+  };
+}
+
+export function detectExtendedPii(text: string, strict = true): PiiDetectionResult {
+  const base = detectSensitivePii(text);
+  if (!strict) {
+    return base;
+  }
+
+  const reasons = [...base.reasons];
+
+  const emailMatches = text.match(EMAIL_PATTERN) ?? [];
+  const hasPersonalEmail = emailMatches.some(
+    (email) => !PUBLIC_OFFICIAL_EMAILS.has(email.toLowerCase())
+  );
+  if (hasPersonalEmail) {
+    reasons.push('personal email address');
+  }
+
+  const phoneMatches = text.match(PHONE_PATTERN) ?? [];
+  const hasPersonalPhone = phoneMatches.some((raw) => {
+    const digits = raw.replace(/\D/g, '').slice(-10);
+    return digits.length === 10 && !PUBLIC_OFFICIAL_PHONES.has(digits);
+  });
+  if (hasPersonalPhone) {
+    reasons.push('personal phone number');
+  }
+
+  if (HMIS_ID_PATTERN.test(text)) {
+    reasons.push('HMIS or client case ID');
+  }
+
+  if (STREET_ADDRESS_PATTERN.test(text)) {
+    reasons.push('street address');
+  }
+
   return {
     hasPii: reasons.length > 0,
     reasons,

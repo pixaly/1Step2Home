@@ -54,6 +54,7 @@ interface AdvocateViewProps {
   authReady: boolean;
   firebaseUser: User | null;
   progress: UserProgressData;
+  strictPiiGuard: boolean;
   onSignInWithGoogle: () => Promise<void>;
   isSigningIn: boolean;
 }
@@ -91,6 +92,7 @@ export function AdvocateView({
   authReady,
   firebaseUser,
   progress,
+  strictPiiGuard,
   onSignInWithGoogle,
   isSigningIn,
 }: AdvocateViewProps) {
@@ -285,7 +287,7 @@ export function AdvocateView({
 
       {/* AI Housing Pathway Assistant + Pre-Intake Screener */}
       <div className="grid lg:grid-cols-12 gap-8 items-start">
-        <StepGuideAssistant />
+        <StepGuideAssistant strictPiiGuard={strictPiiGuard} />
 
         {/* Zero-PII SCCHA Pre-Intake Screener */}
         <section className="lg:col-span-6 min-w-0 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-5">
@@ -503,6 +505,7 @@ export function AdvocateView({
         authReady={authReady}
         user={firebaseUser}
         progress={progress}
+        strictPiiGuard={strictPiiGuard}
         onSignIn={onSignInWithGoogle}
         isSigningIn={isSigningIn}
       />

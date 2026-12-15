@@ -16,6 +16,7 @@ import {
 import { OperationType, db, handleFirestoreError } from '../firebase';
 import {
   NOTE_CATEGORIES,
+  UserPrivacySettings,
   UserProgressData,
   WorkflowNoteCategory,
   WorkflowNoteDraft,
@@ -24,6 +25,7 @@ import {
   createSafeNoteId,
   isValidFirestoreId,
   mergeUserProgress,
+  sanitizePrivacySettings,
   sanitizeUserProgress,
   serializeProgressFingerprint,
   validateWorkflowNoteDraft,
@@ -45,6 +47,76 @@ function parseNoteCategory(val: unknown): WorkflowNoteCategory {
 
 function parseNoteStatus(val: unknown): WorkflowNoteStatus {
   return val === 'archived' ? 'archived' : 'active';
+}
+
+export async function fetchPrivacySettings(uid: string): Promise<UserPrivacySettings | null> {
+  if (!isValidFirestoreId(uid)) {
+    throw new Error('Invalid user identifier.');
+  }
+
+  const docPath = `userPrivacySettings/${uid}`;
+  const docRef = doc(db, 'userPrivacySettings', uid);
+
+  try {
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return null;
+    return sanitizePrivacySettings(snap.data() as Partial<UserPrivacySettings>);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, docPath);
+  }
+}
+
+export async function savePrivacySettingsToCloud(
+  uid: string,
+  settings: UserPrivacySettings
+): Promise<UserPrivacySettings> {
+  if (!isValidFirestoreId(uid)) {
+    throw new Error('Invalid user identifier.');
+  }
+
+  const docPath = `userPrivacySettings/${uid}`;
+  const docRef = doc(db, 'userPrivacySettings', uid);
+  const clean = sanitizePrivacySettings(settings);
+
+  let snap;
+  try {
+    snap = await getDoc(docRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, docPath);
+  }
+
+  if (!snap.exists()) {
+    try {
+      await setDoc(docRef, {
+        userId: uid,
+        cloudSyncEnabled: clean.cloudSyncEnabled,
+        sharedDeviceMode: clean.sharedDeviceMode,
+        strictPiiGuard: clean.strictPiiGuard,
+        maskEmailInUi: clean.maskEmailInUi,
+        autoLockMinutes: clean.autoLockMinutes,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, docPath);
+    }
+    return clean;
+  }
+
+  try {
+    await updateDoc(docRef, {
+      cloudSyncEnabled: clean.cloudSyncEnabled,
+      sharedDeviceMode: clean.sharedDeviceMode,
+      strictPiiGuard: clean.strictPiiGuard,
+      maskEmailInUi: clean.maskEmailInUi,
+      autoLockMinutes: clean.autoLockMinutes,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, docPath);
+  }
+
+  return clean;
 }
 
 export async function initializeAndMergeUserProgress(
@@ -156,11 +228,15 @@ export async function syncUserProgressToCloud(
   }
 }
 
-export async function clearCloudUserProgress(uid: string): Promise<void> {
+export async function clearCloudUserProgress(
+  uid: string,
+  includePrivacySettings = false
+): Promise<void> {
   if (!isValidFirestoreId(uid)) return;
 
   const notesPath = `userProgress/${uid}/workflowNotes`;
   const progressPath = `userProgress/${uid}`;
+  const settingsPath = `userPrivacySettings/${uid}`;
 
   try {
     const q = query(
@@ -182,6 +258,14 @@ export async function clearCloudUserProgress(uid: string): Promise<void> {
     await deleteDoc(doc(db, 'userProgress', uid));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, progressPath);
+  }
+
+  if (includePrivacySettings) {
+    try {
+      await deleteDoc(doc(db, 'userPrivacySettings', uid));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, settingsPath);
+    }
   }
 }
 
@@ -218,13 +302,14 @@ export async function fetchWorkflowNotes(uid: string): Promise<WorkflowNoteRecor
 export async function createWorkflowNote(
   uid: string,
   draft: WorkflowNoteDraft,
-  fallbackProgress: UserProgressData
+  fallbackProgress: UserProgressData,
+  strictPiiGuard = true
 ): Promise<WorkflowNoteRecord> {
   if (!isValidFirestoreId(uid)) {
     throw new Error('Invalid user identifier.');
   }
 
-  const validation = validateWorkflowNoteDraft(draft);
+  const validation = validateWorkflowNoteDraft(draft, strictPiiGuard);
   if (!validation.ok) {
     throw new Error(validation.error);
   }
