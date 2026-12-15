@@ -1,0 +1,181 @@
+import { useState } from 'react';
+import {
+  BookOpen,
+  Cloud,
+  Compass,
+  FolderOpen,
+  Home,
+  Laptop,
+  ShieldAlert,
+  ShieldCheck,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import { ActivePage } from '../utils/routeHelpers';
+
+interface HeaderNavProps {
+  activePage: ActivePage;
+  isVoiceActive: boolean;
+  isCloudSynced: boolean;
+  onSelectPage: (page: ActivePage) => void;
+  onToggleVoice: () => void;
+  onOpenPrivacy: () => void;
+}
+
+const NAV_ITEMS: Array<{
+  id: ActivePage;
+  label: string;
+  activeTextClass: string;
+  activeBorderClass: string;
+  activeBgClass: string;
+  icon: typeof Compass;
+}> = [
+  {
+    id: 'guide',
+    label: 'Guide',
+    activeTextClass: 'text-[#0F766E]',
+    activeBorderClass: 'border-[#0F766E]',
+    activeBgClass: 'bg-[#F0FDFA]',
+    icon: Compass,
+  },
+  {
+    id: 'scam-shield',
+    label: 'Scam Shield',
+    activeTextClass: 'text-[#B45309]',
+    activeBorderClass: 'border-[#B45309]',
+    activeBgClass: 'bg-[#FFFBEB]',
+    icon: ShieldAlert,
+  },
+  {
+    id: 'simulator',
+    label: 'Simulator',
+    activeTextClass: 'text-[#3730A3]',
+    activeBorderClass: 'border-[#3730A3]',
+    activeBgClass: 'bg-[#EEF2FF]',
+    icon: Laptop,
+  },
+  {
+    id: 'advocate',
+    label: 'Advocate',
+    activeTextClass: 'text-[#15803D]',
+    activeBorderClass: 'border-[#15803D]',
+    activeBgClass: 'bg-[#F0FDF4]',
+    icon: BookOpen,
+  },
+  {
+    id: 'materials',
+    label: 'Materials',
+    activeTextClass: 'text-[#334155]',
+    activeBorderClass: 'border-[#334155]',
+    activeBgClass: 'bg-[#F1F5F9]',
+    icon: FolderOpen,
+  },
+];
+
+export function HeaderNav({
+  activePage,
+  isVoiceActive,
+  isCloudSynced,
+  onSelectPage,
+  onToggleVoice,
+  onOpenPrivacy,
+}: HeaderNavProps) {
+  const [logoError, setLogoError] = useState(false);
+
+  const effectiveNavId: ActivePage = activePage === 'step-detail' ? 'guide' : activePage;
+
+  return (
+    <>
+      {/* Persistent Top Header */}
+      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0] print:hidden">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
+          {/* Left: Brand Lockup */}
+          <button
+            type="button"
+            onClick={() => onSelectPage('guide')}
+            className="inline-flex items-center gap-2 font-display font-semibold text-lg sm:text-xl tracking-tight text-[#0F172A] whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+          >
+            <span className="w-10 h-10 rounded-lg overflow-hidden bg-[#F5F5F5] border border-[#E2E8F0] flex items-center justify-center shrink-0">
+              {!logoError ? (
+                <img
+                  src="/assets/aistudio/download_86e50d4b.jpeg"
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  onError={() => setLogoError(true)}
+                  className="w-full h-full object-contain scale-[1.24]"
+                />
+              ) : (
+                <Home className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+              )}
+            </span>
+            <span>1Step2Home</span>
+          </button>
+
+          {/* Right: Voice Toggle & Privacy Modal Button */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleVoice}
+              aria-pressed={isVoiceActive}
+              className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border transition-colors whitespace-nowrap ${
+                isVoiceActive
+                  ? 'bg-[#0F766E] border-[#0F766E] text-white'
+                  : 'bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E] hover:bg-[#CCFBF1]'
+              }`}
+            >
+              {isVoiceActive ? (
+                <VolumeX className="w-4 h-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <Volume2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>{isVoiceActive ? 'Stop Voice' : 'Voice'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenPrivacy}
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap"
+            >
+              {isCloudSynced ? (
+                <Cloud className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
+              ) : (
+                <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0" aria-hidden="true" />
+              )}
+              <span>{isCloudSynced ? 'Synced' : 'Sync & Privacy'}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Persistent Bottom Navigation Bar */}
+      <nav
+        aria-label="Primary navigation"
+        className="fixed bottom-0 inset-x-0 z-20 bg-white border-t border-[#E2E8F0] print:hidden"
+      >
+        <div className="max-w-4xl mx-auto flex items-stretch h-14 px-1 sm:px-3">
+          {NAV_ITEMS.map((item) => {
+            const active = effectiveNavId === item.id;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectPage(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex-1 min-h-[44px] px-0.5 sm:px-2.5 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-semibold tracking-tight sm:tracking-normal whitespace-nowrap border-t-2 transition-colors duration-150 ${
+                  active
+                    ? `${item.activeBorderClass} ${item.activeTextClass} ${item.activeBgClass}`
+                    : 'border-transparent text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </>
+  );
+}

@@ -1,0 +1,199 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all paths unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Security Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidIntList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is int);
+    }
+
+    function isValidStringIdList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= 64));
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+    function isValidUserProgress(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'completedSteps',
+          'checkedPrepItems',
+          'checkedOrderItems',
+          'handoffChecks',
+          'homefirstChecks',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'completedSteps',
+          'checkedPrepItems',
+          'checkedOrderItems',
+          'handoffChecks',
+          'homefirstChecks',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidIntList(data.completedSteps, 10)
+        && isValidIntList(data.checkedPrepItems, 30)
+        && isValidIntList(data.checkedOrderItems, 30)
+        && isValidStringIdList(data.handoffChecks, 30)
+        && isValidStringIdList(data.homefirstChecks, 30)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkflowNote(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'title',
+          'body',
+          'category',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'title',
+          'body',
+          'category',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.body is string
+        && data.body.size() >= 1
+        && data.body.size() <= 1000
+        && data.category in ['renewal', 'rentcafe', 'handoff', 'general']
+        && data.status in ['active', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Master Gate lookup (keyed on parent userId, evaluated after auth & static validation)
+    function parentProgressExists(userId) {
+      return exists(/databases/$(database)/documents/userProgress/$(userId))
+        && get(/databases/$(database)/documents/userProgress/$(userId)).data.userId == request.auth.uid;
+    }
+
+    // --- Collection: /userProgress/{userId} ---
+    match /userProgress/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProgress(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProgress(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: SyncChecklistProgress
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'completedSteps',
+            'checkedPrepItems',
+            'checkedOrderItems',
+            'handoffChecks',
+            'homefirstChecks',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- Subcollection: /userProgress/{userId}/workflowNotes/{noteId} ---
+      match /workflowNotes/{noteId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && parentProgressExists(userId);
+
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && resource.data.userId == request.auth.uid
+          && parentProgressExists(userId);
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidWorkflowNote(incoming(), userId)
+          && incoming().status == 'active'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentProgressExists(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidWorkflowNote(incoming(), userId)
+          && existing().status == 'active'
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: EditNote
+            (incoming().status == 'active'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'category', 'updatedAt']))
+            ||
+            // Action: ArchiveNote (terminal state transition)
+            (incoming().status == 'archived'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          )
+          && parentProgressExists(userId);
+
+        allow delete: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && parentProgressExists(userId);
+      }
+    }
+  }
+}

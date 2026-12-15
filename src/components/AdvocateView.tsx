@@ -1,0 +1,577 @@
+import React, { useState } from 'react';
+import {
+  BookOpen,
+  Check,
+  ClipboardCopy,
+  Lock,
+  LogOut,
+  PhoneCall,
+} from 'lucide-react';
+import {
+  CASEWORKER_PREP_TIPS,
+  SCC_ADVOCATE_DIRECTORY,
+  SCCHA_PREP_CHECKLIST,
+} from '../data/housingData';
+import {
+  EligibilityCriteria,
+  HousingBarrierType,
+  StaffPartner,
+  evaluateScchaEligibility,
+  formatScchaHandoffSummary,
+} from '../utils/housingLogic';
+import { getDisplayDomain } from '../utils/linkifyText';
+import type { User } from 'firebase/auth';
+import { CloudNotesPanel } from './CloudNotesPanel';
+import { HomeFirstTab, HomeFirstWorkspaceView } from './HomeFirstWorkspaceView';
+import { LinkedText, OfficialExternalLink } from './LinkedText';
+import { RentCafeBlueprintCard } from './RentCafeBlueprintCard';
+import { StaffTab, StaffWorkspaceView } from './StaffWorkspaceView';
+import { StepGuideAssistant } from './StepGuideAssistant';
+import { UserProgressData } from '../utils/firestoreValidation';
+
+interface AdvocateViewProps {
+  checkedPrepItems: number[];
+  onTogglePrepItem: (idx: number) => void;
+  isStaffMode: boolean;
+  staffPartner: StaffPartner;
+  onSelectStaffPartner: (partner: StaffPartner) => void;
+  onOpenStaffLogin: (preferredPartner?: StaffPartner) => void;
+  onStaffLogout: () => void;
+  staffTab: StaffTab;
+  onSelectStaffTab: (tab: StaffTab) => void;
+  homefirstTab: HomeFirstTab;
+  onSelectHomefirstTab: (tab: HomeFirstTab) => void;
+  criteria: EligibilityCriteria;
+  onChangeCriteria: (next: EligibilityCriteria) => void;
+  simIndex: number;
+  onChangeSimIndex: (next: number) => void;
+  coachTipsOn: boolean;
+  onToggleCoachTips: () => void;
+  handoffChecks: string[];
+  onToggleHandoffCheck: (id: string) => void;
+  homefirstChecks: string[];
+  onToggleHomefirstCheck: (id: string) => void;
+  authReady: boolean;
+  firebaseUser: User | null;
+  progress: UserProgressData;
+  onSignInWithGoogle: () => Promise<void>;
+  isSigningIn: boolean;
+}
+
+const DIRECTORY_CATEGORIES = [
+  'All',
+  'Navigation & Shelter',
+  'Coordinated Entry & Deposits',
+  'Legal Aid & Fair Housing',
+  'Housing Authority',
+] as const;
+
+export function AdvocateView({
+  checkedPrepItems,
+  onTogglePrepItem,
+  isStaffMode,
+  staffPartner,
+  onSelectStaffPartner,
+  onOpenStaffLogin,
+  onStaffLogout,
+  staffTab,
+  onSelectStaffTab,
+  homefirstTab,
+  onSelectHomefirstTab,
+  criteria,
+  onChangeCriteria,
+  simIndex,
+  onChangeSimIndex,
+  coachTipsOn,
+  onToggleCoachTips,
+  handoffChecks,
+  onToggleHandoffCheck,
+  homefirstChecks,
+  onToggleHomefirstCheck,
+  authReady,
+  firebaseUser,
+  progress,
+  onSignInWithGoogle,
+  isSigningIn,
+}: AdvocateViewProps) {
+  // Directory filter
+  const [selectedCategory, setSelectedCategory] =
+    useState<(typeof DIRECTORY_CATEGORIES)[number]>('All');
+
+  // Pre-intake screener state (zero-PII)
+  const [householdSize, setHouseholdSize] = useState<number>(1);
+  const [annualIncome, setAnnualIncome] = useState<string>('');
+  const [isOver18, setIsOver18] = useState<boolean>(true);
+  const [hasLegalDocs, setHasLegalDocs] = useState<boolean>(true);
+  const [livedOrWorkedSCC, setLivedOrWorkedSCC] = useState<boolean>(true);
+  const [housingBarrier, setHousingBarrier] = useState<HousingBarrierType>('homeless');
+  const [copiedSummary, setCopiedSummary] = useState(false);
+
+  const screenerInput = {
+    householdSize,
+    annualIncome,
+    isOver18,
+    hasLegalDocs,
+    livedOrWorkedSCC,
+    housingBarrier,
+  };
+  const screenerResult = evaluateScchaEligibility(screenerInput);
+
+  const filteredDirectory =
+    selectedCategory === 'All'
+      ? SCC_ADVOCATE_DIRECTORY
+      : SCC_ADVOCATE_DIRECTORY.filter((item) => item.category === selectedCategory);
+
+  const handleCopySummary = async () => {
+    const text = formatScchaHandoffSummary(screenerInput, screenerResult);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 2000);
+    } catch {
+      setCopiedSummary(false);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Advocate Hero */}
+      <section className="bg-[#F0FDF4] border border-[#BBF7D0] rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-2 max-w-2xl">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#15803D]">
+            <BookOpen className="w-4 h-4" aria-hidden="true" />
+            <span>Advocate Directory · Pre-Intake &amp; Staff Tools</span>
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F172A]">
+            County Advocates &amp; Case Manager Support
+          </h1>
+          <p className="text-base text-[#334155] leading-relaxed">
+            <LinkedText
+              tone="green"
+              text="Verify SCCHA income limits without sharing personal identifiers, connect with trusted Santa Clara & San Mateo partners, or ask the housing pathway assistant."
+            />
+          </p>
+        </div>
+
+        <div className="shrink-0 flex flex-wrap items-center gap-3">
+          {!isStaffMode ? (
+            <>
+              <button
+                type="button"
+                onClick={() => onOpenStaffLogin('wehope')}
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F6E66] text-white text-sm font-semibold hover:bg-[#0C5A53] transition-colors whitespace-nowrap"
+              >
+                <Lock className="w-4 h-4" aria-hidden="true" />
+                <span>Unlock WeHOPE Workspace</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenStaffLogin('homefirst')}
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#1E3A5F] text-white text-sm font-semibold hover:bg-[#172D4A] transition-colors whitespace-nowrap"
+              >
+                <Lock className="w-4 h-4" aria-hidden="true" />
+                <span>Unlock HomeFirst Workspace</span>
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={onStaffLogout}
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg border border-[#15803D] bg-white text-[#15803D] text-sm font-semibold hover:bg-[#DCFCE7] transition-colors whitespace-nowrap"
+            >
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              <span>Lock Staff Mode</span>
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Unlocked Partner Workspaces (WeHOPE & HomeFirst) */}
+      {isStaffMode && (
+        <section className="space-y-5">
+          {/* Partner Workspace Switcher */}
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E2E8F0] rounded-2xl px-4 py-3">
+            <span className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
+              Active Partner Workspace
+            </span>
+            <div
+              className="inline-flex items-center gap-1 p-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl"
+              role="group"
+              aria-label="Switch partner workspace"
+            >
+              <button
+                type="button"
+                aria-pressed={staffPartner === 'wehope'}
+                onClick={() => onSelectStaffPartner('wehope')}
+                className={`min-h-[40px] px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  staffPartner === 'wehope'
+                    ? 'bg-[#0F6E66] text-white'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                WeHOPE Workspace
+              </button>
+              <button
+                type="button"
+                aria-pressed={staffPartner === 'homefirst'}
+                onClick={() => onSelectStaffPartner('homefirst')}
+                className={`min-h-[40px] px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  staffPartner === 'homefirst'
+                    ? 'bg-[#1E3A5F] text-white'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                HomeFirst Workspace
+              </button>
+            </div>
+          </div>
+
+          {staffPartner === 'wehope' ? (
+            <>
+              <div
+                className="bg-white border border-[#E2E8F0] rounded-2xl p-2 flex flex-wrap gap-2"
+                role="tablist"
+                aria-label="WeHOPE Staff Workspace tools"
+              >
+                {(
+                  [
+                    { id: 'unlocker', label: '1. RentCafé Voucher Unlocker' },
+                    { id: 'simulator', label: '2. Portal Simulator' },
+                    { id: 'bridge', label: '3. Security Deposit Bridge' },
+                  ] as const
+                ).map((tab) => {
+                  const active = staffTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => onSelectStaffTab(tab.id)}
+                      className={`flex-1 min-w-[180px] min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+                        active
+                          ? 'bg-[#0F6E66] text-white'
+                          : 'bg-[#F8FAFC] text-[#334155] hover:bg-[#E2E8F0]/60'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <StaffWorkspaceView
+                staffTab={staffTab}
+                criteria={criteria}
+                onChangeCriteria={onChangeCriteria}
+                simIndex={simIndex}
+                onChangeSimIndex={onChangeSimIndex}
+                coachTipsOn={coachTipsOn}
+                onToggleCoachTips={onToggleCoachTips}
+                handoffChecks={handoffChecks}
+                onToggleHandoffCheck={onToggleHandoffCheck}
+              />
+            </>
+          ) : (
+            <HomeFirstWorkspaceView
+              activeTab={homefirstTab}
+              onSelectTab={onSelectHomefirstTab}
+              homefirstChecks={homefirstChecks}
+              onToggleHomefirstCheck={onToggleHomefirstCheck}
+            />
+          )}
+        </section>
+      )}
+
+      {/* AI Housing Pathway Assistant + Pre-Intake Screener */}
+      <div className="grid lg:grid-cols-12 gap-8 items-start">
+        <StepGuideAssistant />
+
+        {/* Zero-PII SCCHA Pre-Intake Screener */}
+        <section className="lg:col-span-6 min-w-0 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-5">
+          <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3">
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display text-xl font-semibold text-[#0F172A]">
+                <LinkedText tone="green" text="SCCHA Pre-Intake Screener (Zero PII)" />
+              </h2>
+              <p className="text-xs text-[#475569] mt-1 break-words">
+                <LinkedText
+                  tone="green"
+                  text="Estimate income limit eligibility before starting portal.scchousingauthority.org."
+                />
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopySummary}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:bg-[#E2E8F0]/60 transition-colors shrink-0 whitespace-nowrap"
+            >
+              {copiedSummary ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+                  <span>Summary Copied</span>
+                </>
+              ) : (
+                <>
+                  <ClipboardCopy className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Copy Pre-Intake</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label htmlFor="screener-household-size" className="block text-xs font-semibold text-[#0F172A]">
+                Household Size (1–14)
+              </label>
+              <select
+                id="screener-household-size"
+                value={householdSize}
+                onChange={(e) => setHouseholdSize(Number(e.target.value))}
+                className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+              >
+                {Array.from({ length: 14 }, (_, idx) => idx + 1).map((size) => (
+                  <option key={size} value={size}>
+                    {size} {size === 1 ? 'person' : 'people'}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="screener-annual-income" className="block text-xs font-semibold text-[#0F172A]">
+                Gross Annual Income ($)
+              </label>
+              <input
+                id="screener-annual-income"
+                type="number"
+                min={0}
+                step={500}
+                placeholder="e.g., 24000"
+                value={annualIncome}
+                onChange={(e) => setAnnualIncome(e.target.value)}
+                className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="screener-barrier" className="block text-xs font-semibold text-[#0F172A]">
+              Priority Referral Situation
+            </label>
+            <select
+              id="screener-barrier"
+              value={housingBarrier}
+              onChange={(e) => setHousingBarrier(e.target.value as HousingBarrierType)}
+              className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+            >
+              <option value="homeless">Currently unhoused / shelter / safe parking</option>
+              <option value="youth">Transition-age youth (18–24)</option>
+              <option value="dv">Fleeing domestic violence</option>
+              <option value="none">Standard housed / low-income applicant</option>
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <label className="flex items-center gap-2.5 text-sm text-[#0F172A] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isOver18}
+                onChange={(e) => setIsOver18(e.target.checked)}
+                className="w-4 h-4 accent-[#15803D]"
+              />
+              <span>Head of household is 18 or older</span>
+            </label>
+            <label className="flex items-center gap-2.5 text-sm text-[#0F172A] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={hasLegalDocs}
+                onChange={(e) => setHasLegalDocs(e.target.checked)}
+                className="w-4 h-4 accent-[#15803D]"
+              />
+              <span>At least one household member has eligible U.S. documentation</span>
+            </label>
+            <label className="flex items-center gap-2.5 text-sm text-[#0F172A] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={livedOrWorkedSCC}
+                onChange={(e) => setLivedOrWorkedSCC(e.target.checked)}
+                className="w-4 h-4 accent-[#15803D]"
+              />
+              <span>Lived or worked in Santa Clara County in the last 5 years</span>
+            </label>
+          </div>
+
+          <div
+            className={`p-4 rounded-xl border text-sm space-y-1 ${
+              screenerResult.isBasicallyEligible
+                ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
+                : 'bg-[#FFFBEB] border-[#FCD34D] text-[#78350F]'
+            }`}
+          >
+            <p className="font-semibold tabular-nums">
+              {screenerResult.isIncomeEligible ? (
+                <LinkedText
+                  tone="green"
+                  text={`Within SCCHA Limit ($${screenerResult.maxLimit.toLocaleString()} max for ${householdSize})`}
+                />
+              ) : (
+                `Above Standard Limit ($${screenerResult.maxLimit.toLocaleString()} max for ${householdSize})`
+              )}
+            </p>
+            <p className="text-xs leading-relaxed">
+              {screenerResult.isBasicallyEligible ? (
+                'Meets baseline pre-intake checks. Register for HCV first on RentCafé, add PBV lists, and claim the 5-year Live/Work Preference if checked.'
+              ) : (
+                <LinkedText
+                  tone="amber"
+                  text="Review income figures, age, or documentation requirements with a WeHOPE or county caseworker—special programs may still apply."
+                />
+              )}
+            </p>
+          </div>
+        </section>
+      </div>
+
+      {/* Anonymized SCCHA RentCafé Selection Blueprint (No PII) */}
+      <RentCafeBlueprintCard
+        criteria={criteria}
+        onChangeCriteria={onChangeCriteria}
+      />
+
+      {/* Prep Checklist + Caseworker Tips */}
+      <section className="grid lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-7 min-w-0 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
+          <div className="flex items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+            <h2 className="font-display text-xl font-semibold text-[#0F172A]">
+              Appointment Prep Checklist
+            </h2>
+            <span className="text-xs font-semibold text-[#15803D] tabular-nums">
+              {checkedPrepItems.length} of {SCCHA_PREP_CHECKLIST.length} Ready
+            </span>
+          </div>
+          <ul className="space-y-2.5">
+            {SCCHA_PREP_CHECKLIST.map((item, idx) => {
+              const checked = checkedPrepItems.includes(idx);
+              return (
+                <li key={idx}>
+                  <label
+                    className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer text-sm min-h-[48px] transition-colors ${
+                      checked
+                        ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#0F172A]'
+                        : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155]'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => onTogglePrepItem(idx)}
+                      className="mt-0.5 w-4 h-4 accent-[#15803D] shrink-0"
+                    />
+                    <span className="min-w-0 break-words">
+                      <LinkedText tone="green" text={item} />
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="lg:col-span-5 min-w-0 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
+          <h2 className="font-display text-xl font-semibold text-[#0F172A] border-b border-[#E2E8F0] pb-3">
+            Caseworker Meeting Tips
+          </h2>
+          <ul className="space-y-3">
+            {CASEWORKER_PREP_TIPS.map((tip, idx) => (
+              <li key={idx} className="text-sm text-[#334155] leading-relaxed flex items-start gap-2.5">
+                <span className="font-mono text-xs font-semibold text-[#15803D] mt-0.5 shrink-0">
+                  0{idx + 1}
+                </span>
+                <span className="min-w-0 break-words">
+                  <LinkedText tone="green" text={tip} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Zero-PII Cloud Notes & Reminders */}
+      <CloudNotesPanel
+        authReady={authReady}
+        user={firebaseUser}
+        progress={progress}
+        onSignIn={onSignInWithGoogle}
+        isSigningIn={isSigningIn}
+      />
+
+      {/* County Advocate Directory */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
+            Santa Clara &amp; San Mateo Advocate Directory
+          </h2>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter advocate directory">
+            {DIRECTORY_CATEGORIES.map((category) => {
+              const active = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => setSelectedCategory(category)}
+                  className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                    active
+                      ? 'bg-[#15803D] border-[#15803D] text-white'
+                      : 'bg-white border-[#E2E8F0] text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {filteredDirectory.map((org) => (
+            <article
+              key={org.name}
+              className="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-2">
+                <span className="text-xs font-semibold text-[#15803D]">{org.category}</span>
+                <h3 className="text-lg font-semibold text-[#0F172A]">
+                  <LinkedText tone="green" text={org.name} />
+                </h3>
+                <p className="text-sm text-[#334155] leading-relaxed">
+                  <LinkedText tone="green" text={org.notes} />
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-[#E2E8F0]">
+                <a
+                  href={org.tel}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:underline tabular-nums"
+                >
+                  <PhoneCall className="w-4 h-4" aria-hidden="true" />
+                  <span>{org.phone}</span>
+                </a>
+                {org.website && (
+                  <OfficialExternalLink
+                    href={org.website}
+                    domain={getDisplayDomain(org.website)}
+                    tone="teal"
+                    className="text-xs"
+                  >
+                    {getDisplayDomain(org.website)}
+                  </OfficialExternalLink>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

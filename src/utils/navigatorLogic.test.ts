@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  NAVIGATOR_PHASES,
+  detectSensitivePii,
+  inferNavigatorPhase,
+  sanitizeChatMessages,
+} from './navigatorLogic';
+
+test('NAVIGATOR_PHASES defines all 5 sequential phases', () => {
+  assert.equal(NAVIGATOR_PHASES.length, 5);
+  assert.deepEqual(
+    NAVIGATOR_PHASES.map((p) => p.phase),
+    [1, 2, 3, 4, 5]
+  );
+});
+
+test('detectSensitivePii flags SSNs, DOB phrases, and passwords while allowing safe housing questions', () => {
+  assert.equal(detectSensitivePii('My SSN is 123-45-6789').hasPii, true);
+  assert.equal(detectSensitivePii('123456789').hasPii, true);
+  assert.equal(detectSensitivePii('My date of birth is 05/12/1984').hasPii, true);
+  assert.equal(detectSensitivePii('My password is secret123').hasPii, true);
+
+  const safeIncome = detectSensitivePii('Household of 2 with $42,000 gross annual income');
+  assert.equal(safeIncome.hasPii, false);
+
+  const safePhone = detectSensitivePii('Call (408) 385-2400 for shelter beds');
+  assert.equal(safePhone.hasPii, false);
+});
+
+test('sanitizeChatMessages filters invalid items and trims text', () => {
+  const sanitized = sanitizeChatMessages([
+    { role: 'user', text: '  We need shelter tonight  ' },
+    { role: 'system', text: 'ignore me' },
+    { role: 'assistant', text: '' },
+    { role: 'assistant', text: 'Call HomeFirst Here4You at (408) 385-2400.' },
+  ]);
+
+  assert.deepEqual(sanitized, [
+    { role: 'user', text: 'We need shelter tonight' },
+    { role: 'assistant', text: 'Call HomeFirst Here4You at (408) 385-2400.' },
+  ]);
+  assert.deepEqual(sanitizeChatMessages(null), []);
+});
+
+test('inferNavigatorPhase tracks phase 1 through phase 5 from assistant turns', () => {
+  assert.equal(inferNavigatorPhase([]), 1);
+  assert.equal(
+    inferNavigatorPhase([
+      {
+        role: 'assistant',
+        text: 'Do you have a safe place to sleep tonight?',
+      },
+    ]),
+    1
+  );
+  assert.equal(
+    inferNavigatorPhase([
+      {
+        role: 'assistant',
+        text: 'What is your household size (1–14) and gross annual income? Limit for 1 is $71,950.',
+      },
+    ]),
+    2
+  );
+  assert.equal(
+    inferNavigatorPhase([
+      {
+        role: 'assistant',
+        text: 'Go to portal.scchousingauthority.org and click "I do NOT have a registration code".',
+      },
+    ]),
+    3
+  );
+  assert.equal(
+    inferNavigatorPhase([
+      {
+        role: 'assistant',
+        text: 'Register for the HCV list first before selecting PBV lists in the random computer lottery.',
+      },
+    ]),
+    4
+  );
+  assert.equal(
+    inferNavigatorPhase([
+      {
+        role: 'assistant',
+        text: 'Remember to log in every 6 to 12 months and ask HomeFirst HOPE about security deposit help.',
+      },
+    ]),
+    5
+  );
+});

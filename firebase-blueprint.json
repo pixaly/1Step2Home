@@ -1,0 +1,127 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Zero-PII housing readiness checklist progress synced for a signed-in 1Step2Home user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this progress record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completedSteps": {
+          "type": "array",
+          "description": "List of completed 5-step pathway step IDs (bounded to max 10 items)."
+        },
+        "checkedPrepItems": {
+          "type": "array",
+          "description": "List of completed SCCHA appointment prep checklist indices (bounded to max 30 items)."
+        },
+        "checkedOrderItems": {
+          "type": "array",
+          "description": "List of completed 20-item application order indices (bounded to max 30 items)."
+        },
+        "handoffChecks": {
+          "type": "array",
+          "description": "List of completed WeHOPE handoff check IDs (bounded to max 30 items)."
+        },
+        "homefirstChecks": {
+          "type": "array",
+          "description": "List of completed HomeFirst packet check IDs (bounded to max 30 items)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the progress document was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the progress document was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "completedSteps",
+        "checkedPrepItems",
+        "checkedOrderItems",
+        "handoffChecks",
+        "homefirstChecks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkflowNote": {
+      "title": "WorkflowNote",
+      "description": "Zero-PII housing pathway reminder or anonymized workflow note owned by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the note owner, matching the parent userProgress document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short Zero-PII note title (e.g., RentCafé 6-Month Renewal Reminder).",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "description": "Zero-PII note body with next steps or anonymized reminders.",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "category": {
+          "type": "string",
+          "description": "Housing pathway note category.",
+          "enum": ["renewal", "rentcafe", "handoff", "general"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the note; archived is terminal.",
+          "enum": ["active", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the note was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the note was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "body",
+        "category",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/userProgress/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Per-user Zero-PII checklist sync document keyed by Firebase Auth UID."
+    },
+    "/userProgress/{userId}/workflowNotes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/WorkflowNote"
+      },
+      "description": "Per-user Zero-PII housing pathway notes subcollection gated by the parent userProgress document."
+    }
+  }
+}
