@@ -1,6 +1,5 @@
 import {
   IRS_GET_TRANSCRIPT_URL,
-  LAWDEPOT_AFFIDAVIT_URL,
   SCCHA_TENANT_PORTAL_URL,
 } from '../data/housingData';
 import { TranslationBundle } from './types';
@@ -197,23 +196,16 @@ export const VI_TRANSLATIONS: TranslationBundle = {
     },
     zeroIncomeGuide: {
       eyebrow: 'Hỗ trợ giấy tờ Bước 1 · Xác minh thu nhập $0',
-      title: 'Bản Cam Kết Không Có Thu Nhập: Hướng dẫn rõ ràng & Lựa chọn thay thế miễn phí',
+      title: 'Xác minh Không Có Thu Nhập: Hướng dẫn chính thức & Lựa chọn miễn phí',
       intro:
-        'Nếu hiện tại bạn không có lương, trợ cấp hay thu nhập định kỳ, cơ quan nhà ở hoặc chủ nhà có thể yêu cầu bằng chứng bằng văn bản về mức thu nhập $0. Bạn có thể dùng mẫu trực tuyến như LawDepot, hoặc chọn một trong các lựa chọn miễn phí chính thức và tại địa phương dưới đây.',
-      featuredLabel: 'Lựa chọn mẫu của bên thứ ba · www.lawdepot.com',
-      featuredTitle: 'Mẫu Bản Cam Kết LawDepot (Affidavit of No Income)',
-      featuredDescription:
-        'Công cụ tạo biểu mẫu trực tuyến có hướng dẫn giúp bạn soạn Bản Cam Kết Không Có Thu Nhập để in ra khi chủ nhà hoặc chương trình yêu cầu văn bản tuyên thệ chính thức.',
-      featuredCta: 'Mở mẫu Affidavit của LawDepot',
-      featuredHref: LAWDEPOT_AFFIDAVIT_URL,
-      featuredDomain: 'www.lawdepot.com',
-      guidanceTitle: 'Hướng dẫn rõ ràng trước khi dùng mẫu của bên thứ ba',
+        'Nếu hiện tại bạn không có lương, trợ cấp hay thu nhập định kỳ, cơ quan nhà ở hoặc chủ nhà có thể yêu cầu bằng chứng bằng văn bản về mức thu nhập $0. Hãy chọn một trong các lựa chọn miễn phí chính thức và tại địa phương dưới đây—bạn không bao giờ cần trả tiền để lấy mẫu biểu.',
+      guidanceTitle: 'Hướng dẫn quan trọng về quyền riêng tư & giấy tờ',
       guidancePoints: [
-        'Hỏi mẫu miễn phí chính thức trước: SCCHA, Cơ quan Nhà ở San Mateo và hầu hết khu căn hộ đều có sẵn mẫu Tuyên bố Không có Thu nhập miễn phí và thường ưu tiên mẫu riêng của họ.',
-        'Kiểm tra điều kiện dùng thử hoặc phí tài khoản: LawDepot là trang tư nhân bên thứ ba (không trực thuộc WeHOPE, HomeFirst hay SCCHA). Kiểm tra điều khoản dùng thử trước khi tải hoặc in, và không bao giờ trả phí danh sách chờ.',
-        'Bảo vệ thông tin cá nhân & chờ trước khi ký: Không bao giờ nhập số An sinh Xã hội (SSN) vào trang tạo mẫu bên ngoài. Nếu cơ quan yêu cầu công chứng, hãy chờ ký trước mặt Công chứng viên (Notary Public).',
+        'Hỏi mẫu miễn phí chính thức trước: SCCHA, Cơ quan Nhà ở San Mateo và hầu hết khu căn hộ đều có sẵn mẫu Tuyên bố / Chứng nhận Không có Thu nhập miễn phí và thường ưu tiên mẫu riêng của họ.',
+        'Không bao giờ trả phí cho biểu mẫu hoặc danh sách chờ: Mẫu tuyên bố của cơ quan nhà ở, thư xác nhận của nhân viên hồ sơ và bản in trợ cấp đều hoàn toàn miễn phí 100%.',
+        'Bảo vệ thông tin cá nhân & chờ trước khi ký: Không bao giờ nhập số An sinh Xã hội (SSN) vào trang web bên ngoài chưa được xác minh. Nếu cơ quan yêu cầu công chứng, hãy chờ ký trước mặt Công chứng viên (Notary Public).',
       ],
-      alternatesTitle: 'Các lựa chọn thay thế miễn phí để chứng minh thu nhập $0',
+      alternatesTitle: 'Các lựa chọn miễn phí để chứng minh thu nhập $0',
       alternatesSubtitle:
         'Hãy bắt đầu bằng lựa chọn miễn phí phù hợp với nơi đang yêu cầu xác minh thu nhập của bạn.',
       alternates: [
@@ -226,17 +218,6 @@ export const VI_TRANSLATIONS: TranslationBundle = {
             'Yêu cầu mẫu Declaration / Certification of Zero Income do chính cơ quan nhà ở hoặc ban quản lý căn hộ cấp. Hoàn toàn miễn phí và đúng chuẩn hồ sơ của họ.',
           actionLabel: 'Gọi SCCHA (408) 275-8770',
           actionHref: 'tel:4082758770',
-          isExternal: false,
-        },
-        {
-          id: 'caseworker-letter',
-          costLabel: 'Miễn phí · Hỗ trợ địa phương',
-          title: 'Thư xác nhận của nhân viên hồ sơ (WeHOPE hoặc HomeFirst)',
-          bestFor: 'Phù hợp nếu đang ở nơi trú ẩn, bãi đỗ xe an toàn hoặc làm việc với nhân viên hỗ trợ',
-          description:
-            'Nhân viên hồ sơ WeHOPE hoặc HomeFirst có thể cấp thư có chữ ký trên giấy tiêu đề của cơ quan xác nhận tình trạng hiện tại và mức thu nhập $0.',
-          actionLabel: 'Gọi WeHOPE (650) 330-8000',
-          actionHref: 'tel:+16503308000',
           isExternal: false,
         },
         {
@@ -467,16 +448,16 @@ export const VI_TRANSLATIONS: TranslationBundle = {
         id: '5.2',
         stepId: 5,
         subLabel: 'Bước 5.2',
-        title: 'Chuyển tiếp sang đối tác hỗ trợ tiền đặt cọc',
+        title: 'Đối tác hỗ trợ tiền đặt cọc an ninh',
         readTime: 'Đọc 3 phút',
         summary:
           'Kết nối phiếu tiền thuê hàng tháng của bạn với khoản hỗ trợ tiền đặt cọc dọn vào.',
         bullets: [
           'Trong khi WeHOPE lo chỗ ở tạm thời và hướng dẫn còn SCCHA chi trả trợ cấp tiền thuê hàng tháng, các đối tác như HomeFirst hỗ trợ tiền đặt cọc an ninh.',
-          'Kích hoạt chuyển tiếp hỗ trợ tiền đặt cọc ngay sau khi hồ sơ chủ nhà và thư ghép căn hộ được xác minh.',
+          'Gửi yêu cầu hỗ trợ tiền đặt cọc ngay sau khi hồ sơ chủ nhà và thư ghép căn hộ được xác minh.',
         ],
         actionTip:
-          'Không bao giờ ký kế hoạch trả góp tiền đặt cọc với bên thứ ba chưa xác minh—luôn phối hợp thanh toán qua nhân viên hồ sơ của bạn.',
+          'Không bao giờ ký kế hoạch trả góp tiền đặt cọc với bên thứ ba chưa xác minh—hãy xác minh trực tiếp với cơ quan nhà ở hoặc chủ nhà.',
       },
     ],
   },

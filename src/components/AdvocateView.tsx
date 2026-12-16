@@ -252,9 +252,8 @@ export function AdvocateView({
                 Coordinator Facilitation &amp; Deposit Bridge Desk
               </h2>
               <p className="text-sm text-[#334155] leading-relaxed">
-                Unlock RSC mode to facilitate side-by-side RentCafé walkthroughs, track partner
-                handoff boundaries, and verify the 3-item Security Deposit Bridge checklist with
-                residents.
+                Unlock RSC mode to facilitate side-by-side RentCafé walkthroughs, review partner
+                lanes, and verify the Security Deposit Readiness checklist with residents.
               </p>
             </div>
             <button
@@ -276,7 +275,7 @@ export function AdvocateView({
               {(
                 [
                   { id: 'blueprint', label: '1. RentCafé Blueprint & Simulator' },
-                  { id: 'bridge', label: '2. Partner Lanes & Deposit Handoff' },
+                  { id: 'bridge', label: '2. Partner Lanes & Deposit Readiness' },
                 ] as const
               ).map((tab) => {
                 const active = staffTab === tab.id;

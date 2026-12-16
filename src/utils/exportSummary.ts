@@ -349,7 +349,7 @@ export function downloadReadinessPdf(
   if (packet.stepsSection) {
     writeSectionHeading(
       `5-Step Housing Readiness Guide (${packet.stepsSection.completedCount}/${packet.stepsSection.totalCount} Complete - ${packet.stepsSection.percent}%)`,
-      'Track regional intake milestones from Core Documents through Lease-Up & Security Deposit Handoff.'
+      'Track regional intake milestones from Core Documents through Lease-Up & Move-In Deposit.'
     );
     for (const step of packet.stepsSection.items) {
       ensureSpace(44);

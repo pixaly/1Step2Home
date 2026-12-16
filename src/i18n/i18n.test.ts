@@ -46,9 +46,9 @@ test('every supported language bundle includes all 5 steps, 10 sub-steps, and sc
       `${lang.code} must have 3 How Each System Works explanations`
     );
     assert.equal(
-      bundle.guide.zeroIncomeGuide.featuredHref,
-      'https://www.lawdepot.com/us/business/affidavit-form/',
-      `${lang.code} must link cleanly to LawDepot Affidavit Form`
+      JSON.stringify(bundle.guide.zeroIncomeGuide).toLowerCase().includes('lawdepot'),
+      false,
+      `${lang.code} zeroIncomeGuide must not reference LawDepot`
     );
     assert.equal(
       bundle.guide.zeroIncomeGuide.guidancePoints.length,
@@ -57,8 +57,18 @@ test('every supported language bundle includes all 5 steps, 10 sub-steps, and sc
     );
     assert.equal(
       bundle.guide.zeroIncomeGuide.alternates.length,
-      4,
-      `${lang.code} must have 4 free alternate choices`
+      3,
+      `${lang.code} must have 3 free alternate choices`
+    );
+    assert.equal(
+      bundle.guide.zeroIncomeGuide.alternates.some((a) => a.id === 'caseworker-letter'),
+      false,
+      `${lang.code} must not include Case Manager Verification Letter`
+    );
+    assert.equal(
+      JSON.stringify(bundle).toLowerCase().includes('warm handoff'),
+      false,
+      `${lang.code} must not include warm handoff copy`
     );
     assert.equal(
       bundle.guide.scchaZeroIncomeGuide.steps.length,

@@ -38,48 +38,24 @@ export function ZeroIncomeAffidavitGuide({ compact = false }: ZeroIncomeAffidavi
         </p>
       </div>
 
-      {/* LawDepot Featured Link + Clear Third-Party Guidance */}
-      <div className="rounded-2xl border border-[#CBD5E1] bg-white p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <p className="text-xs font-semibold text-[#475569]">{content.featuredLabel}</p>
-            <h3 className="text-lg font-semibold text-[#0F172A]">{content.featuredTitle}</h3>
-            <p className="text-sm text-[#334155] leading-relaxed max-w-2xl">
-              {content.featuredDescription}
-            </p>
-          </div>
-
-          <a
-            href={content.featuredHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${content.featuredCta} (${content.featuredDomain}, opens in new tab)`}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] transition-colors shrink-0 whitespace-nowrap"
-          >
-            <span>{content.featuredCta}</span>
-            <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-          </a>
+      {/* Clear Privacy & Documentation Guidance */}
+      <div className="rounded-xl bg-[#FFFBEB] border border-[#FCD34D] p-4 sm:p-5 space-y-3">
+        <div className="flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" aria-hidden="true" />
+          <h3 className="text-sm font-semibold text-[#92400E]">{content.guidanceTitle}</h3>
         </div>
-
-        {/* Clear Guidance Box */}
-        <div className="rounded-xl bg-[#FFFBEB] border border-[#FCD34D] p-4 sm:p-5 space-y-3">
-          <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" aria-hidden="true" />
-            <h4 className="text-sm font-semibold text-[#92400E]">{content.guidanceTitle}</h4>
-          </div>
-          <ul className="space-y-2.5 text-sm text-[#78350F] leading-relaxed">
-            {content.guidancePoints.map((point, idx) => (
-              <li key={idx} className="flex items-start gap-2.5">
-                <span className="font-mono text-xs font-semibold text-[#B45309] mt-0.5 shrink-0 tabular-nums">
-                  0{idx + 1}
-                </span>
-                <span className="min-w-0 break-words">
-                  <LinkedText text={point} tone="amber" />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="space-y-2.5 text-sm text-[#78350F] leading-relaxed">
+          {content.guidancePoints.map((point, idx) => (
+            <li key={idx} className="flex items-start gap-2.5">
+              <span className="font-mono text-xs font-semibold text-[#B45309] mt-0.5 shrink-0 tabular-nums">
+                0{idx + 1}
+              </span>
+              <span className="min-w-0 break-words">
+                <LinkedText text={point} tone="amber" />
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* Free Alternate Choices */}
@@ -94,7 +70,7 @@ export function ZeroIncomeAffidavitGuide({ compact = false }: ZeroIncomeAffidavi
           <p className="text-xs sm:text-sm text-[#475569]">{content.alternatesSubtitle}</p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid md:grid-cols-3 gap-4">
           {content.alternates.map((option) => (
             <article
               key={option.id}

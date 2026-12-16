@@ -45,7 +45,7 @@ export function StaffWorkspaceView({
         <p className="text-sm sm:text-base text-[#F0FDFA] leading-relaxed max-w-3xl">
           <LinkedText
             tone="on-dark"
-            text="Facilitate side-by-side intake sessions with residents: unlock every eligible SCCHA RentCafé voucher list, launch the safe training simulator, and coordinate warm security deposit handoffs with HomeFirst."
+            text="Facilitate side-by-side intake sessions with residents: unlock every eligible SCCHA RentCafé voucher list, launch the safe training simulator, and prepare security deposit readiness packets."
           />
         </p>
       </section>
@@ -119,10 +119,10 @@ export function StaffWorkspaceView({
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
               <div>
                 <h4 className="text-base font-semibold text-[#0F172A]">
-                  RSC Deposit Handoff Readiness Checklist
+                  RSC Security Deposit Readiness Checklist
                 </h4>
                 <p className="text-xs text-[#475569] mt-0.5">
-                  <LinkedText text="Verify all 3 items before sending a warm handoff to HomeFirst or move-in partners." />
+                  <LinkedText text="Verify both items before requesting security deposit support from move-in partners." />
                 </p>
               </div>
               <span className="text-xs font-semibold text-[#0F766E] tabular-nums">

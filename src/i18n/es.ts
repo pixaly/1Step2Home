@@ -1,6 +1,5 @@
 import {
   IRS_GET_TRANSCRIPT_URL,
-  LAWDEPOT_AFFIDAVIT_URL,
   SCCHA_TENANT_PORTAL_URL,
 } from '../data/housingData';
 import { TranslationBundle } from './types';
@@ -197,23 +196,16 @@ export const ES_TRANSLATIONS: TranslationBundle = {
     },
     zeroIncomeGuide: {
       eyebrow: 'Ayuda de documentos del Paso 1 · Comprobante de $0 ingresos',
-      title: 'Declaración Jurada de Cero Ingresos: Guía clara y alternativas gratuitas',
+      title: 'Comprobante de Cero Ingresos: Guía oficial y opciones locales gratuitas',
       intro:
-        'Si actualmente no tiene salarios, beneficios ni ingresos regulares, las autoridades de vivienda o propietarios pueden pedirle un comprobante escrito de $0 ingresos. Puede usar una plantilla en línea como LawDepot o elegir una de las opciones gratuitas oficiales y locales a continuación.',
-      featuredLabel: 'Opción de plantilla externa · www.lawdepot.com',
-      featuredTitle: 'Formulario de Declaración Jurada de LawDepot (Affidavit of No Income)',
-      featuredDescription:
-        'Herramienta guiada en línea que le ayuda a redactar una Declaración Jurada de Cero Ingresos lista para imprimir cuando un propietario o programa solicita un documento formal.',
-      featuredCta: 'Abrir formulario de LawDepot',
-      featuredHref: LAWDEPOT_AFFIDAVIT_URL,
-      featuredDomain: 'www.lawdepot.com',
-      guidanceTitle: 'Guía clara antes de usar una plantilla de terceros',
+        'Si actualmente no tiene salarios, beneficios ni ingresos regulares, las autoridades de vivienda o propietarios pueden pedirle un comprobante escrito de $0 ingresos. Elija una de las opciones gratuitas oficiales o locales a continuación; nunca necesita pagar por un formulario.',
+      guidanceTitle: 'Guía importante de privacidad y documentación',
       guidancePoints: [
-        'Pida primero el formulario gratuito oficial: SCCHA, la Autoridad de Vivienda de San Mateo y la mayoría de los apartamentos ofrecen su propio formulario gratuito de Declaración de Cero Ingresos y suelen preferirlo.',
-        'Revise si hay pruebas o cargos de suscripción: LawDepot es un sitio privado externo (no afiliado a WeHOPE, HomeFirst ni SCCHA). Verifique las condiciones antes de descargar o imprimir, y nunca pague por listas de espera.',
-        'Proteja su privacidad y espere para firmar: Nunca ingrese su número de Seguro Social (SSN) en sitios externos. Si la oficina pide notarización, espere a firmar frente a un Notario Público.',
+        'Pida primero el formulario gratuito oficial: SCCHA, la Autoridad de Vivienda de San Mateo y la mayoría de los apartamentos ofrecen su propio formulario gratuito de Declaración o Certificación de Cero Ingresos y suelen preferirlo.',
+        'Nunca pague por formularios ni listas de espera: Las declaraciones oficiales de vivienda, cartas de gestores de casos y comprobantes de beneficios son 100% gratuitos.',
+        'Proteja su privacidad y espere para firmar: Nunca ingrese su número de Seguro Social (SSN) en sitios externos no verificados. Si la oficina pide notarización, espere a firmar frente a un Notario Público.',
       ],
-      alternatesTitle: 'Alternativas gratuitas para comprobar $0 ingresos',
+      alternatesTitle: 'Opciones gratuitas para comprobar $0 ingresos',
       alternatesSubtitle:
         'Comience con la opción gratuita que corresponda a quien solicita su verificación de ingresos.',
       alternates: [
@@ -226,17 +218,6 @@ export const ES_TRANSLATIONS: TranslationBundle = {
             'Pida el formulario oficial de Declaración o Certificación de Cero Ingresos de la autoridad de vivienda o del administrador. Es 100% gratuito y ya cumple con sus requisitos.',
           actionLabel: 'Llamar a SCCHA (408) 275-8770',
           actionHref: 'tel:4082758770',
-          isExternal: false,
-        },
-        {
-          id: 'caseworker-letter',
-          costLabel: 'Gratis · Apoyo local',
-          title: 'Carta de verificación de su gestor de casos (WeHOPE o HomeFirst)',
-          bestFor: 'Ideal si está en refugio, estacionamiento seguro o con un navegador',
-          description:
-            'Un gestor de casos de WeHOPE o HomeFirst puede entregarle una carta firmada en papel membretado confirmando su situación actual y $0 ingresos laborales.',
-          actionLabel: 'Llamar a WeHOPE (650) 330-8000',
-          actionHref: 'tel:+16503308000',
           isExternal: false,
         },
         {
@@ -467,16 +448,16 @@ export const ES_TRANSLATIONS: TranslationBundle = {
         id: '5.2',
         stepId: 5,
         subLabel: 'Paso 5.2',
-        title: 'Derivación coordinada para ayuda con el depósito',
+        title: 'Socios de asistencia para el depósito de seguridad',
         readTime: 'Lectura de 3 min',
         summary:
           'Combine su vale mensual con asistencia para el depósito de seguridad de mudanza.',
         bullets: [
           'Mientras WeHOPE ofrece alojamiento temporal y orientación y SCCHA paga el subsidio mensual, socios como HomeFirst cubren los depósitos de seguridad.',
-          'Active la derivación para depósito en cuanto su paquete del propietario y carta de asignación estén verificados.',
+          'Presente su solicitud de asistencia para depósito en cuanto su paquete del propietario y carta de asignación estén verificados.',
         ],
         actionTip:
-          'Nunca firme un plan de pago de depósito con un tercero no verificado; coordine siempre los pagos mediante su gestor de casos.',
+          'Nunca firme un plan de pago de depósito con un tercero no verificado; verifique siempre los pagos directamente con la agencia de vivienda o el propietario.',
       },
     ],
   },

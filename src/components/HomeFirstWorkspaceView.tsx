@@ -10,7 +10,6 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import {
-  HOMEFIRST_HANDOFF_MATRIX,
   HOMEFIRST_HOPE_CHECKLIST,
   HOMEFIRST_PROGRAMS,
 } from '../data/housingData';
@@ -676,37 +675,9 @@ export function HomeFirstWorkspaceView({
         </section>
       )}
 
-      {/* Tab 3: HomeFirst Shelter Directory & Partner Handoffs */}
+      {/* Tab 3: HomeFirst Shelter & County Contacts */}
       {activeTab === 'directory' && (
         <section className="space-y-8">
-          {/* Cross-Agency Handoff Matrix */}
-          <div className="space-y-3">
-            <h3 className="font-display text-xl font-semibold text-[#0F172A]">
-              <LinkedText
-                tone="navy"
-                text="HomeFirst ↔ WeHOPE ↔ SCCHA Warm Handoff Protocol"
-              />
-            </h3>
-            <div className="grid md:grid-cols-3 gap-6">
-              {HOMEFIRST_HANDOFF_MATRIX.map((step) => (
-                <article
-                  key={step.stage}
-                  className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-2"
-                >
-                  <p className="text-xs font-mono font-semibold text-[#1E3A5F] tabular-nums">
-                    {step.stage}
-                  </p>
-                  <h4 className="text-base font-semibold text-[#0F172A]">
-                    <LinkedText tone="navy" text={step.owner} />
-                  </h4>
-                  <p className="text-sm text-[#334155] leading-relaxed">
-                    <LinkedText tone="navy" text={step.handoff} />
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
-
           {/* HomeFirst Program Directory */}
           <div className="space-y-3">
             <h3 className="font-display text-xl font-semibold text-[#0F172A]">

@@ -103,7 +103,7 @@ export const PUBLIC_STEPS: PublicStep[] = [
   },
   {
     id: 5,
-    title: 'Step 5: Lease-Up & Deposit Handoff',
+    title: 'Step 5: Lease-Up & Move-In Deposit',
     time: '1–2 weeks',
     summary: 'Once matched to a unit, pair your voucher with security deposit assistance.',
     details: [
@@ -297,7 +297,7 @@ export const PARTNER_LANES: PartnerLane[] = [
     partner: 'HomeFirst & Move-In Partners',
     role: 'Security Deposits',
     description:
-      'Partners like HomeFirst assist specifically with security deposits—trigger this warm handoff as soon as the guest has a voucher and unit match.',
+      'Partners like HomeFirst assist specifically with security deposits once the guest has a verified voucher and unit match.',
   },
 ];
 
@@ -311,11 +311,6 @@ export const DEPOSIT_HANDOFF_CHECKLIST: DepositChecklistItem[] = [
     id: 'landlord-w9',
     label: 'Landlord W-9 & rent reasonableness packet ready',
     note: 'Required before deposit partner funds can be disbursed.',
-  },
-  {
-    id: 'homefirst-referral',
-    label: 'Warm handoff submitted to HomeFirst / deposit partner',
-    note: 'Share verified match packet through partner intake channel.',
   },
 ];
 
@@ -561,15 +556,15 @@ export const STEP_SUB_STEPS: SubStepItem[] = [
     id: '5.2',
     stepId: 5,
     subLabel: 'Step 5.2',
-    title: 'Warm Handoff to Security Deposit Partners',
+    title: 'Security Deposit Assistance Partners',
     readTime: '3 min read',
     summary: 'Bridge your monthly voucher with move-in security deposit assistance.',
     bullets: [
       'While WeHOPE provides temporary placement and navigation and SCCHA pays monthly rental subsidies, partners like HomeFirst cover security deposits.',
-      'Trigger the deposit warm handoff as soon as your landlord packet and unit match letter are verified.',
+      'Submit your deposit assistance request as soon as your landlord packet and unit match letter are verified.',
     ],
     actionTip:
-      'Never sign a deposit payment plan with an unverified third party—coordinate deposit checks through your case manager.',
+      'Never sign a deposit payment plan with an unverified third party—verify deposit checks directly with the housing agency or landlord.',
   },
 ];
 
@@ -671,7 +666,7 @@ export const TWENTY_ITEM_APPLICATION_CHECKLIST: ApplicationOrderItem[] = [
   { order: 17, phase: 'List Selection', task: 'Select eligible Project-Based Voucher (PBV) property lists and screen for Mainstream, HUD-VASH, or FUP/FYI.' },
   { order: 18, phase: 'Retention', task: 'Set a recurring 6-month calendar reminder to log in and keep your profile active.' },
   { order: 19, phase: 'Retention', task: 'Update email, phone, address, or income changes immediately (within 15 business days once leased).' },
-  { order: 20, phase: 'Lease-Up', task: 'Bring any unit match letter to WeHOPE & HomeFirst right away for security deposit handoff.' },
+  { order: 20, phase: 'Lease-Up', task: 'Bring any unit match letter to WeHOPE & HomeFirst right away for security deposit assistance.' },
 ];
 
 export interface HomeFirstProgram {
@@ -733,7 +728,7 @@ export const HOMEFIRST_PROGRAMS: HomeFirstProgram[] = [
     scope: 'Lease-Up Deposit & Move-In Bridge',
     phone: '(408) 539-2100',
     tel: 'tel:4085392100',
-    hoursOrSite: 'Partner Warm Handoff · Requires Match Letter & Landlord W-9',
+    hoursOrSite: 'Requires Match Letter & Landlord W-9',
     description:
       'Covers one-time security deposits and essential move-in costs once a household holds a verified voucher briefing or PSH/Rapid Rehousing unit match.',
   },
@@ -770,32 +765,7 @@ export const HOMEFIRST_HOPE_CHECKLIST: DepositChecklistItem[] = [
     label: 'Confirmed SCCHA RentCafé status & 15-business-day change reporting plan',
     note: 'Verify lease-up contact email and phone are updated inside portal.scchousingauthority.org.',
   },
-  {
-    id: 'hf-warm-handoff',
-    label: 'WeHOPE / County navigator warm handoff packet logged for HOPE disbursement',
-    note: 'Attach anonymized move-in gap estimate and schedule landlord check pickup or ACH.',
-  },
 ];
-
-export const HOMEFIRST_HANDOFF_MATRIX = [
-  {
-    stage: '01. Urgent Safety & Bed Triage',
-    owner: 'HomeFirst Here4You / WeHOPE',
-    handoff: 'Call Here4You (408) 385-2400 (SCC) or WeHOPE (650) 330-8000 (North County / EPA) for same-night shelter or mobile hygiene.',
-  },
-  {
-    stage: '02. Coordinated Entry + RentCafé Sync',
-    owner: 'HomeFirst CE & Case Managers',
-    handoff: 'Complete VI-SPDAT at (866) 542-5480 AND verify SCCHA RentCafé (HCV first, PBV, Local 5-Year Preference) is active.',
-  },
-  {
-    stage: '03. Unit Match & HOPE Deposit Bridge',
-    owner: 'HomeFirst HOPE & Landlord Liaison',
-    handoff: 'Once SCCHA or PSH issues a unit match, assemble W-9 + Intent to Rent and trigger HOPE one-time deposit assistance.',
-  },
-];
-
-export const LAWDEPOT_AFFIDAVIT_URL = 'https://www.lawdepot.com/us/business/affidavit-form/';
 
 export interface ZeroIncomeOption {
   id: string;
@@ -812,12 +782,6 @@ export interface ZeroIncomeGuideContent {
   eyebrow: string;
   title: string;
   intro: string;
-  featuredLabel: string;
-  featuredTitle: string;
-  featuredDescription: string;
-  featuredCta: string;
-  featuredHref: string;
-  featuredDomain: string;
   guidanceTitle: string;
   guidancePoints: string[];
   alternatesTitle: string;
@@ -827,23 +791,16 @@ export interface ZeroIncomeGuideContent {
 
 export const ZERO_INCOME_GUIDE_EN: ZeroIncomeGuideContent = {
   eyebrow: 'Step 1 Document Help · Proof of $0 Income',
-  title: 'Affidavit of No Income: Clear Guidance & Free Alternate Choices',
+  title: 'Proof of Zero Income: Official Guidance & Free Local Options',
   intro:
-    'If you currently have no wages, benefits, or regular income, housing authorities and landlords may ask for written proof of $0 income. You can use an online affidavit template like LawDepot, or choose one of the free local and official alternatives below.',
-  featuredLabel: 'Third-Party Template Option · www.lawdepot.com',
-  featuredTitle: 'LawDepot Affidavit Form (Affidavit of No Income)',
-  featuredDescription:
-    'A guided online form builder that helps you draft a printable general Affidavit of No Income when a landlord or program requests a formal sworn written statement.',
-  featuredCta: 'Open LawDepot Affidavit Form',
-  featuredHref: LAWDEPOT_AFFIDAVIT_URL,
-  featuredDomain: 'www.lawdepot.com',
-  guidanceTitle: 'Clear Guidance Before You Use a Third-Party Template',
+    'If you currently have no wages, benefits, or regular income, housing authorities and landlords may ask for written proof of $0 income. Use one of the free official or local alternatives below—you never need to pay for a zero-income form.',
+  guidanceTitle: 'Important Privacy & Documentation Guidance',
   guidancePoints: [
-    'Ask for a free official form first: SCCHA, San Mateo County Housing Authority, and most apartment managers provide their own free Declaration of Zero Income form and often prefer it over third-party templates.',
-    'Check for trial or account fees: LawDepot is a private third-party site (not affiliated with WeHOPE, HomeFirst, or SCCHA). Review any free-trial or subscription terms before downloading or printing, and never pay waitlist fees.',
-    'Protect your privacy & wait to sign: Never type your Social Security Number (SSN) into third-party form builders. If the housing office requires notarization, wait to sign until you are in front of a Notary Public.',
+    'Ask for the free official form first: SCCHA, San Mateo County Housing Authority, and most apartment managers provide their own free Declaration / Certification of Zero Income form and prefer it over outside templates.',
+    'Never pay for forms or waitlist access: Official housing authority declarations, case manager letters, and benefits printouts are 100% free. Never pay subscription or waitlist fees to prove $0 income.',
+    'Protect your privacy & wait to sign: Never enter your Social Security Number (SSN) into unverified third-party websites. If an office requires notarization, wait to sign until you are in front of a Notary Public.',
   ],
-  alternatesTitle: 'Free Alternate Choices for Proving $0 Income',
+  alternatesTitle: 'Free Choices for Proving $0 Income',
   alternatesSubtitle:
     'Start with the free option that matches whoever is requesting your income verification.',
   alternates: [
@@ -856,17 +813,6 @@ export const ZERO_INCOME_GUIDE_EN: ZeroIncomeGuideContent = {
         'Request the housing authority or property manager’s own Declaration / Certification of Zero Income form. It is 100% free and already formatted to their rules.',
       actionLabel: 'Call SCCHA (408) 275-8770',
       actionHref: 'tel:4082758770',
-      isExternal: false,
-    },
-    {
-      id: 'caseworker-letter',
-      costLabel: 'Free · Local Support',
-      title: 'Case Manager Verification Letter (WeHOPE or HomeFirst)',
-      bestFor: 'Best if staying in shelter, safe parking, or working with a navigator',
-      description:
-        'A WeHOPE or HomeFirst case manager can provide a signed letter on agency letterhead confirming your current housing navigation status and $0 earned income.',
-      actionLabel: 'Call WeHOPE (650) 330-8000',
-      actionHref: 'tel:+16503308000',
       isExternal: false,
     },
     {

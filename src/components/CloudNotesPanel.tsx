@@ -29,7 +29,7 @@ interface CloudNotesPanelProps {
 const CATEGORY_LABELS: Record<WorkflowNoteCategory, string> = {
   renewal: 'Renewal Reminder',
   rentcafe: 'RentCafé List',
-  handoff: 'Partner Handoff',
+  handoff: 'Deposit Readiness',
   general: 'General Note',
 };
 

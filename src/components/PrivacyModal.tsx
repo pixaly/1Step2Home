@@ -459,7 +459,7 @@ export function PrivacyModal({
             <span>5-Step Guide: {completedStepCount}</span>
             <span>Prep Checklist: {prepChecklistCount}</span>
             <span>20-Item Order: {orderChecklistCount}</span>
-            <span>WeHOPE Handoff: {handoffCheckCount}</span>
+            <span>Deposit Readiness: {handoffCheckCount}</span>
             <span>HomeFirst Packet: {homefirstCheckCount}</span>
           </div>
         </section>
