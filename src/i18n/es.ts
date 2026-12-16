@@ -29,12 +29,13 @@ export const ES_TRANSLATIONS: TranslationBundle = {
     voiceUnavailable: 'No se pudo iniciar la lectura por voz en este dispositivo.',
   },
   guide: {
-    eyebrow: 'Con el apoyo de WeHOPE y HomeFirst · Salud · Empleo · Vivienda',
+    eyebrow: 'Guía comunitaria independiente · Rutas de WeHOPE, HomeFirst y SCCHA',
     heroTitle: 'Su camino de una estadía temporal a un hogar permanente',
-    heroIntroPrefix: 'Con el apoyo de WeHOPE (We Help Other People Excel) y ',
+    heroIntroPrefix:
+      'Guía comunitaria independiente sobre rutas de vivienda con WeHOPE (We Help Other People Excel), SCCHA y ',
     heroIntroAnd: '',
     heroIntroSuffix:
-      'Los refugios temporales y estacionamientos seguros le dan estabilidad; siga estos 5 pasos para ingresar al sistema regional de vivienda y activar todos los vales elegibles (HCV, PBV, Mainstream, HUD-VASH y FUP/FYI).',
+      'Los refugios temporales y estacionamientos seguros le dan estabilidad; siga estos 4 pasos para preparar sus documentos, inscribirse en SCCHA RentCafé (HCV y PBV) y revisar derivaciones de agencias asociadas para Vales de Propósito Especial (Mainstream, HUD-VASH y FUP/FYI).',
     stepsCompleteOf: 'pasos completados',
     resetProgress: 'Reiniciar progreso',
     progressAria: 'Progreso de preparación para vivienda',
@@ -44,7 +45,7 @@ export const ES_TRANSLATIONS: TranslationBundle = {
       'Edificio de apartamentos con patio soleado en el norte de California, porche de madera y olivos',
     heroImageCaption:
       'Una vivienda permanente y estable comienza con Entrada Coordinada y una solicitud activa en SCCHA RentCafé.',
-    sectionTitle: 'Guía de 5 pasos para la lista de vivienda',
+    sectionTitle: 'Guía de 4 pasos para la lista de vivienda',
     tapAnyStep: 'Toque cualquier paso para ver los subpasos',
     stepBadgePrefix: 'PASO 0',
     subStepsLabel: 'Subpasos',
@@ -73,36 +74,25 @@ export const ES_TRANSLATIONS: TranslationBundle = {
         summary:
           'Reúna su identificación con foto, verificación del Seguro Social y comprobantes de ingresos o beneficios.',
         details: [
-          'Identificación oficial con foto (ID de California o licencia de conducir). ¿No la tiene? Pida a su gestor de casos de WeHOPE un formulario de exención de tarifa del DMV.',
+          'Identificación oficial con foto (ID de California o licencia de conducir). ¿No la tiene? Pida a su gestor de casos un formulario del DMV para ID sin tarifa (DL 933).',
           'Tarjeta del Seguro Social o carta oficial de beneficios de la SSA.',
           'Comprobante de ingresos (carta de SSI/SSDI, talones de pago, GA/CalWORKs o declaración jurada de cero ingresos).',
         ],
       },
       {
         id: 2,
-        title: 'Paso 2: Conéctese a Entrada Coordinada',
-        time: '45 min',
+        title: 'Paso 2: Active todas las opciones en RentCafé',
+        time: '20 min',
         summary:
-          'La vivienda permanente en los condados de Santa Clara y San Mateo comienza con una evaluación local de Entrada Coordinada.',
+          'Solicite en SCCHA RentCafé (HCV y PBV) y consulte sobre derivaciones de agencias para vales especiales.',
         details: [
-          'Estar en un refugio o estacionamiento seguro lo protege hoy, pero no lo coloca automáticamente en una lista de vivienda permanente.',
-          'Complete una evaluación de Entrada Coordinada (VI-SPDAT / HMIS) mediante WeHOPE o un punto de acceso del condado para entrar al sistema regional.',
+          'No se limite a la casilla estándar de Sección 8 (HCV): seleccione también Vales Basados en Proyectos (PBV) y las Preferencias Locales del Condado de Santa Clara.',
+          'Los Vales de Propósito Especial (Mainstream por discapacidad, HUD-VASH vía el VA para veteranos y FUP/FYI vía DFCS para jóvenes 18–24) requieren derivación de una agencia socia, no son casillas públicas abiertas en RentCafé.',
         ],
       },
       {
         id: 3,
-        title: 'Paso 3: Active todas las opciones en RentCafé',
-        time: '20 min',
-        summary:
-          'Solicite en SCCHA RentCafé y asegúrese de marcar cada categoría de vale para la que califique.',
-        details: [
-          'No se limite a la casilla estándar de Sección 8 (HCV): seleccione también Vales Basados en Proyectos (PBV) y las Preferencias Locales del Condado de Santa Clara.',
-          'Pida a un gestor de casos de WeHOPE que revise si califica para vales específicos (Mainstream, HUD-VASH o FUP/FYI) que suelen avanzar más rápido.',
-        ],
-      },
-      {
-        id: 4,
-        title: 'Paso 4: Renueve cada 6 meses',
+        title: 'Paso 3: Renueve cada 6 meses',
         time: '5 min',
         summary:
           'Entre a su portal de vivienda y actualice su información de contacto cada 6 meses para mantener activa su solicitud.',
@@ -112,8 +102,8 @@ export const ES_TRANSLATIONS: TranslationBundle = {
         ],
       },
       {
-        id: 5,
-        title: 'Paso 5: Contrato de alquiler y depósito de seguridad',
+        id: 4,
+        title: 'Paso 4: Contrato de alquiler y depósito de seguridad',
         time: '1–2 semanas',
         summary:
           'Cuando reciba una asignación de vivienda, combine su vale con ayuda para el depósito de seguridad.',
@@ -137,7 +127,7 @@ export const ES_TRANSLATIONS: TranslationBundle = {
       {
         myth: '“Marcar una sola casilla en RentCafé me inscribe en todos los programas de vivienda.”',
         reality:
-          'Debe activar específicamente cada opción de vale para la que califique (HCV, PBV, Mainstream, HUD-VASH, FUP/FYI) para no perder vías más rápidas.',
+          'Debe inscribirse primero en HCV y luego agregar las listas PBV elegibles y la Preferencia Local en RentCafé; además, consulte con su gestor sobre derivaciones de socios para Vales de Propósito Especial (Mainstream, HUD-VASH vía VA, FUP/FYI vía DFCS).',
       },
     ],
     cesComparison: {
@@ -186,7 +176,7 @@ export const ES_TRANSLATIONS: TranslationBundle = {
         },
         {
           title: 'Vales de la Sección 8',
-          body: 'Llamados oficialmente Vales de Elección de Vivienda (HCV) o Vales Basados en Proyectos (PBV), la Sección 8 es un subsidio financiero a largo plazo en el que usted paga aproximadamente el 30% de sus ingresos ajustados para el alquiler y SCCHA paga el resto. No es necesario estar sin hogar para calificar. Debido a la alta demanda, SCCHA selecciona a los solicitantes únicamente por lotería al azar desde su Portal de Solicitantes.',
+          body: 'Llamados oficialmente Vales de Elección de Vivienda (HCV) o Vales Basados en Proyectos (PBV), la Sección 8 es un subsidio financiero a largo plazo en el que usted suele pagar aproximadamente el 30% de sus ingresos mensuales ajustados para el alquiler (sujeto a los estándares de pago, la renta mínima y si la renta de la unidad supera el estándar de pago de SCCHA). No es necesario estar sin hogar para calificar. Debido a la alta demanda, SCCHA selecciona a los solicitantes de listas públicas por lotería al azar desde su Portal de Solicitantes.',
         },
         {
           title: 'Cómo se complementan',
@@ -256,13 +246,13 @@ export const ES_TRANSLATIONS: TranslationBundle = {
       resetLabel: 'Reiniciar lista',
       allCompleteLabel: 'Los 4 pasos de verificación de cero ingresos de SCCHA están marcados.',
       mainPhoneLabel: 'SCCHA Principal',
-      portalHotlineLabel: 'Línea del Portal',
+      portalHotlineLabel: 'Línea del Portal de Inquilinos',
       steps: [
         {
           id: 'irs-letter',
           title: '1. Obtenga su Carta de Verificación de No Declaración del IRS',
           details:
-            'Inicie sesión en su Cuenta Individual en Línea del IRS (vía ID.me) para descargar el PDF de inmediato, o envíe por correo/fax el Formulario IRS 4506-T con la Casilla 7 marcada y 12/31/AAAA en la Línea 9 (~10 días hábiles).',
+            'Inicie sesión en su Cuenta Individual en Línea del IRS (vía ID.me) para descargar el PDF de inmediato, o envíe por correo/fax el Formulario IRS 4506-T con la Casilla 7 marcada y 12/31/AAAA en la Línea 9 (~10 días hábiles de procesamiento del IRS más tiempo de correo; las cartas del año fiscal actual suelen estar disponibles después del 15 de junio).',
           linkText: 'Portal Get Transcript del IRS',
           linkUrl: IRS_GET_TRANSCRIPT_URL,
           linkDomain: 'www.irs.gov',
@@ -286,13 +276,13 @@ export const ES_TRANSLATIONS: TranslationBundle = {
           id: 'confirm-receipt',
           title: '4. Guarde el comprobante y confirme la recepción',
           details:
-            'Guarde su confirmación de carga del portal y dé seguimiento con su Especialista de Vivienda o llame a SCCHA al (408) 275-8770 (Línea del Portal: (888) 827-7090).',
+            'Guarde su confirmación de carga del portal y dé seguimiento con su Especialista de Vivienda o llame a SCCHA al (408) 275-8770 (Línea del Portal de Inquilinos: (888) 827-7090).',
         },
       ],
     },
   },
   stepDetail: {
-    backToGuide: 'Volver a la guía de 5 pasos',
+    backToGuide: 'Volver a la guía de 4 pasos',
     jumpToStepAria: 'Ir al paso',
     stepTabPrefix: 'Paso',
     stepPrefix: 'PASO',
@@ -317,7 +307,7 @@ export const ES_TRANSLATIONS: TranslationBundle = {
         bullets: [
           'Verdad 1 — El refugio temporal o estacionamiento seguro lo protege, pero NO lo incluye automáticamente en listas de vivienda permanente.',
           'Verdad 2 — SCCHA selecciona a los solicitantes de Sección 8 / HCV mediante una lotería informática aleatoria, no por orden de llegada.',
-          'Verdad 3 — Marcar una sola casilla limita sus opciones; active HCV, PBV, Preferencia Local y cualquier vale específico para el que califique (Mainstream, HUD-VASH, FUP/FYI).',
+          'Verdad 3 — Marcar una sola casilla limita sus opciones; en RentCafé elija HCV primero, luego PBV y Preferencia Local, y pregunte a su gestor por derivaciones de socios para Vales de Propósito Especial (Mainstream, HUD-VASH vía VA, FUP/FYI vía DFCS).',
           'Verdad 4 — Cada agencia cumple un rol distinto: WeHOPE brinda alojamiento temporal y orientación, SCCHA otorga subsidios mensuales y socios como HomeFirst cubren depósitos de seguridad.',
         ],
         actionTip:
@@ -332,7 +322,7 @@ export const ES_TRANSLATIONS: TranslationBundle = {
         summary:
           'Reúna su identificación con foto, verificación del Seguro Social y comprobante de ingresos o beneficios.',
         bullets: [
-          'Identificación oficial con foto (ID de California o licencia). Si le falta, pida a su gestor de casos de WeHOPE un formulario de exención de tarifa del DMV.',
+          'Identificación oficial con foto (ID de California o licencia). Si le falta, pida a su gestor de casos el formulario de ID sin tarifa del DMV (DL 933).',
           'Tarjeta del Seguro Social o carta oficial de verificación de beneficios de la SSA (guarde las copias impresas solo para el portal oficial).',
           'Comprobante de ingresos anuales brutos antes de impuestos (carta SSI/SSDI, talones de pago, GA/CalWORKs o declaración de cero ingresos).',
         ],
@@ -343,36 +333,6 @@ export const ES_TRANSLATIONS: TranslationBundle = {
         id: '2.1',
         stepId: 2,
         subLabel: 'Paso 2.1',
-        title: 'Evaluación de Entrada Coordinada (VI-SPDAT / HMIS)',
-        readTime: 'Lectura de 4 min',
-        summary:
-          'Ingrese al grupo regional de vivienda permanente de los condados de Santa Clara y San Mateo.',
-        bullets: [
-          'Pida a un gestor de casos de WeHOPE o a un punto de acceso del condado que complete o actualice su evaluación de Entrada Coordinada.',
-          'Confirme que su teléfono de contacto, refugio actual y contacto de emergencia estén actualizados en HMIS.',
-        ],
-        actionTip:
-          'Si está sin vivienda, huye de violencia doméstica o es joven en transición (18–24 años), solicite una referencia de Entrada Coordinada de inmediato.',
-      },
-      {
-        id: '2.2',
-        stepId: 2,
-        subLabel: 'Paso 2.2',
-        title: 'Reclamar la preferencia local de 5 años (Vivir/Trabajar)',
-        readTime: 'Lectura de 2 min',
-        summary:
-          'Verifique historial de haber vivido o trabajado en el condado de Santa Clara para obtener prioridad.',
-        bullets: [
-          'Cualquier persona puede solicitar en SCCHA, pero los hogares que vivieron o trabajaron en el condado de Santa Clara en los últimos 5 años obtienen prioridad en la lotería local.',
-          'Reúna comprobantes simples como cartas de refugio, correspondencia, talones de pago o registros escolares o médicos por si es seleccionado luego.',
-        ],
-        actionTip:
-          'Marque la casilla de Preferencia Local de Vivir/Trabajar en el condado de Santa Clara durante su registro en RentCafé si alguien del hogar califica.',
-      },
-      {
-        id: '3.1',
-        stepId: 3,
-        subLabel: 'Paso 3.1',
         title: 'Crear cuenta en RentCafé y regla de "Sin código de registro"',
         readTime: 'Lectura de 3 min',
         summary:
@@ -385,25 +345,25 @@ export const ES_TRANSLATIONS: TranslationBundle = {
           'Guarde su usuario y contraseña de RentCafé en papel o en un gestor seguro; nunca los comparta por mensaje de texto.',
       },
       {
-        id: '3.2',
-        stepId: 3,
-        subLabel: 'Paso 3.2',
+        id: '2.2',
+        stepId: 2,
+        subLabel: 'Paso 2.2',
         title: 'Active todos los vales elegibles (¡HCV primero!)',
         readTime: 'Lectura de 4 min',
         summary:
           'Inscríbase primero en el Vale de Elección de Vivienda (HCV) y luego agregue PBV y programas específicos.',
         bullets: [
           'Inscríbase PRIMERO en la lista de interés de Vale de Elección de Vivienda (HCV / Sección 8) antes de elegir listas de propiedades PBV.',
-          'Revise también programas específicos: Vales Mainstream (18–61 años con discapacidad), HUD-VASH (veteranos) y FUP/FYI (jóvenes en acogida 18–24).',
+          'Consulte además con su gestor de casos sobre Vales de Propósito Especial por derivación de socios: Mainstream (18–61 años con discapacidad), HUD-VASH (veteranos vía el VA) y FUP/FYI (jóvenes de acogida 18–24 vía DFCS).',
           'Indique cualquier discapacidad o necesidad de adaptación razonable (primer piso, accesibilidad auditiva/visual o asistente residente) durante el registro.',
         ],
         actionTip:
           'Las unidades PBV pertenecen a complejos de apoyo específicos y con frecuencia avanzan más rápido que el HCV general.',
       },
       {
-        id: '4.1',
-        stepId: 4,
-        subLabel: 'Paso 4.1',
+        id: '3.1',
+        stepId: 3,
+        subLabel: 'Paso 3.1',
         title: 'Hábito de renovación activa cada 6 a 12 meses',
         readTime: 'Lectura de 2 min',
         summary:
@@ -416,9 +376,9 @@ export const ES_TRANSLATIONS: TranslationBundle = {
           'Los perfiles inactivos corren riesgo de ser retirados de la lotería aunque su situación de vivienda no haya cambiado.',
       },
       {
-        id: '4.2',
-        stepId: 4,
-        subLabel: 'Paso 4.2',
+        id: '3.2',
+        stepId: 3,
+        subLabel: 'Paso 3.2',
         title: 'Regla de 15 días hábiles y cambios de contacto',
         readTime: 'Lectura de 2 min',
         summary:
@@ -431,9 +391,9 @@ export const ES_TRANSLATIONS: TranslationBundle = {
           'Las cartas o correos de selección no entregados son una de las causas más comunes de perder una asignación de vivienda.',
       },
       {
-        id: '5.1',
-        stepId: 5,
-        subLabel: 'Paso 5.1',
+        id: '4.1',
+        stepId: 4,
+        subLabel: 'Paso 4.1',
         title: 'Asignación de unidad y carpeta para el propietario',
         readTime: 'Lectura de 3 min',
         summary: 'Actúe rápido cuando llegue su carta de vale o asignación de unidad.',
@@ -445,9 +405,9 @@ export const ES_TRANSLATIONS: TranslationBundle = {
           'Tener su identificación y comprobantes de ingresos ya organizados ahorra varios días en la firma del contrato.',
       },
       {
-        id: '5.2',
-        stepId: 5,
-        subLabel: 'Paso 5.2',
+        id: '4.2',
+        stepId: 4,
+        subLabel: 'Paso 4.2',
         title: 'Socios de asistencia para el depósito de seguridad',
         readTime: 'Lectura de 3 min',
         summary:
@@ -574,17 +534,17 @@ export const ES_TRANSLATIONS: TranslationBundle = {
       },
       {
         step: 3,
-        title: 'Listas de interés de vales (active todas las elegibles)',
-        fieldLabel: 'Listas seleccionadas (practique marcando todas las que califiquen)',
-        sampleValue: 'Vale de Elección de Vivienda (HCV) + Vales Basados en Proyectos (PBV) + Mainstream',
+        title: 'Listas de interés de vales y derivaciones especiales',
+        fieldLabel: 'Listas de RentCafé y rutas por derivación (practique marcando las aplicables)',
+        sampleValue: 'Vale de Elección de Vivienda (HCV) + Vales Basados en Proyectos (PBV)',
         coachTip:
-          'Nunca deje sin marcar los Vales Basados en Proyectos (PBV): están ligados a viviendas de apoyo específicas y suelen abrirse más rápido que el HCV general.',
+          'En RentCafé elija HCV primero y luego las listas PBV elegibles (suelen avanzar más rápido). Los Vales de Propósito Especial (Mainstream, HUD-VASH vía VA, FUP/FYI vía DFCS) requieren derivación de una agencia socia.',
         practiceOptions: [
-          'Vale de Elección de Vivienda (HCV / Sección 8)',
-          'Vales Basados en Proyectos (PBV)',
-          'Vales Mainstream (18–61 años con discapacidad)',
-          'HUD-VASH (Veteranos)',
-          'FUP / FYI (Jóvenes de acogida 18–24)',
+          'Vale de Elección de Vivienda (HCV / Sección 8 — lista RentCafé)',
+          'Vales Basados en Proyectos (PBV — lista RentCafé)',
+          'Vales Mainstream (18–61 con discapacidad — derivación de socios)',
+          'HUD-VASH (Veteranos — derivación del VA)',
+          'FUP / FYI (Jóvenes de acogida 18–24 — derivación de DFCS)',
         ],
       },
       {
@@ -601,7 +561,7 @@ export const ES_TRANSLATIONS: TranslationBundle = {
     eyebrow: 'Materiales de vivienda y listas imprimibles',
     title: 'Lista de 20 pasos de RentCafé y tablas de referencia',
     subtitle:
-      'Siga el orden exacto de solicitud, verifique los límites anuales de ingresos brutos de SCCHA 2026 y comuníquese con los centros de WeHOPE.',
+      'Siga el orden exacto de solicitud, consulte los límites iniciales de Ingresos Muy Bajos (50% AMI) de SCCHA y comuníquese con contactos verificados del condado y WeHOPE.',
     printBtn: 'Imprimir guía',
     exportPdfBtn: 'Exportar resumen / PDF',
     checklistTitle: 'Orden completo de solicitud en 20 puntos',
@@ -611,7 +571,7 @@ export const ES_TRANSLATIONS: TranslationBundle = {
     ofWord: 'de',
     portalStepsTitle: 'Secuencia de 6 pasos en SCCHA RentCafé',
     tipPrefix: 'Consejo:',
-    incomeLimitsTitle: 'Límites de ingresos brutos de SCCHA',
+    incomeLimitsTitle: 'Límites de Ingresos Muy Bajos de SCCHA (50% AMI)',
     personWord: 'persona',
     peopleWord: 'personas',
     directContactsTitle: 'Contactos directos de SCCHA',
@@ -634,6 +594,8 @@ export const ES_TRANSLATIONS: TranslationBundle = {
       'Alterne entre el taller para solicitantes residentes de HomeFirst y el taller para coordinadores de servicios residenciales (RSC) de WeHOPE, realice pre-evaluaciones sin datos personales o exporte su resumen.',
     unlockRscWorkshop: 'Abrir escritorio RSC WeHOPE',
     lockRscWorkshop: 'Bloquear modo RSC',
+    unlockHomefirstWorkshop: 'Abrir escritorio HomeFirst',
+    lockHomefirstWorkshop: 'Bloquear modo HomeFirst',
     trackHomefirstLabel: 'Solicitantes Residentes HomeFirst',
     trackWehopeRscLabel: 'Coordinadores de Servicios Residenciales (RSC) WeHOPE',
     exportSummaryBtn: 'Exportar resumen PDF',
@@ -651,8 +613,9 @@ export const ES_TRANSLATIONS: TranslationBundle = {
       dv: 'Huyendo de violencia doméstica',
       none: 'Solicitante con vivienda / bajos ingresos estándar',
     },
-    checkOver18: 'El jefe de hogar tiene 18 años o más',
-    checkLegalDocs: 'Al menos un miembro del hogar tiene documentación elegible en EE. UU.',
+    checkOver18: 'El jefe de hogar tiene 18 años o más (o está legalmente emancipado)',
+    checkLegalDocs:
+      'El hogar está preparado para la verificación de ciudadanía / estatus migratorio elegible de HUD (24 CFR Parte 5)',
     checkLivedWorkedScc: 'Vivió o trabajó en el condado de Santa Clara en los últimos 5 años',
     prepChecklistTitle: 'Lista de preparación para su cita',
     readySuffix: 'listos',
@@ -661,6 +624,55 @@ export const ES_TRANSLATIONS: TranslationBundle = {
     directoryTitle: 'Directorio de defensoría de Santa Clara y San Mateo',
     directoryFilterAria: 'Filtrar directorio de defensoría',
     allCategory: 'Todos',
+  },
+  coordinatedEntryGuide: {
+    eyebrow: 'Grupo regional de vivienda · Ruta para personas sin hogar o en crisis',
+    title: 'Conéctese a Entrada Coordinada',
+    time: '45 min',
+    summary:
+      'La vivienda permanente en los condados de Santa Clara y San Mateo comienza con una evaluación local de Entrada Coordinada.',
+    details: [
+      'Estar en un refugio o estacionamiento seguro lo protege hoy, pero no lo coloca automáticamente en una lista de vivienda permanente.',
+      'Complete una evaluación de Entrada Coordinada (VI-SPDAT / HMIS) mediante WeHOPE o un punto de acceso del condado para entrar al sistema regional.',
+    ],
+    subSections: [
+      {
+        id: 'ce-assessment',
+        label: 'Parte 01',
+        title: 'Evaluación de Entrada Coordinada (VI-SPDAT / HMIS)',
+        readTime: 'Lectura de 4 min',
+        summary:
+          'Ingrese al grupo regional de vivienda permanente de los condados de Santa Clara y San Mateo.',
+        bullets: [
+          'Pida a un gestor de casos de WeHOPE o a un punto de acceso del condado que complete o actualice su evaluación de Entrada Coordinada.',
+          'Confirme que su teléfono de contacto, refugio actual y contacto de emergencia estén actualizados en HMIS.',
+        ],
+        actionTip:
+          'Si está sin vivienda, huye de violencia doméstica o es joven en transición (18–24 años), solicite una referencia de Entrada Coordinada de inmediato.',
+      },
+      {
+        id: 'live-work-preference',
+        label: 'Parte 02',
+        title: 'Reclamar la preferencia local de 5 años (Vivir/Trabajar)',
+        readTime: 'Lectura de 2 min',
+        summary:
+          'Verifique historial de haber vivido o trabajado en el condado de Santa Clara para obtener prioridad.',
+        bullets: [
+          'Cualquier persona puede solicitar en SCCHA, pero los hogares que vivieron o trabajaron en el condado de Santa Clara en los últimos 5 años obtienen prioridad en la lotería local.',
+          'Reúna comprobantes simples como cartas de refugio, correspondencia, talones de pago o registros escolares o médicos por si es seleccionado luego.',
+        ],
+        actionTip:
+          'Marque la casilla de Preferencia Local de Vivir/Trabajar en el condado de Santa Clara durante su registro en RentCafé si alguien del hogar califica.',
+      },
+    ],
+    actionTipHeading: 'Consejo práctico',
+    directContactsHeading: 'Solicitar una evaluación de Entrada Coordinada',
+    homefirstCeLabel: 'HomeFirst (Condado de Santa Clara)',
+    wehopeEpaLabel: 'WeHOPE East Palo Alto',
+    wehopeSjLabel: 'Oficina de Vivienda de Apoyo (OSH)',
+    jumpFromGuideHint:
+      '¿Listo para completar una evaluación VI-SPDAT / HMIS o verificar su preferencia local de 5 años en el condado de Santa Clara?',
+    jumpFromGuideBtn: 'Abrir guía de Entrada Coordinada',
   },
   assistant: {
     title: 'Navegador Comunitario de Vivienda',
@@ -688,7 +700,7 @@ export const ES_TRANSLATIONS: TranslationBundle = {
   },
   voiceSummaries: {
     guide:
-      'Guía de preparación de vivienda en 5 pasos de 1Step2Home. El refugio temporal y el estacionamiento seguro le brindan estabilidad, y estos cinco pasos le ayudan a entrar a Entrada Coordinada y activar todos los vales elegibles de RentCafé del condado de Santa Clara.',
+      'Guía de preparación de vivienda en 4 pasos de 1Step2Home. El refugio temporal y el estacionamiento seguro le brindan estabilidad, y estos cuatro pasos le ayudan a preparar sus documentos, activar todos los vales elegibles de RentCafé del condado de Santa Clara, renovar a tiempo y planear su depósito.',
     scamShield:
       'Protección Escudo Antifraude. Los servicios de WeHOPE, las evaluaciones de Entrada Coordinada y las listas de SCCHA RentCafé son 100 por ciento gratuitos. Nunca pague tarifas ni comparta su Seguro Social o contraseñas por mensaje de texto.',
     simulator:
@@ -696,8 +708,9 @@ export const ES_TRANSLATIONS: TranslationBundle = {
     advocate:
       'Directorio de defensoría, pre-evaluación y asistente de vivienda. Verifique los límites de ingresos de SCCHA, contacte socios verificados del condado o abra las herramientas de WeHOPE y HomeFirst.',
     materials:
-      'Materiales imprimibles de vivienda y lista de 20 puntos. Siga el orden de solicitud en RentCafé, revise los límites de ingresos de SCCHA y encuentre los contactos de WeHOPE en East Palo Alto y San José.',
-    fallback: 'Guía de camino a la vivienda 1Step2Home con apoyo de WeHOPE y HomeFirst.',
+      'Materiales imprimibles de vivienda y lista de 20 puntos. Siga el orden de solicitud en RentCafé, revise los límites de ingresos 50% AMI de SCCHA y encuentre contactos verificados del condado y WeHOPE.',
+    fallback:
+      'Guía comunitaria independiente de camino a la vivienda 1Step2Home para los condados de Santa Clara y San Mateo.',
     tipWord: 'Consejo:',
   },
 };

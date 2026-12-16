@@ -28,7 +28,7 @@ const SECTION_TOGGLES: Array<{
 }> = [
   {
     key: 'includeSteps',
-    label: '5-Step Housing Readiness Guide',
+    label: '4-Step Housing Readiness Guide',
     description: 'Completed & remaining steps with action notes',
   },
   {
@@ -111,7 +111,7 @@ export function ReadinessExportModal({
         <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-start justify-between gap-4">
           <div className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
-              Zero-PII Readiness Packet · WeHOPE &amp; HomeFirst
+              Zero-PII Readiness Packet · Independent Community Guide
             </p>
             <h2
               id="export-modal-title"
@@ -204,7 +204,7 @@ export function ReadinessExportModal({
                   <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-semibold text-[#0F766E]">
-                        5-Step Housing Readiness Guide
+                        4-Step Housing Readiness Guide
                       </p>
                       <span className="font-mono text-[11px] text-[#475569] tabular-nums">
                         {packet.stepsSection.completedCount}/{packet.stepsSection.totalCount} (
@@ -336,7 +336,7 @@ export function ReadinessExportModal({
                       SCCHA Portal: portal.scchousingauthority.org · (408) 275-8770
                     </p>
                     <p className="text-[#334155]">
-                      WeHOPE: (650) 330-8000 / (408) 402-2402 · HomeFirst Here4You: (408) 385-2400
+                      WeHOPE: (650) 330-8000 · County OSH: (408) 278-6400 · Here4You: (408) 385-2400 · HomeFirst: (408) 539-2100
                     </p>
                   </div>
                 )}

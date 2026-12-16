@@ -1,6 +1,6 @@
 {
   "name": "1Step2Home",
-  "description": "Public 5-step housing readiness guide, scam protection, and WeHOPE case manager RentCafé voucher navigator for Santa Clara and San Mateo counties.",
+  "description": "Public 4-step housing readiness guide, scam protection, and WeHOPE case manager RentCafé voucher navigator for Santa Clara and San Mateo counties.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

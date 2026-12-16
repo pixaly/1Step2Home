@@ -29,12 +29,13 @@ export const VI_TRANSLATIONS: TranslationBundle = {
     voiceUnavailable: 'Không thể bắt đầu đọc to bằng giọng nói trên thiết bị này.',
   },
   guide: {
-    eyebrow: 'Được hỗ trợ bởi WeHOPE & HomeFirst · Sức khỏe · Việc làm · Nhà ở',
+    eyebrow: 'Hướng dẫn cộng đồng độc lập · Lộ trình WeHOPE, HomeFirst & SCCHA',
     heroTitle: 'Hành trình từ nơi ở tạm thời đến mái ấm lâu dài',
-    heroIntroPrefix: 'Được hỗ trợ bởi WeHOPE (We Help Other People Excel) và ',
+    heroIntroPrefix:
+      'Hướng dẫn cộng đồng độc lập về lộ trình nhà ở cùng WeHOPE (We Help Other People Excel), SCCHA và ',
     heroIntroAnd: '',
     heroIntroSuffix:
-      'Nơi trú ẩn tạm thời và bãi đỗ xe an toàn giúp bạn ổn định trước mắt—hãy làm theo 5 bước này để tham gia hệ thống nhà ở khu vực và mở khóa mọi phiếu hỗ trợ đủ điều kiện (HCV, PBV, Mainstream, HUD-VASH và FUP/FYI).',
+      'Nơi trú ẩn tạm thời và bãi đỗ xe an toàn giúp bạn ổn định trước mắt—hãy làm theo 4 bước này để chuẩn bị giấy tờ, đăng ký trên SCCHA RentCafé (HCV & PBV) và kiểm tra giới thiệu từ cơ quan đối tác cho các Phiếu Mục Đích Đặc Biệt (Mainstream, HUD-VASH và FUP/FYI).',
     stepsCompleteOf: 'bước hoàn thành',
     resetProgress: 'Đặt lại tiến độ',
     progressAria: 'Tiến độ chuẩn bị hồ sơ nhà ở',
@@ -44,7 +45,7 @@ export const VI_TRANSLATIONS: TranslationBundle = {
       'Khu căn hộ có sân trong ngập nắng ở Bắc California với hiên gỗ và cây ô liu',
     heroImageCaption:
       'Nhà ở lâu dài ổn định bắt đầu từ Tiếp nhận Điều phối (Coordinated Entry) và hồ sơ hoạt động trên SCCHA RentCafé.',
-    sectionTitle: 'Hướng dẫn 5 bước chuẩn bị hồ sơ nhà ở',
+    sectionTitle: 'Hướng dẫn 4 bước chuẩn bị hồ sơ nhà ở',
     tapAnyStep: 'Chạm vào từng bước để xem chi tiết',
     stepBadgePrefix: 'BƯỚC 0',
     subStepsLabel: 'Bước nhỏ',
@@ -73,36 +74,25 @@ export const VI_TRANSLATIONS: TranslationBundle = {
         summary:
           'Chuẩn bị giấy tờ tùy thân có ảnh, xác minh An sinh Xã hội và bằng chứng thu nhập hoặc trợ cấp.',
         details: [
-          'Giấy tờ tùy thân có ảnh do chính phủ cấp (Thẻ ID California hoặc Bằng lái xe). Chưa có thẻ? Hãy hỏi nhân viên hồ sơ WeHOPE mẫu miễn lệ phí DMV.',
+          'Giấy tờ tùy thân có ảnh do chính phủ cấp (Thẻ ID California hoặc Bằng lái xe). Chưa có thẻ? Hãy hỏi nhân viên hồ sơ mẫu cấp thẻ ID miễn phí của DMV (Mẫu DL 933).',
           'Thẻ An sinh Xã hội hoặc bản in trợ cấp chính thức từ SSA.',
           'Bằng chứng thu nhập (thư quyết định SSI/SSDI, cuống lương, GA/CalWORKs hoặc Bản cam kết Không có Thu nhập).',
         ],
       },
       {
         id: 2,
-        title: 'Bước 2: Kết nối Tiếp nhận Điều phối',
-        time: '45 phút',
+        title: 'Bước 2: Mở khóa mọi lựa chọn RentCafé',
+        time: '20 phút',
         summary:
-          'Hỗ trợ nhà ở lâu dài tại Quận Santa Clara & San Mateo bắt đầu bằng đánh giá Tiếp nhận Điều phối (Coordinated Entry).',
+          'Đăng ký trên SCCHA RentCafé (HCV & PBV) và hỏi nhân viên hồ sơ về giới thiệu từ đối tác cho các phiếu đặc biệt.',
         details: [
-          'Ở trong nơi trú ẩn hoặc bãi đỗ xe an toàn giúp bạn an toàn, nhưng KHÔNG tự động đưa bạn vào danh sách nhà ở lâu dài.',
-          'Hoàn thành đánh giá Tiếp nhận Điều phối (VI-SPDAT / HMIS) qua WeHOPE hoặc điểm tiếp nhận của quận để vào danh sách nhà ở khu vực.',
+          'Đừng chỉ chọn ô Section 8 (HCV) tiêu chuẩn—hãy chọn thêm Phiếu theo Dự án (PBV) và Ưu tiên Địa phương Quận Santa Clara.',
+          'Các Phiếu Mục Đích Đặc Biệt (Mainstream cho người khuyết tật, HUD-VASH qua VA cho cựu chiến binh, FUP/FYI qua DFCS cho thanh niên 18–24) cần giấy giới thiệu từ cơ quan đối tác chứ không phải ô chọn mở trên RentCafé.',
         ],
       },
       {
         id: 3,
-        title: 'Bước 3: Mở khóa mọi lựa chọn RentCafé',
-        time: '20 phút',
-        summary:
-          'Nộp đơn trên SCCHA RentCafé và đảm bảo bạn chọn đầy đủ mọi loại phiếu hỗ trợ mình đủ điều kiện.',
-        details: [
-          'Đừng chỉ chọn ô Section 8 (HCV) tiêu chuẩn—hãy chọn thêm Phiếu theo Dự án (PBV) và Ưu tiên Địa phương Quận Santa Clara.',
-          'Nhờ nhân viên hồ sơ WeHOPE sàng lọc các phiếu dành riêng (Mainstream, HUD-VASH hoặc FUP/FYI) vì các danh sách này thường xét nhanh hơn.',
-        ],
-      },
-      {
-        id: 4,
-        title: 'Bước 4: Gia hạn mỗi 6 tháng',
+        title: 'Bước 3: Gia hạn mỗi 6 tháng',
         time: '5 phút',
         summary:
           'Đăng nhập cổng nhà ở và cập nhật thông tin liên hệ mỗi 6 tháng để hồ sơ luôn còn hiệu lực.',
@@ -112,8 +102,8 @@ export const VI_TRANSLATIONS: TranslationBundle = {
         ],
       },
       {
-        id: 5,
-        title: 'Bước 5: Ký hợp đồng & Hỗ trợ tiền đặt cọc',
+        id: 4,
+        title: 'Bước 4: Ký hợp đồng & Hỗ trợ tiền đặt cọc',
         time: '1–2 tuần',
         summary:
           'Khi được ghép nối căn hộ, kết hợp phiếu hỗ trợ tiền thuê với chương trình trợ giúp tiền đặt cọc.',
@@ -137,7 +127,7 @@ export const VI_TRANSLATIONS: TranslationBundle = {
       {
         myth: '“Chỉ cần đánh dấu một ô trên RentCafé là đã tham gia mọi chương trình nhà ở.”',
         reality:
-          'Bạn phải chủ động mở khóa từng lựa chọn phiếu hỗ trợ đủ điều kiện (HCV, PBV, Mainstream, HUD-VASH, FUP/FYI) để không bỏ lỡ các hướng xét duyệt nhanh hơn.',
+          'Trên RentCafé hãy đăng ký HCV trước rồi thêm các danh sách PBV đủ điều kiện và Ưu tiên Địa phương; đồng thời hỏi nhân viên hồ sơ về giới thiệu đối tác cho Phiếu Mục Đích Đặc Biệt (Mainstream, HUD-VASH qua VA, FUP/FYI qua DFCS).',
       },
     ],
     cesComparison: {
@@ -186,7 +176,7 @@ export const VI_TRANSLATIONS: TranslationBundle = {
         },
         {
           title: 'Phiếu Section 8',
-          body: 'Tên chính thức là Phiếu Lựa chọn Nhà ở (HCV) hoặc Phiếu theo Dự án (PBV), Section 8 là khoản trợ cấp tài chính dài hạn, trong đó bạn đóng khoảng 30% thu nhập điều chỉnh cho tiền thuê nhà và SCCHA chi trả phần còn lại. Bạn không cần phải là người vô gia cư để đủ điều kiện. Vì nhu cầu rất cao, SCCHA chọn người nộp đơn hoàn toàn bằng cách rút thăm ngẫu nhiên từ Cổng Ứng viên (Applicant Portal).',
+          body: 'Tên chính thức là Phiếu Lựa chọn Nhà ở (HCV) hoặc Phiếu theo Dự án (PBV), Section 8 là khoản trợ cấp tài chính dài hạn, trong đó bạn thường đóng khoảng 30% thu nhập hàng tháng đã điều chỉnh cho tiền thuê nhà (tùy theo mức chuẩn thanh toán, tiền thuê tối thiểu và việc giá thuê căn hộ có vượt chuẩn thanh toán của SCCHA hay không). Bạn không cần phải là người vô gia cư để đủ điều kiện. Vì nhu cầu rất cao, SCCHA chọn người nộp đơn trên danh sách công khai bằng rút thăm ngẫu nhiên từ Cổng Ứng viên (Applicant Portal).',
         },
         {
           title: 'Cách hai hệ thống giao thoa',
@@ -256,13 +246,13 @@ export const VI_TRANSLATIONS: TranslationBundle = {
       resetLabel: 'Đặt lại danh sách',
       allCompleteLabel: 'Đã đánh dấu hoàn tất cả 4 bước xác minh thu nhập $0 của SCCHA.',
       mainPhoneLabel: 'Tổng đài SCCHA',
-      portalHotlineLabel: 'Đường dây nóng Cổng',
+      portalHotlineLabel: 'Đường dây nóng Cổng Người thuê',
       steps: [
         {
           id: 'irs-letter',
           title: '1. Lấy Thư Xác Minh Không Khai Thuế từ IRS',
           details:
-            'Đăng nhập Tài khoản Cá nhân Trực tuyến của IRS (qua ID.me) để tải PDF ngay lập tức, hoặc gửi bưu điện/fax Mẫu IRS 4506-T với Ô 7 được đánh dấu và ghi 12/31/YYYY ở Dòng 9 (~10 ngày làm việc).',
+            'Đăng nhập Tài khoản Cá nhân Trực tuyến của IRS (qua ID.me) để tải PDF ngay lập tức, hoặc gửi bưu điện/fax Mẫu IRS 4506-T với Ô 7 được đánh dấu và ghi 12/31/YYYY ở Dòng 9 (~10 ngày làm việc xử lý của IRS cộng thời gian chuyển thư; thư của năm thuế hiện tại thường có sau ngày 15 tháng 6).',
           linkText: 'Cổng IRS Get Transcript',
           linkUrl: IRS_GET_TRANSCRIPT_URL,
           linkDomain: 'www.irs.gov',
@@ -286,13 +276,13 @@ export const VI_TRANSLATIONS: TranslationBundle = {
           id: 'confirm-receipt',
           title: '4. Lưu biên nhận & xác nhận đã tiếp nhận',
           details:
-            'Lưu xác nhận tải lên từ cổng trực tuyến và liên hệ Chuyên viên Nhà ở của bạn hoặc gọi SCCHA theo số (408) 275-8770 (Đường dây nóng Cổng: (888) 827-7090).',
+            'Lưu xác nhận tải lên từ cổng trực tuyến và liên hệ Chuyên viên Nhà ở của bạn hoặc gọi SCCHA theo số (408) 275-8770 (Đường dây nóng Cổng Người thuê: (888) 827-7090).',
         },
       ],
     },
   },
   stepDetail: {
-    backToGuide: 'Quay lại Hướng dẫn 5 bước',
+    backToGuide: 'Quay lại Hướng dẫn 4 bước',
     jumpToStepAria: 'Chuyển đến bước',
     stepTabPrefix: 'Bước',
     stepPrefix: 'BƯỚC',
@@ -317,7 +307,7 @@ export const VI_TRANSLATIONS: TranslationBundle = {
         bullets: [
           'Sự thật 1 — Nơi trú ẩn tạm thời hoặc bãi đỗ xe an toàn giữ bạn an toàn, nhưng KHÔNG tự động đưa bạn vào danh sách nhà ở lâu dài.',
           'Sự thật 2 — SCCHA chọn người nộp đơn Section 8 / HCV bằng xổ số máy tính ngẫu nhiên, không theo số thứ tự nộp trước được trước.',
-          'Sự thật 3 — Chỉ chọn một ô sẽ thu hẹp cơ hội; hãy mở khóa HCV, PBV, Ưu tiên Địa phương và mọi phiếu dành riêng đủ điều kiện (Mainstream, HUD-VASH, FUP/FYI).',
+          'Sự thật 3 — Chỉ chọn một ô sẽ thu hẹp cơ hội; trên RentCafé hãy chọn HCV trước rồi PBV và Ưu tiên Địa phương, đồng thời hỏi nhân viên hồ sơ về giới thiệu đối tác cho Phiếu Mục Đích Đặc Biệt (Mainstream, HUD-VASH qua VA, FUP/FYI qua DFCS).',
           'Sự thật 4 — Mỗi cơ quan có vai trò riêng: WeHOPE hỗ trợ chỗ ở tạm và điều hướng, SCCHA cấp phiếu thuê nhà hàng tháng, và đối tác như HomeFirst lo tiền đặt cọc.',
         ],
         actionTip:
@@ -332,7 +322,7 @@ export const VI_TRANSLATIONS: TranslationBundle = {
         summary:
           'Chuẩn bị giấy tờ tùy thân có ảnh, xác minh An sinh Xã hội và bằng chứng thu nhập hoặc trợ cấp.',
         bullets: [
-          'Giấy tờ tùy thân có ảnh của chính phủ (Thẻ ID California hoặc Bằng lái xe). Chưa có? Hỏi nhân viên hồ sơ WeHOPE mẫu miễn lệ phí DMV.',
+          'Giấy tờ tùy thân có ảnh của chính phủ (Thẻ ID California hoặc Bằng lái xe). Chưa có? Hỏi nhân viên hồ sơ mẫu cấp thẻ ID miễn phí DMV (Mẫu DL 933).',
           'Thẻ An sinh Xã hội hoặc thư xác minh trợ cấp SSA chính thức (chỉ giữ bản giấy để nhập vào cổng chính thức).',
           'Bằng chứng Tổng Thu nhập Hàng năm trước thuế (thư SSI/SSDI, cuống lương, GA/CalWORKs hoặc Bản cam kết Không có Thu nhập).',
         ],
@@ -343,36 +333,6 @@ export const VI_TRANSLATIONS: TranslationBundle = {
         id: '2.1',
         stepId: 2,
         subLabel: 'Bước 2.1',
-        title: 'Đánh giá Tiếp nhận Điều phối (VI-SPDAT / HMIS)',
-        readTime: 'Đọc 4 phút',
-        summary:
-          'Tham gia nhóm chờ nhà ở lâu dài khu vực Quận Santa Clara & San Mateo.',
-        bullets: [
-          'Nhờ nhân viên hồ sơ WeHOPE hoặc điểm tiếp nhận của quận hoàn thành hoặc cập nhật đánh giá Tiếp nhận Điều phối cho bạn.',
-          'Xác nhận số điện thoại liên hệ, địa điểm trú ẩn và người liên hệ khẩn cấp đã được cập nhật trong HMIS.',
-        ],
-        actionTip:
-          'Nếu bạn đang vô gia cư, đang tránh bạo lực gia đình hoặc là thanh niên chuyển tiếp (18–24 tuổi), hãy yêu cầu giới thiệu Tiếp nhận Điều phối ngay.',
-      },
-      {
-        id: '2.2',
-        stepId: 2,
-        subLabel: 'Bước 2.2',
-        title: 'Đăng ký Ưu tiên Sống/Làm việc 5 năm tại địa phương',
-        readTime: 'Đọc 2 phút',
-        summary:
-          'Xác minh lịch sử từng sống hoặc làm việc tại Quận Santa Clara để được xét ưu tiên.',
-        bullets: [
-          'Ai cũng có thể nộp đơn vào SCCHA, nhưng hộ gia đình từng sống hoặc làm việc tại Quận Santa Clara trong 5 năm qua được ưu tiên trong vòng xổ số địa phương.',
-          'Chuẩn bị sẵn các giấy tờ đơn giản như thư xác nhận nơi trú ẩn, thư bưu điện, cuống lương hoặc hồ sơ trường học/phòng khám phòng khi được chọn.',
-        ],
-        actionTip:
-          'Đánh dấu ô Ưu tiên Sống/Làm việc tại Quận Santa Clara khi đăng ký RentCafé nếu có thành viên trong hộ đủ điều kiện.',
-      },
-      {
-        id: '3.1',
-        stepId: 3,
-        subLabel: 'Bước 3.1',
         title: 'Tạo tài khoản RentCafé & Quy tắc "Không có mã đăng ký"',
         readTime: 'Đọc 3 phút',
         summary:
@@ -385,25 +345,25 @@ export const VI_TRANSLATIONS: TranslationBundle = {
           'Lưu tên đăng nhập và mật khẩu RentCafé trên giấy hoặc trình quản lý mật khẩu cá nhân—không bao giờ gửi qua tin nhắn.',
       },
       {
-        id: '3.2',
-        stepId: 3,
-        subLabel: 'Bước 3.2',
+        id: '2.2',
+        stepId: 2,
+        subLabel: 'Bước 2.2',
         title: 'Mở khóa mọi phiếu đủ điều kiện (Chọn HCV trước!)',
         readTime: 'Đọc 4 phút',
         summary:
           'Đăng ký Phiếu Lựa Chọn Nhà Ở (HCV) trước, sau đó thêm PBV và các chương trình chuyên biệt.',
         bullets: [
           'Đăng ký danh sách quan tâm Phiếu Lựa Chọn Nhà Ở (HCV / Section 8) TRƯỚC TIÊN rồi mới chọn danh sách các khu nhà PBV.',
-          'Đồng thời sàng lọc các hướng chuyên biệt: Phiếu Mainstream (18–61 tuổi khuyết tật), HUD-VASH (Cựu chiến binh) và FUP/FYI (Thanh niên bảo trợ 18–24).',
+          'Đồng thời hỏi nhân viên hồ sơ về các Phiếu Mục Đích Đặc Biệt cần giới thiệu từ đối tác: Mainstream (18–61 tuổi khuyết tật), HUD-VASH (Cựu chiến binh qua VA) và FUP/FYI (Thanh niên bảo trợ 18–24 qua DFCS).',
           'Khai báo mọi nhu cầu khuyết tật hoặc hỗ trợ hợp lý (căn hộ tầng trệt, hỗ trợ nghe/nhìn hoặc người chăm sóc ở cùng) ngay khi nộp đơn.',
         ],
         actionTip:
           'Các căn hộ PBV gắn với từng khu nhà hỗ trợ cụ thể và thường gọi danh sách nhanh hơn HCV thông thường.',
       },
       {
-        id: '4.1',
-        stepId: 4,
-        subLabel: 'Bước 4.1',
+        id: '3.1',
+        stepId: 3,
+        subLabel: 'Bước 3.1',
         title: 'Thói quen gia hạn hoạt động mỗi 6 đến 12 tháng',
         readTime: 'Đọc 2 phút',
         summary:
@@ -416,9 +376,9 @@ export const VI_TRANSLATIONS: TranslationBundle = {
           'Hồ sơ không hoạt động có thể bị loại khỏi danh sách xổ số ngay cả khi hoàn cảnh nhà ở của bạn chưa thay đổi.',
       },
       {
-        id: '4.2',
-        stepId: 4,
-        subLabel: 'Bước 4.2',
+        id: '3.2',
+        stepId: 3,
+        subLabel: 'Bước 3.2',
         title: 'Quy tắc cập nhật trong 15 ngày làm việc & Đổi liên hệ',
         readTime: 'Đọc 2 phút',
         summary:
@@ -431,9 +391,9 @@ export const VI_TRANSLATIONS: TranslationBundle = {
           'Thất lạc thư hoặc email báo trúng tuyển là một trong những lý do phổ biến nhất khiến người nộp đơn mất suất nhà ở.',
       },
       {
-        id: '5.1',
-        stepId: 5,
-        subLabel: 'Bước 5.1',
+        id: '4.1',
+        stepId: 4,
+        subLabel: 'Bước 4.1',
         title: 'Ghép nối căn hộ & Hồ sơ chủ nhà',
         readTime: 'Đọc 3 phút',
         summary: 'Hành động nhanh ngay khi nhận được thư cấp phiếu hoặc thư ghép căn hộ.',
@@ -445,9 +405,9 @@ export const VI_TRANSLATIONS: TranslationBundle = {
           'Chuẩn bị sẵn giấy tờ tùy thân và hồ sơ thu nhập sẽ rút ngắn nhiều ngày trong quá trình ký hợp đồng thuê.',
       },
       {
-        id: '5.2',
-        stepId: 5,
-        subLabel: 'Bước 5.2',
+        id: '4.2',
+        stepId: 4,
+        subLabel: 'Bước 4.2',
         title: 'Đối tác hỗ trợ tiền đặt cọc an ninh',
         readTime: 'Đọc 3 phút',
         summary:
@@ -574,17 +534,17 @@ export const VI_TRANSLATIONS: TranslationBundle = {
       },
       {
         step: 3,
-        title: 'Danh sách quan tâm phiếu hỗ trợ (Mở khóa mọi lựa chọn)',
-        fieldLabel: 'Các danh sách đã chọn (Thực hành chọn tất cả mục đủ điều kiện)',
-        sampleValue: 'Phiếu Lựa Chọn Nhà Ở (HCV) + Phiếu theo Dự án (PBV) + Mainstream',
+        title: 'Danh sách quan tâm phiếu & Hướng giới thiệu đặc biệt',
+        fieldLabel: 'Danh sách RentCafé & hướng cần giới thiệu (Thực hành chọn các mục phù hợp)',
+        sampleValue: 'Phiếu Lựa Chọn Nhà Ở (HCV) + Phiếu theo Dự án (PBV)',
         coachTip:
-          'Đừng bao giờ bỏ trống Phiếu theo Dự án (PBV)—các căn hộ PBV gắn với khu nhà hỗ trợ cụ thể và thường trống nhanh hơn HCV thông thường.',
+          'Trên RentCafé, chọn HCV trước rồi chọn các danh sách PBV phù hợp (thường trống nhanh hơn). Các Phiếu Mục Đích Đặc Biệt (Mainstream, HUD-VASH qua VA, FUP/FYI qua DFCS) cần cơ quan đối tác giới thiệu.',
         practiceOptions: [
-          'Phiếu Lựa Chọn Nhà Ở (HCV / Section 8)',
-          'Phiếu theo Dự án (PBV)',
-          'Phiếu Mainstream (18–61 tuổi khuyết tật)',
-          'HUD-VASH (Cựu chiến binh)',
-          'FUP / FYI (Thanh niên bảo trợ 18–24)',
+          'Phiếu Lựa Chọn Nhà Ở (HCV / Section 8 — danh sách RentCafé)',
+          'Phiếu theo Dự án (PBV — danh sách RentCafé)',
+          'Phiếu Mainstream (18–61 tuổi khuyết tật — giới thiệu đối tác)',
+          'HUD-VASH (Cựu chiến binh — giới thiệu từ VA)',
+          'FUP / FYI (Thanh niên bảo trợ 18–24 — giới thiệu từ DFCS)',
         ],
       },
       {
@@ -601,7 +561,7 @@ export const VI_TRANSLATIONS: TranslationBundle = {
     eyebrow: 'Tài liệu nhà ở & Danh sách có thể in',
     title: 'Danh sách 20 bước RentCafé & Bảng tra cứu',
     subtitle:
-      'Làm theo đúng thứ tự nộp đơn, kiểm tra giới hạn thu nhập hàng năm SCCHA 2026 và liên hệ các điểm tiếp nhận WeHOPE.',
+      'Làm theo đúng thứ tự nộp đơn, xem mức Giới hạn Thu nhập Rất Thấp (50% AMI) ban đầu của SCCHA và liên hệ các đầu mối đã xác minh của quận và WeHOPE.',
     printBtn: 'In hướng dẫn',
     exportPdfBtn: 'Xuất tóm tắt / PDF',
     checklistTitle: 'Thứ tự nộp đơn đầy đủ 20 mục',
@@ -611,7 +571,7 @@ export const VI_TRANSLATIONS: TranslationBundle = {
     ofWord: 'trên',
     portalStepsTitle: 'Trình tự 6 bước trên SCCHA RentCafé',
     tipPrefix: 'Mẹo:',
-    incomeLimitsTitle: 'Giới hạn thu nhập gộp SCCHA',
+    incomeLimitsTitle: 'Giới hạn Thu nhập Rất Thấp SCCHA (50% AMI)',
     personWord: 'người',
     peopleWord: 'người',
     directContactsTitle: 'Liên hệ trực tiếp SCCHA',
@@ -634,6 +594,8 @@ export const VI_TRANSLATIONS: TranslationBundle = {
       'Chuyển đổi giữa Hội thảo Người nộp đơn Cư dân HomeFirst và Hội thảo Điều phối viên Dịch vụ Cư dân (RSC) WeHOPE, sàng lọc trước SCCHA không PII hoặc xuất bản tóm tắt.',
     unlockRscWorkshop: 'Mở bàn hỗ trợ RSC WeHOPE',
     lockRscWorkshop: 'Khóa chế độ RSC',
+    unlockHomefirstWorkshop: 'Mở bàn hỗ trợ HomeFirst',
+    lockHomefirstWorkshop: 'Khóa chế độ HomeFirst',
     trackHomefirstLabel: 'Người nộp đơn Cư dân HomeFirst',
     trackWehopeRscLabel: 'Điều phối viên Dịch vụ Cư dân (RSC) WeHOPE',
     exportSummaryBtn: 'Xuất PDF hồ sơ',
@@ -651,8 +613,9 @@ export const VI_TRANSLATIONS: TranslationBundle = {
       dv: 'Đang tránh bạo lực gia đình',
       none: 'Người nộp đơn có chỗ ở / thu nhập thấp thông thường',
     },
-    checkOver18: 'Chủ hộ từ 18 tuổi trở lên',
-    checkLegalDocs: 'Có ít nhất một thành viên có giấy tờ cư trú hợp lệ tại Hoa Kỳ',
+    checkOver18: 'Chủ hộ từ 18 tuổi trở lên (hoặc đã tự lập hợp pháp)',
+    checkLegalDocs:
+      'Hộ gia đình sẵn sàng xác minh quốc tịch / tình trạng di trú hợp lệ theo HUD (24 CFR Phần 5)',
     checkLivedWorkedScc: 'Đã sống hoặc làm việc tại Quận Santa Clara trong 5 năm qua',
     prepChecklistTitle: 'Danh sách chuẩn bị cho buổi hẹn',
     readySuffix: 'sẵn sàng',
@@ -661,6 +624,54 @@ export const VI_TRANSLATIONS: TranslationBundle = {
     directoryTitle: 'Danh bạ hỗ trợ Santa Clara & San Mateo',
     directoryFilterAria: 'Lọc danh bạ hỗ trợ',
     allCategory: 'Tất cả',
+  },
+  coordinatedEntryGuide: {
+    eyebrow: 'Nhóm nhà ở khu vực · Lộ trình hỗ trợ khẩn cấp & vô gia cư',
+    title: 'Kết nối Tiếp nhận Điều phối',
+    time: '45 phút',
+    summary:
+      'Hỗ trợ nhà ở lâu dài tại Quận Santa Clara & San Mateo bắt đầu bằng đánh giá Tiếp nhận Điều phối (Coordinated Entry).',
+    details: [
+      'Ở trong nơi trú ẩn hoặc bãi đỗ xe an toàn giúp bạn an toàn, nhưng KHÔNG tự động đưa bạn vào danh sách nhà ở lâu dài.',
+      'Hoàn thành đánh giá Tiếp nhận Điều phối (VI-SPDAT / HMIS) qua WeHOPE hoặc điểm tiếp nhận của quận để vào danh sách nhà ở khu vực.',
+    ],
+    subSections: [
+      {
+        id: 'ce-assessment',
+        label: 'Phần 01',
+        title: 'Đánh giá Tiếp nhận Điều phối (VI-SPDAT / HMIS)',
+        readTime: 'Đọc 4 phút',
+        summary: 'Tham gia nhóm chờ nhà ở lâu dài khu vực Quận Santa Clara & San Mateo.',
+        bullets: [
+          'Nhờ nhân viên hồ sơ WeHOPE hoặc điểm tiếp nhận của quận hoàn thành hoặc cập nhật đánh giá Tiếp nhận Điều phối cho bạn.',
+          'Xác nhận số điện thoại liên hệ, địa điểm trú ẩn và người liên hệ khẩn cấp đã được cập nhật trong HMIS.',
+        ],
+        actionTip:
+          'Nếu bạn đang vô gia cư, đang tránh bạo lực gia đình hoặc là thanh niên chuyển tiếp (18–24 tuổi), hãy yêu cầu giới thiệu Tiếp nhận Điều phối ngay.',
+      },
+      {
+        id: 'live-work-preference',
+        label: 'Phần 02',
+        title: 'Đăng ký Ưu tiên Sống/Làm việc 5 năm tại địa phương',
+        readTime: 'Đọc 2 phút',
+        summary:
+          'Xác minh lịch sử từng sống hoặc làm việc tại Quận Santa Clara để được xét ưu tiên.',
+        bullets: [
+          'Ai cũng có thể nộp đơn vào SCCHA, nhưng hộ gia đình từng sống hoặc làm việc tại Quận Santa Clara trong 5 năm qua được ưu tiên trong vòng xổ số địa phương.',
+          'Chuẩn bị sẵn các giấy tờ đơn giản như thư xác nhận nơi trú ẩn, thư bưu điện, cuống lương hoặc hồ sơ trường học/phòng khám phòng khi được chọn.',
+        ],
+        actionTip:
+          'Đánh dấu ô Ưu tiên Sống/Làm việc tại Quận Santa Clara khi đăng ký RentCafé nếu có thành viên trong hộ đủ điều kiện.',
+      },
+    ],
+    actionTipHeading: 'Mẹo thực hiện',
+    directContactsHeading: 'Yêu cầu đánh giá Tiếp nhận Điều phối',
+    homefirstCeLabel: 'HomeFirst (Quận Santa Clara)',
+    wehopeEpaLabel: 'WeHOPE East Palo Alto',
+    wehopeSjLabel: 'Văn phòng Nhà ở Hỗ trợ Quận (OSH)',
+    jumpFromGuideHint:
+      'Sẵn sàng hoàn thành đánh giá VI-SPDAT / HMIS hoặc xác minh Ưu tiên Sống/Làm việc 5 năm tại Quận Santa Clara?',
+    jumpFromGuideBtn: 'Mở hướng dẫn Tiếp nhận Điều phối',
   },
   assistant: {
     title: 'Trợ lý Nhà ở Cộng đồng',
@@ -688,7 +699,7 @@ export const VI_TRANSLATIONS: TranslationBundle = {
   },
   voiceSummaries: {
     guide:
-      'Hướng dẫn chuẩn bị nhà ở 5 bước của 1Step2Home. Nơi trú ẩn tạm thời và bãi đỗ xe an toàn giúp bạn ổn định, và 5 bước này giúp bạn tham gia Tiếp nhận Điều phối và mở khóa mọi phiếu hỗ trợ SCCHA RentCafé đủ điều kiện.',
+      'Hướng dẫn chuẩn bị nhà ở 4 bước của 1Step2Home. Nơi trú ẩn tạm thời và bãi đỗ xe an toàn giúp bạn ổn định, và 4 bước này giúp bạn chuẩn bị giấy tờ, mở khóa mọi phiếu hỗ trợ SCCHA RentCafé đủ điều kiện, gia hạn đúng hạn và chuẩn bị tiền đặt cọc.',
     scamShield:
       'Bảo vệ Chống Lừa Đảo. Dịch vụ của WeHOPE, đánh giá Tiếp nhận Điều phối và danh sách SCCHA RentCafé đều miễn phí 100 phần trăm. Không bao giờ trả phí nộp đơn hoặc gửi số An sinh Xã hội hay mật khẩu qua tin nhắn.',
     simulator:
@@ -696,8 +707,9 @@ export const VI_TRANSLATIONS: TranslationBundle = {
     advocate:
       'Danh bạ hỗ trợ, công cụ sàng lọc trước và trợ lý lộ trình nhà ở. Kiểm tra mức thu nhập SCCHA, liên hệ đối tác quận đã xác minh hoặc mở không gian làm việc của WeHOPE và HomeFirst.',
     materials:
-      'Tài liệu nhà ở có thể in và danh sách 20 mục. Làm theo trình tự RentCafé từng bước, xem mức thu nhập SCCHA và tìm thông tin liên hệ WeHOPE tại East Palo Alto và San Jose.',
-    fallback: 'Hướng dẫn lộ trình nhà ở 1Step2Home được hỗ trợ bởi WeHOPE và HomeFirst.',
+      'Tài liệu nhà ở có thể in và danh sách 20 mục. Làm theo trình tự RentCafé từng bước, xem mức thu nhập 50% AMI của SCCHA và tìm thông tin liên hệ đã xác minh của quận và WeHOPE.',
+    fallback:
+      'Hướng dẫn lộ trình nhà ở cộng đồng độc lập 1Step2Home cho Quận Santa Clara và San Mateo.',
     tipWord: 'Mẹo:',
   },
 };

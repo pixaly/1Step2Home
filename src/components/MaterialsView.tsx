@@ -10,7 +10,6 @@ import { OFFICIAL_URLS } from '../utils/linkifyText';
 import { LinkedText, OfficialExternalLink } from './LinkedText';
 import { ScchaZeroIncomeGuide } from './ScchaZeroIncomeGuide';
 import { WeHopeHelpView } from './WeHopeHelpView';
-import { ZeroIncomeAffidavitGuide } from './ZeroIncomeAffidavitGuide';
 
 interface MaterialsViewProps {
   checkedOrderItems: number[];
@@ -118,15 +117,12 @@ export function MaterialsView({
         </div>
       </section>
 
-      {/* SCCHA Zero-Income Verification Guide (IRS Non-Filing Checklist) */}
+      {/* Combined SCCHA Verification Checklist & Step 1 Document Help */}
       <ScchaZeroIncomeGuide
         completedStepIds={scchaZeroIncomeSteps}
         onToggleStep={onToggleScchaZeroIncomeStep}
         onResetSteps={onResetScchaZeroIncomeSteps}
       />
-
-      {/* Zero-Income Affidavit Guidance & Alternate Choices */}
-      <ZeroIncomeAffidavitGuide />
 
       {/* Official SCCHA 6-Step Sequence + Income Limits */}
       <div className="grid lg:grid-cols-12 gap-8 items-start">
@@ -172,6 +168,18 @@ export function MaterialsView({
                 </div>
               ))}
             </div>
+            <p className="text-[11px] text-[#475569] leading-relaxed">
+              HUD Very Low Income (50% AMI) initial HCV limits for Santa Clara County; limits
+              update annually—verify current figures at{' '}
+              <OfficialExternalLink
+                href={OFFICIAL_URLS.scchaMain}
+                domain="www.scchousingauthority.org"
+                className="text-[11px]"
+              >
+                scchousingauthority.org
+              </OfficialExternalLink>
+              .
+            </p>
           </div>
 
           <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-3">

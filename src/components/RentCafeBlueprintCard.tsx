@@ -19,15 +19,19 @@ const BLUEPRINT_FACTORS: { key: keyof EligibilityCriteria; label: string }[] = [
 interface RentCafeBlueprintCardProps {
   criteria: EligibilityCriteria;
   onChangeCriteria: (next: EligibilityCriteria) => void;
+  accent?: 'teal' | 'navy';
 }
 
 export function RentCafeBlueprintCard({
   criteria,
   onChangeCriteria,
+  accent = 'teal',
 }: RentCafeBlueprintCardProps) {
   const [copied, setCopied] = useState(false);
 
   const unlockedVouchers = computeUnlockedVouchers(criteria);
+  const isNavy = accent === 'navy';
+  const linkTone = isNavy ? 'navy' : 'teal';
 
   const handleCopy = async () => {
     const text = formatBlueprintSummary(unlockedVouchers);
@@ -47,17 +51,24 @@ export function RentCafeBlueprintCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
         <div className="space-y-1 max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
-            <LinkedText text="Anonymized SCCHA RentCafé Selection Blueprint · No PII" />
+          <p
+            className={`text-xs font-semibold uppercase tracking-wide ${
+              isNavy ? 'text-[#1E3A5F]' : 'text-[#0F766E]'
+            }`}
+          >
+            <LinkedText tone={linkTone} text="Anonymized SCCHA RentCafé Selection Blueprint · No PII" />
           </p>
           <h2
             id="rentcafe-blueprint-heading"
             className="font-display text-2xl font-semibold text-[#0F172A]"
           >
-            <LinkedText text="Unlock Every Eligible SCCHA Voucher List" />
+            <LinkedText tone={linkTone} text="Unlock Every Eligible SCCHA Voucher List" />
           </h2>
           <p className="text-sm text-[#475569] leading-relaxed">
-            <LinkedText text="Toggle anonymized household factors to generate your RentCafé checklist before signing in at portal.scchousingauthority.org." />
+            <LinkedText
+              tone={linkTone}
+              text="Toggle anonymized household factors to generate your RentCafé checklist before signing in at portal.scchousingauthority.org."
+            />
           </p>
         </div>
 
@@ -73,7 +84,9 @@ export function RentCafeBlueprintCard({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#115E59] transition-colors whitespace-nowrap"
+            className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-lg text-white transition-colors whitespace-nowrap ${
+              isNavy ? 'bg-[#1E3A5F] hover:bg-[#172D4A]' : 'bg-[#0F766E] hover:bg-[#115E59]'
+            }`}
           >
             {copied ? (
               <>
@@ -103,7 +116,9 @@ export function RentCafeBlueprintCard({
                 key={item.key}
                 className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors min-h-[48px] ${
                   checked
-                    ? 'border-[#0F766E] bg-[#F0FDFA]'
+                    ? isNavy
+                      ? 'border-[#1E3A5F] bg-[#EFF6FF]'
+                      : 'border-[#0F766E] bg-[#F0FDFA]'
                     : 'border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9]'
                 }`}
               >
@@ -113,7 +128,9 @@ export function RentCafeBlueprintCard({
                   onChange={(e) =>
                     onChangeCriteria({ ...criteria, [item.key]: e.target.checked })
                   }
-                  className="w-4 h-4 accent-[#0F766E] shrink-0"
+                  className={`w-4 h-4 shrink-0 ${
+                    isNavy ? 'accent-[#1E3A5F]' : 'accent-[#0F766E]'
+                  }`}
                 />
                 <span className="text-sm font-medium text-[#0F172A]">{item.label}</span>
               </label>
@@ -124,7 +141,11 @@ export function RentCafeBlueprintCard({
         {/* Right: Ordered Selection Blueprint */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="text-sm font-semibold text-[#0F766E] tabular-nums">
+            <h3
+              className={`text-sm font-semibold tabular-nums ${
+                isNavy ? 'text-[#1E3A5F]' : 'text-[#0F766E]'
+              }`}
+            >
               Unlocked Options ({unlockedVouchers.length})
             </h3>
             <span className="text-xs text-[#475569]">

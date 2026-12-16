@@ -73,10 +73,14 @@ export function StaffLoginModal({
             <div>
               <h2 id="staff-modal-title" className="font-display text-lg font-semibold text-[#0F172A]">
                 {isHomeFirst
-                  ? 'HomeFirst Partner Access'
+                  ? 'HomeFirst Resident Applicant Workshop'
                   : 'WeHOPE Residential Service Coordinator (RSC)'}
               </h2>
-              <p className="text-xs text-[#475569]">Coordinator facilitation workspace</p>
+              <p className="text-xs text-[#475569]">
+                {isHomeFirst
+                  ? 'Resident applicant facilitation workspace'
+                  : 'Coordinator facilitation workspace'}
+              </p>
             </div>
           </div>
 
@@ -98,6 +102,17 @@ export function StaffLoginModal({
         >
           <button
             type="button"
+            onClick={() => onChangePreferredPartner('homefirst')}
+            className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+              isHomeFirst
+                ? 'bg-[#1E3A5F] text-white'
+                : 'text-[#475569] hover:text-[#0F172A]'
+            }`}
+          >
+            HomeFirst Applicant Desk
+          </button>
+          <button
+            type="button"
             onClick={() => onChangePreferredPartner('wehope')}
             className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
               !isHomeFirst
@@ -107,24 +122,13 @@ export function StaffLoginModal({
           >
             WeHOPE RSC Desk
           </button>
-          <button
-            type="button"
-            onClick={() => onChangePreferredPartner('homefirst')}
-            className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
-              isHomeFirst
-                ? 'bg-[#1E3A5F] text-white'
-                : 'text-[#475569] hover:text-[#0F172A]'
-            }`}
-          >
-            HomeFirst Partner
-          </button>
         </div>
 
         <form onSubmit={onSubmit} className="space-y-4">
           <p className="text-sm text-[#334155] leading-relaxed">
             {isHomeFirst
-              ? 'Enter your HomeFirst master access code to open Coordinated Entry triage, the HOPE deposit bridge estimator, and county shelter routing.'
-              : 'Enter your WeHOPE Residential Service Coordinator (RSC) master access code to unlock the side-by-side RentCafé Facilitation Desk and Security Deposit Bridge.'}
+              ? 'Enter your HomeFirst Resident Applicant master access code to unlock the side-by-side RentCafé Facilitation Desk and HOPE Security Deposit Bridge.'
+              : 'Enter your WeHOPE Residential Service Coordinator (RSC) master access code to unlock the side-by-side RentCafé Facilitation Desk.'}
           </p>
 
           <div className="space-y-1.5">
@@ -136,10 +140,14 @@ export function StaffLoginModal({
               id="staff-passcode-input"
               type="password"
               autoComplete="current-password"
-              placeholder="Enter coordinator access code"
+              placeholder="Enter workshop access code"
               value={passcode}
               onChange={(e) => onChangePasscode(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+              className={`w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:ring-2 ${
+                isHomeFirst
+                  ? 'focus:border-[#1E3A5F] focus:ring-[#1E3A5F]/20'
+                  : 'focus:border-[#0F766E] focus:ring-[#0F766E]/20'
+              }`}
             />
           </div>
 
@@ -165,7 +173,7 @@ export function StaffLoginModal({
                   : 'bg-[#0F766E] hover:bg-[#115E59]'
               }`}
             >
-              {isHomeFirst ? 'Unlock Partner Workspace' : 'Unlock RSC Desk'}
+              {isHomeFirst ? 'Unlock HomeFirst Desk' : 'Unlock RSC Desk'}
             </button>
           </div>
         </form>

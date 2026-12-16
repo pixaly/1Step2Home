@@ -1,5 +1,6 @@
 import type {
   CesVsSection8Row,
+  CoordinatedEntryGuideContent,
   MythRealityItem,
   PublicStep,
   ScamShieldRule,
@@ -220,6 +221,8 @@ export interface TranslationBundle {
     subtitle: string;
     unlockRscWorkshop: string;
     lockRscWorkshop: string;
+    unlockHomefirstWorkshop: string;
+    lockHomefirstWorkshop: string;
     trackHomefirstLabel: string;
     trackWehopeRscLabel: string;
     exportSummaryBtn: string;
@@ -247,6 +250,7 @@ export interface TranslationBundle {
     directoryFilterAria: string;
     allCategory: string;
   };
+  coordinatedEntryGuide: CoordinatedEntryGuideContent;
   assistant: {
     title: string;
     subtitle: string;

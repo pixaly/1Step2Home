@@ -23,8 +23,8 @@ test('buildReadinessExportPacket aggregates completion counts and Zero-PII notic
   });
 
   assert.equal(packet.stepsSection?.completedCount, 2);
-  assert.equal(packet.stepsSection?.totalCount, 5);
-  assert.equal(packet.stepsSection?.percent, 40);
+  assert.equal(packet.stepsSection?.totalCount, 4);
+  assert.equal(packet.stepsSection?.percent, 50);
 
   assert.equal(packet.prepSection?.completedCount, 2);
   assert.equal(packet.prepSection?.totalCount, 5);
@@ -32,10 +32,10 @@ test('buildReadinessExportPacket aggregates completion counts and Zero-PII notic
   assert.equal(packet.applicationOrderSection?.completedCount, 3);
   assert.equal(packet.applicationOrderSection?.totalCount, 20);
 
-  // Overall: 2 + 2 + 3 = 7 out of 30 (23%)
+  // Overall: 2 + 2 + 3 = 7 out of 29 (24%)
   assert.equal(packet.overallCompletion.completedCount, 7);
-  assert.equal(packet.overallCompletion.totalCount, 30);
-  assert.equal(packet.overallCompletion.percent, 23);
+  assert.equal(packet.overallCompletion.totalCount, 29);
+  assert.equal(packet.overallCompletion.percent, 24);
 
   assert.ok(packet.zeroPiiNotice.includes('Contains no client names, Social Security numbers'));
   assert.ok(packet.blueprintSection?.vouchers.some((v) => v.code.includes('HUD-VASH')));
@@ -46,7 +46,7 @@ test('buildReadinessExportPacket aggregates completion counts and Zero-PII notic
 test('buildReadinessExportPacket respects section filter options and localization', () => {
   const packet = buildReadinessExportPacket({
     language: 'es',
-    completedSteps: [1, 2, 3, 4, 5],
+    completedSteps: [1, 2, 3, 4],
     checkedPrepItems: [],
     checkedOrderItems: [],
     handoffChecks: [],

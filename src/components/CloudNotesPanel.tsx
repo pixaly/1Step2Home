@@ -200,7 +200,7 @@ export function CloudNotesPanel({
 
       {!uid ? (
         <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-5 text-sm text-[#334155] leading-relaxed">
-          Sign in with Google to sync your 5-step pathway progress, appointment prep checkmarks,
+          Sign in with Google to sync your 4-step pathway progress, appointment prep checkmarks,
           and Zero-PII housing reminders across devices. You can also continue using 1Step2Home
           offline with local device storage only.
         </div>

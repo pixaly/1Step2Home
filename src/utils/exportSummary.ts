@@ -104,6 +104,7 @@ export interface ReadinessExportPacket {
     wehopeLocations: typeof WEHOPE_LOCATIONS;
     homefirstHotline: string;
     here4YouHotline: string;
+    countyOshHotline: string;
   };
   workshopProgress: {
     rscHandoffDone: number;
@@ -225,6 +226,7 @@ export function buildReadinessExportPacket(
       wehopeLocations: WEHOPE_LOCATIONS,
       homefirstHotline: '(408) 539-2100',
       here4YouHotline: '(408) 385-2400',
+      countyOshHotline: '(408) 278-6400',
     };
   }
 
@@ -328,7 +330,7 @@ export function downloadReadinessPdf(
   doc.setTextColor(226, 244, 241);
   doc.text(
     sanitizePdfText(
-      `Powered by WeHOPE & HomeFirst | Generated ${packet.generatedDateLabel} | Overall Readiness: ${packet.overallCompletion.completedCount}/${packet.overallCompletion.totalCount} (${packet.overallCompletion.percent}%)`
+      `Independent Community Housing Guide | Generated ${packet.generatedDateLabel} | Overall Readiness: ${packet.overallCompletion.completedCount}/${packet.overallCompletion.totalCount} (${packet.overallCompletion.percent}%)`
     ),
     margin + 14,
     y + 24
@@ -345,10 +347,10 @@ export function downloadReadinessPdf(
   doc.text(sanitizePdfText(packet.zeroPiiNotice), margin + 10, y + 15);
   y += 34;
 
-  // 1. 5-Step Housing Readiness Checklist
+  // 1. 4-Step Housing Readiness Checklist
   if (packet.stepsSection) {
     writeSectionHeading(
-      `5-Step Housing Readiness Guide (${packet.stepsSection.completedCount}/${packet.stepsSection.totalCount} Complete - ${packet.stepsSection.percent}%)`,
+      `4-Step Housing Readiness Guide (${packet.stepsSection.completedCount}/${packet.stepsSection.totalCount} Complete - ${packet.stepsSection.percent}%)`,
       'Track regional intake milestones from Core Documents through Lease-Up & Move-In Deposit.'
     );
     for (const step of packet.stepsSection.items) {
@@ -490,7 +492,14 @@ export function downloadReadinessPdf(
       );
     }
     writeWrapped(
-      `- HomeFirst Here4You Shelter Hotline: ${packet.contactsSection.here4YouHotline} | HomeFirst HOPE & General: ${packet.contactsSection.homefirstHotline}`,
+      `- Santa Clara County OSH (Coordinated Entry): ${packet.contactsSection.countyOshHotline} | Here4You Shelter Hotline: ${packet.contactsSection.here4YouHotline}`,
+      margin + 8,
+      maxWidth - 8,
+      12.5,
+      9.2
+    );
+    writeWrapped(
+      `- HomeFirst HOPE & General: ${packet.contactsSection.homefirstHotline} | Free Legal Aid: Law Foundation (408) 280-2424 / Bay Area Legal Aid (800) 551-5554`,
       margin + 8,
       maxWidth - 8,
       12.5,
@@ -498,17 +507,17 @@ export function downloadReadinessPdf(
     );
   }
 
-  // Footer page numbers & Zero-PII reminder on every page
+  // Footer page numbers & Zero-PII / Legal Disclaimer on every page
   const totalPages = doc.getNumberOfPages();
   for (let pageNum = 1; pageNum <= totalPages; pageNum += 1) {
     doc.setPage(pageNum);
     doc.setDrawColor(226, 232, 240);
     doc.line(margin, pageHeight - 36, pageWidth - margin, pageHeight - 36);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
+    doc.setFontSize(7.5);
     doc.setTextColor(100, 116, 139);
     doc.text(
-      '1Step2Home (WeHOPE & HomeFirst) - Zero-PII Housing Readiness Packet',
+      '1Step2Home Independent Community Guide (Zero-PII) - Informational only, not legal advice or an official agency portal.',
       margin,
       pageHeight - 22
     );

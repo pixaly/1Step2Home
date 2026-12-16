@@ -13,7 +13,6 @@ import { ReadinessExportModal } from './components/ReadinessExportModal';
 import { ScamShieldView } from './components/ScamShieldView';
 import { SimulatorView } from './components/SimulatorView';
 import { StaffLoginModal } from './components/StaffLoginModal';
-import { StaffTab } from './components/StaffWorkspaceView';
 import { StepDetailPage } from './components/StepDetailPage';
 import {
   DEFAULT_EXPORT_OPTIONS,
@@ -56,6 +55,7 @@ import {
   DEFAULT_ELIGIBILITY_CRITERIA,
   EligibilityCriteria,
   StaffPartner,
+  calculateReadinessProgress,
   resolveStaffPasscodePartner,
 } from './utils/housingLogic';
 import { ActivePage, getVoiceSummaryForState } from './utils/routeHelpers';
@@ -68,7 +68,43 @@ const SCCHA_ZERO_INCOME_KEY = 'onestep2home_sccha_zero_income_steps';
 const APPLICATION_ORDER_KEY = 'onestep2home_application_order_20';
 const PRIVACY_SETTINGS_KEY = 'onestep2home_privacy_settings';
 const STAFF_AUTH_KEY = 'wehope_staff_auth';
+const STAFF_UNLOCKED_PARTNERS_KEY = 'onestep2home_unlocked_partners';
 const STAFF_PARTNER_KEY = 'onestep2home_staff_partner';
+
+function loadUnlockedPartners(): StaffPartner[] {
+  try {
+    const raw = sessionStorage.getItem(STAFF_UNLOCKED_PARTNERS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (item): item is StaffPartner => item === 'wehope' || item === 'homefirst'
+        );
+      }
+    }
+    if (sessionStorage.getItem(STAFF_AUTH_KEY) === 'true') {
+      const saved = sessionStorage.getItem(STAFF_PARTNER_KEY);
+      return [saved === 'wehope' ? 'wehope' : 'homefirst'];
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+function saveUnlockedPartners(partners: StaffPartner[]) {
+  try {
+    if (partners.length > 0) {
+      sessionStorage.setItem(STAFF_AUTH_KEY, 'true');
+      sessionStorage.setItem(STAFF_UNLOCKED_PARTNERS_KEY, JSON.stringify(partners));
+    } else {
+      sessionStorage.removeItem(STAFF_AUTH_KEY);
+      sessionStorage.removeItem(STAFF_UNLOCKED_PARTNERS_KEY);
+    }
+  } catch {
+    // Ignore session storage errors
+  }
+}
 
 function loadStoredArray<T>(key: string, fallback: T[]): T[] {
   try {
@@ -126,14 +162,11 @@ export default function App() {
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [settingsSavedNotice, setSettingsSavedNotice] = useState<string | null>(null);
 
-  // Staff workspace auth & tools
-  const [isStaffMode, setIsStaffMode] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem(STAFF_AUTH_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  // Staff & applicant workshop workspace auth & tools
+  const [unlockedPartners, setUnlockedPartners] = useState<StaffPartner[]>(loadUnlockedPartners);
+  const isStaffMode = unlockedPartners.length > 0;
+  const isHomeFirstUnlocked = unlockedPartners.includes('homefirst');
+  const isWeHopeUnlocked = unlockedPartners.includes('wehope');
   const [staffPartner, setStaffPartner] = useState<StaffPartner>(() => {
     try {
       const saved = sessionStorage.getItem(STAFF_PARTNER_KEY);
@@ -142,12 +175,11 @@ export default function App() {
       return 'homefirst';
     }
   });
-  const [loginPreferredPartner, setLoginPreferredPartner] = useState<StaffPartner>('wehope');
+  const [loginPreferredPartner, setLoginPreferredPartner] = useState<StaffPartner>('homefirst');
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [passcode, setPasscode] = useState('');
   const [loginError, setLoginError] = useState('');
-  const [staffTab, setStaffTab] = useState<StaffTab>('blueprint');
-  const [homefirstTab, setHomefirstTab] = useState<HomeFirstTab>('triage');
+  const [homefirstTab, setHomefirstTab] = useState<HomeFirstTab>('blueprint');
   const [criteria, setCriteria] = useState<EligibilityCriteria>(DEFAULT_ELIGIBILITY_CRITERIA);
   const [simIndex, setSimIndex] = useState(0);
   const [coachTipsOn, setCoachTipsOn] = useState(true);
@@ -441,14 +473,10 @@ export default function App() {
     let timerId = window.setTimeout(lockAfterTimeout, timeoutMs);
 
     function lockAfterTimeout() {
-      setIsStaffMode(false);
-      try {
-        sessionStorage.removeItem(STAFF_AUTH_KEY);
-      } catch {
-        // Ignore session storage errors
-      }
+      setUnlockedPartners([]);
+      saveUnlockedPartners([]);
       setSecurityNotice(
-        `Staff workspace locked automatically after ${privacySettings.autoLockMinutes} minutes of inactivity.`
+        `Workshop workspaces locked automatically after ${privacySettings.autoLockMinutes} minutes of inactivity.`
       );
     }
 
@@ -541,6 +569,22 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenCoordinatedEntry = () => {
+    stopVoice();
+    setVoiceNotice(null);
+    setActivePage('advocate');
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        const el = document.getElementById('coordinated-entry-guide');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 60);
+    });
+  };
+
   const handleOpenStep = (stepId: number, subStepIdx = 0) => {
     stopVoice();
     setVoiceNotice(null);
@@ -587,11 +631,14 @@ export default function App() {
     e.preventDefault();
     const matchedPartner = resolveStaffPasscodePartner(passcode);
     if (matchedPartner) {
-      setIsStaffMode(true);
+      setUnlockedPartners((prev) => {
+        const next = prev.includes(matchedPartner) ? prev : [...prev, matchedPartner];
+        saveUnlockedPartners(next);
+        return next;
+      });
       setStaffPartner(matchedPartner);
       setSecurityNotice(null);
       try {
-        sessionStorage.setItem(STAFF_AUTH_KEY, 'true');
         sessionStorage.setItem(STAFF_PARTNER_KEY, matchedPartner);
       } catch {
         // Ignore session storage errors
@@ -600,27 +647,20 @@ export default function App() {
       setPasscode('');
       setLoginError('');
     } else {
-      setLoginError('Invalid coordinator passcode. Please verify your master access code and try again.');
+      setLoginError('Invalid access code. Please verify your master access code and try again.');
     }
   };
 
-  const handleStaffLogout = () => {
-    setIsStaffMode(false);
-    try {
-      sessionStorage.removeItem(STAFF_AUTH_KEY);
-    } catch {
-      // Ignore session storage errors
-    }
+  const handleStaffLogout = (partner?: StaffPartner) => {
+    setUnlockedPartners((prev) => {
+      const next = partner ? prev.filter((item) => item !== partner) : [];
+      saveUnlockedPartners(next);
+      return next;
+    });
   };
 
   const toggleStepComplete = (id: number) => {
     setCompletedSteps((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  const toggleHandoffCheck = (id: string) => {
-    setHandoffChecks((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
@@ -766,6 +806,7 @@ export default function App() {
               onToggleComplete={toggleStepComplete}
               onResetProgress={() => setCompletedSteps([])}
               onNavigatePage={navigateToPage}
+              onOpenCoordinatedEntry={handleOpenCoordinatedEntry}
               onOpenExport={() => setShowExportModal(true)}
               scchaZeroIncomeSteps={scchaZeroIncomeSteps}
               onToggleScchaZeroIncomeStep={toggleScchaZeroIncomeStep}
@@ -804,24 +845,21 @@ export default function App() {
             <AdvocateView
               checkedPrepItems={checkedPrepItems}
               onTogglePrepItem={togglePrepItem}
-              isStaffMode={isStaffMode}
+              isHomeFirstUnlocked={isHomeFirstUnlocked}
+              isWeHopeUnlocked={isWeHopeUnlocked}
               staffPartner={staffPartner}
               onSelectStaffPartner={setStaffPartner}
-              onOpenStaffLogin={(preferredPartner = 'wehope') => {
+              onOpenStaffLogin={(preferredPartner = staffPartner) => {
                 setLoginError('');
                 setPasscode('');
                 setLoginPreferredPartner(preferredPartner);
                 setShowLoginModal(true);
               }}
               onStaffLogout={handleStaffLogout}
-              staffTab={staffTab}
-              onSelectStaffTab={setStaffTab}
               homefirstTab={homefirstTab}
               onSelectHomefirstTab={setHomefirstTab}
               criteria={criteria}
               onChangeCriteria={setCriteria}
-              handoffChecks={handoffChecks}
-              onToggleHandoffCheck={toggleHandoffCheck}
               homefirstChecks={homefirstChecks}
               onToggleHomefirstCheck={toggleHomefirstCheck}
               onOpenSimulator={() => navigateToPage('simulator')}
@@ -848,15 +886,52 @@ export default function App() {
           )}
         </main>
 
+        <footer className="border-t border-[#E2E8F0] bg-white print:hidden">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-[#475569] leading-relaxed space-y-1.5">
+            <p className="font-semibold text-[#0F172A]">
+              Independent Community Guide &amp; Legal Notice
+            </p>
+            <p>
+              1Step2Home is an independent community educational and workshop guide—not an official
+              government, SCCHA, WeHOPE, or HomeFirst intake portal. Program rules, HUD 50% AMI
+              income limits, and housing laws (including HUD 24 CFR Part 5 and California AB 12 /
+              Civ. Code § 1950.5) are summarized for general information only and do not constitute
+              legal advice. Always verify current eligibility with SCCHA at{' '}
+              <a
+                href="tel:4082758770"
+                className="font-semibold text-[#0F766E] hover:underline tabular-nums"
+              >
+                (408) 275-8770
+              </a>{' '}
+              or consult free legal aid:{' '}
+              <a
+                href="tel:4082802424"
+                className="font-semibold text-[#0F766E] hover:underline tabular-nums"
+              >
+                Law Foundation of Silicon Valley (408) 280-2424
+              </a>{' '}
+              or{' '}
+              <a
+                href="tel:8005515554"
+                className="font-semibold text-[#0F766E] hover:underline tabular-nums"
+              >
+                Bay Area Legal Aid (800) 551-5554
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+
         <PrivacyModal
           isOpen={showPrivacyModal}
           privacySettings={privacySettings}
           isSavingSettings={isSavingSettings}
           settingsSavedNotice={settingsSavedNotice}
-          completedStepCount={completedSteps.length}
+          completedStepCount={
+            calculateReadinessProgress(completedSteps, t.guide.steps.length).count
+          }
           prepChecklistCount={checkedPrepItems.length}
           orderChecklistCount={checkedOrderItems.length}
-          handoffCheckCount={handoffChecks.length}
           homefirstCheckCount={homefirstChecks.length}
           isStaffMode={isStaffMode}
           authReady={authReady}
@@ -867,7 +942,7 @@ export default function App() {
           onResetPrivacyDefaults={handleResetPrivacyDefaults}
           onSignInWithGoogle={handleSignInWithGoogle}
           onSignOut={handleSignOut}
-          onLockStaffMode={handleStaffLogout}
+          onLockStaffMode={() => handleStaffLogout()}
           onClearLocalOnly={handleClearLocalOnly}
           onClearLocalAndCloud={handleClearLocalAndCloud}
           onClose={() => setShowPrivacyModal(false)}

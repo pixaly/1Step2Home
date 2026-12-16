@@ -22,7 +22,7 @@ export function PrintableReadinessPacket({ packet }: PrintableReadinessPacketPro
           </span>
         </div>
         <p className="text-xs text-[#334155]">
-          Powered by WeHOPE &amp; HomeFirst · Overall Checklist Readiness:{' '}
+          Independent Community Housing Guide · Overall Checklist Readiness:{' '}
           <strong className="text-[#0F766E] tabular-nums">
             {packet.overallCompletion.completedCount}/{packet.overallCompletion.totalCount} (
             {packet.overallCompletion.percent}%)
@@ -34,12 +34,12 @@ export function PrintableReadinessPacket({ packet }: PrintableReadinessPacketPro
         </p>
       </header>
 
-      {/* 1. 5-Step Housing Readiness Guide */}
+      {/* 1. 4-Step Housing Readiness Guide */}
       {packet.stepsSection && (
         <section className="space-y-2.5">
           <div className="flex items-baseline justify-between border-b border-[#CBD5E1] pb-1">
             <h2 className="font-display text-base font-semibold text-[#0F766E]">
-              1. 5-Step Housing Readiness Guide
+              1. 4-Step Housing Readiness Guide
             </h2>
             <span className="font-mono text-[11px] font-semibold tabular-nums">
               {packet.stepsSection.completedCount}/{packet.stepsSection.totalCount} Complete (
@@ -215,12 +215,22 @@ export function PrintableReadinessPacket({ packet }: PrintableReadinessPacketPro
                   WeHOPE {loc.label}: {loc.address} · {loc.phone}
                 </p>
               ))}
-              <p>HomeFirst Here4You Shelter Hotline: {packet.contactsSection.here4YouHotline}</p>
+              <p>Santa Clara County OSH (Coordinated Entry): {packet.contactsSection.countyOshHotline}</p>
+              <p>Santa Clara County Here4You Shelter Hotline: {packet.contactsSection.here4YouHotline}</p>
               <p>HomeFirst HOPE &amp; General: {packet.contactsSection.homefirstHotline}</p>
             </div>
           </div>
         </section>
       )}
+
+      <footer className="border-t border-[#CBD5E1] pt-3 text-[10px] text-[#475569] leading-relaxed">
+        1Step2Home is an independent community educational guide—not an official government, SCCHA,
+        WeHOPE, or HomeFirst intake portal. Program rules, HUD 50% AMI income limits, and housing
+        laws (including HUD 24 CFR Part 5 and California AB 12 / Civ. Code § 1950.5) are summarized
+        for general information only and do not constitute legal advice. Verify current eligibility
+        with SCCHA (408) 275-8770 or consult free legal aid (Law Foundation of Silicon Valley (408)
+        280-2424 / Bay Area Legal Aid (800) 551-5554).
+      </footer>
     </div>
   );
 }

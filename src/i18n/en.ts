@@ -1,6 +1,7 @@
 import {
   CES_VS_SECTION8_HOW_IT_WORKS,
   CES_VS_SECTION8_ROWS,
+  COORDINATED_ENTRY_GUIDE_EN,
   MYTHS_VS_REALITY,
   PUBLIC_STEPS,
   SCAM_SHIELD_RULES,
@@ -37,12 +38,13 @@ export const EN_TRANSLATIONS: TranslationBundle = {
     voiceUnavailable: 'Unable to start voice read-aloud on this device.',
   },
   guide: {
-    eyebrow: 'Powered by WeHOPE & HomeFirst · Healthy · Employed · Housed',
+    eyebrow: 'Independent Community Guide · WeHOPE, HomeFirst & SCCHA Pathways',
     heroTitle: 'Your Path from Temporary Stay to Permanent Home',
-    heroIntroPrefix: 'Powered by WeHOPE (We Help Other People Excel) and ',
+    heroIntroPrefix:
+      'Independent community guide to housing pathways with WeHOPE (We Help Other People Excel), SCCHA, and ',
     heroIntroAnd: '',
     heroIntroSuffix:
-      'Temporary shelter and safe parking keep you stable—follow these 5 steps to enter the regional housing pool and unlock every eligible voucher (HCV, PBV, Mainstream, HUD-VASH, and FUP/FYI).',
+      'Temporary shelter and safe parking keep you stable—follow these 4 steps to prepare your documents, enroll in SCCHA RentCafé (HCV & PBV), and check partner referrals for Special Purpose Vouchers (Mainstream, HUD-VASH, and FUP/FYI).',
     stepsCompleteOf: 'Steps Complete',
     resetProgress: 'Reset Progress',
     progressAria: 'Housing readiness progress',
@@ -52,7 +54,7 @@ export const EN_TRANSLATIONS: TranslationBundle = {
       'Sunlit Northern California courtyard apartment building with wooden porch and olive trees',
     heroImageCaption:
       'Stable permanent housing starts with Coordinated Entry and active SCCHA RentCafé enrollment.',
-    sectionTitle: '5-Step Pool Readiness Guide',
+    sectionTitle: '4-Step Pool Readiness Guide',
     tapAnyStep: 'Tap any step for sub-steps',
     stepBadgePrefix: 'STEP 0',
     subStepsLabel: 'Sub-Steps',
@@ -91,7 +93,7 @@ export const EN_TRANSLATIONS: TranslationBundle = {
     scchaZeroIncomeGuide: SCCHA_ZERO_INCOME_GUIDE_EN,
   },
   stepDetail: {
-    backToGuide: 'Back to 5-Step Guide',
+    backToGuide: 'Back to 4-Step Guide',
     jumpToStepAria: 'Jump to step',
     stepTabPrefix: 'Step',
     stepPrefix: 'STEP',
@@ -177,7 +179,7 @@ export const EN_TRANSLATIONS: TranslationBundle = {
     eyebrow: 'Housing Materials & Printable Checklists',
     title: '20-Step RentCafé Checklist & Reference Tables',
     subtitle:
-      'Follow the exact application order, verify 2026 SCCHA gross annual income limits, and reach local WeHOPE intake sites.',
+      'Follow the exact application order, check SCCHA Very Low Income (50% AMI) initial limits, and reach verified county and WeHOPE intake contacts.',
     printBtn: 'Print Guide',
     exportPdfBtn: 'Export Summary / PDF',
     checklistTitle: 'Complete 20-Item Application Order',
@@ -187,7 +189,7 @@ export const EN_TRANSLATIONS: TranslationBundle = {
     ofWord: 'of',
     portalStepsTitle: 'SCCHA RentCafé 6-Step Sequence',
     tipPrefix: 'Tip:',
-    incomeLimitsTitle: 'SCCHA Gross Income Limits',
+    incomeLimitsTitle: 'SCCHA Very Low Income Limits (50% AMI)',
     personWord: 'person',
     peopleWord: 'people',
     directContactsTitle: 'SCCHA Direct Contacts',
@@ -210,6 +212,8 @@ export const EN_TRANSLATIONS: TranslationBundle = {
       'Switch between the HomeFirst Resident Applicant Workshop and the WeHOPE Residential Service Coordinator (RSC) Workshop, run Zero-PII SCCHA screenings, or export your readiness packet.',
     unlockRscWorkshop: 'Unlock WeHOPE RSC Desk',
     lockRscWorkshop: 'Lock RSC Mode',
+    unlockHomefirstWorkshop: 'Unlock HomeFirst Desk',
+    lockHomefirstWorkshop: 'Lock HomeFirst Mode',
     trackHomefirstLabel: 'HomeFirst Resident Applicants',
     trackWehopeRscLabel: 'WeHOPE Residential Service Coordinators (RSC)',
     exportSummaryBtn: 'Export Readiness PDF',
@@ -227,8 +231,9 @@ export const EN_TRANSLATIONS: TranslationBundle = {
       dv: 'Fleeing domestic violence',
       none: 'Standard housed / low-income applicant',
     },
-    checkOver18: 'Head of household is 18 or older',
-    checkLegalDocs: 'At least one household member has eligible U.S. documentation',
+    checkOver18: 'Head of household is 18 or older (or legally emancipated)',
+    checkLegalDocs:
+      'Household is ready for HUD citizenship / eligible immigration verification (24 CFR Part 5)',
     checkLivedWorkedScc: 'Lived or worked in Santa Clara County in the last 5 years',
     prepChecklistTitle: 'Appointment Prep Checklist',
     readySuffix: 'Ready',
@@ -238,6 +243,7 @@ export const EN_TRANSLATIONS: TranslationBundle = {
     directoryFilterAria: 'Filter advocate directory',
     allCategory: 'All',
   },
+  coordinatedEntryGuide: COORDINATED_ENTRY_GUIDE_EN,
   assistant: {
     title: 'Community Housing Navigator',
     subtitle:
@@ -264,7 +270,7 @@ export const EN_TRANSLATIONS: TranslationBundle = {
   },
   voiceSummaries: {
     guide:
-      '1Step2Home 5-Step Housing Readiness Guide. Temporary shelter and safe parking keep you stable, and these five steps help you enter Coordinated Entry and unlock every eligible Santa Clara County RentCafé voucher.',
+      '1Step2Home 4-Step Housing Readiness Guide. Temporary shelter and safe parking keep you stable, and these four steps help you prepare documents, unlock every eligible Santa Clara County RentCafé voucher, renew on time, and plan your move-in deposit.',
     scamShield:
       'Scam Shield Protection. WeHOPE services, Coordinated Entry assessments, and SCCHA RentCafé interest lists are 100 percent free. Never pay application fees or share SSNs or passwords over text.',
     simulator:
@@ -272,8 +278,8 @@ export const EN_TRANSLATIONS: TranslationBundle = {
     advocate:
       'Advocate Directory, Pre-Intake Screener, and Housing Pathway Assistant. Check SCCHA income limits, contact verified county partners, or unlock the WeHOPE and HomeFirst partner workspaces.',
     materials:
-      'Printable Housing Materials and 20-Item Application Checklist. Follow the step-by-step RentCafé order, review SCCHA income limits, and find WeHOPE East Palo Alto and San Jose intake contacts.',
-    fallback: '1Step2Home Housing Pathway Guide powered by WeHOPE and HomeFirst.',
+      'Printable Housing Materials and 20-Item Application Checklist. Follow the step-by-step RentCafé order, review SCCHA 50% AMI Very Low Income limits, and find verified WeHOPE and county intake contacts.',
+    fallback: '1Step2Home Independent Community Housing Pathway Guide for Santa Clara and San Mateo Counties.',
     tipWord: 'Tip:',
   },
 };

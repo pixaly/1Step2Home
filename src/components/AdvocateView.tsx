@@ -24,29 +24,27 @@ import { getDisplayDomain } from '../utils/linkifyText';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { User } from 'firebase/auth';
 import { CloudNotesPanel } from './CloudNotesPanel';
+import { CoordinatedEntryGuideCard } from './CoordinatedEntryGuideCard';
 import { HomeFirstTab, HomeFirstWorkspaceView } from './HomeFirstWorkspaceView';
 import { LinkedText, OfficialExternalLink } from './LinkedText';
 import { RentCafeBlueprintCard } from './RentCafeBlueprintCard';
-import { StaffTab, StaffWorkspaceView } from './StaffWorkspaceView';
+import { StaffWorkspaceView } from './StaffWorkspaceView';
 import { StepGuideAssistant } from './StepGuideAssistant';
 import { UserProgressData } from '../utils/firestoreValidation';
 
 interface AdvocateViewProps {
   checkedPrepItems: number[];
   onTogglePrepItem: (idx: number) => void;
-  isStaffMode: boolean;
+  isHomeFirstUnlocked: boolean;
+  isWeHopeUnlocked: boolean;
   staffPartner: StaffPartner;
   onSelectStaffPartner: (partner: StaffPartner) => void;
   onOpenStaffLogin: (preferredPartner?: StaffPartner) => void;
-  onStaffLogout: () => void;
-  staffTab: StaffTab;
-  onSelectStaffTab: (tab: StaffTab) => void;
+  onStaffLogout: (partner?: StaffPartner) => void;
   homefirstTab: HomeFirstTab;
   onSelectHomefirstTab: (tab: HomeFirstTab) => void;
   criteria: EligibilityCriteria;
   onChangeCriteria: (next: EligibilityCriteria) => void;
-  handoffChecks: string[];
-  onToggleHandoffCheck: (id: string) => void;
   homefirstChecks: string[];
   onToggleHomefirstCheck: (id: string) => void;
   onOpenSimulator: () => void;
@@ -71,19 +69,16 @@ const DIRECTORY_CATEGORIES = [
 export function AdvocateView({
   checkedPrepItems,
   onTogglePrepItem,
-  isStaffMode,
+  isHomeFirstUnlocked,
+  isWeHopeUnlocked,
   staffPartner,
   onSelectStaffPartner,
   onOpenStaffLogin,
   onStaffLogout,
-  staffTab,
-  onSelectStaffTab,
   homefirstTab,
   onSelectHomefirstTab,
   criteria,
   onChangeCriteria,
-  handoffChecks,
-  onToggleHandoffCheck,
   homefirstChecks,
   onToggleHomefirstCheck,
   onOpenSimulator,
@@ -165,27 +160,27 @@ export function AdvocateView({
             <span>{advocate.exportSummaryBtn}</span>
           </button>
 
-          {isStaffMode ? (
-            <button
-              type="button"
-              onClick={onStaffLogout}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg border border-[#15803D] bg-white text-[#15803D] text-sm font-semibold hover:bg-[#DCFCE7] transition-colors whitespace-nowrap"
-            >
-              <LogOut className="w-4 h-4" aria-hidden="true" />
-              <span>{advocate.lockRscWorkshop}</span>
-            </button>
-          ) : (
-            staffPartner !== 'wehope' && (
-              <button
-                type="button"
-                onClick={() => onOpenStaffLogin('wehope')}
-                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59] transition-colors whitespace-nowrap"
-              >
-                <Lock className="w-4 h-4" aria-hidden="true" />
-                <span>{advocate.unlockRscWorkshop}</span>
-              </button>
-            )
-          )}
+          {staffPartner === 'homefirst'
+            ? isHomeFirstUnlocked && (
+                <button
+                  type="button"
+                  onClick={() => onStaffLogout('homefirst')}
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg border border-[#1E3A5F] bg-white text-[#1E3A5F] text-sm font-semibold hover:bg-[#EFF6FF] transition-colors whitespace-nowrap"
+                >
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
+                  <span>{advocate.lockHomefirstWorkshop}</span>
+                </button>
+              )
+            : isWeHopeUnlocked && (
+                <button
+                  type="button"
+                  onClick={() => onStaffLogout('wehope')}
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg border border-[#15803D] bg-white text-[#15803D] text-sm font-semibold hover:bg-[#DCFCE7] transition-colors whitespace-nowrap"
+                >
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
+                  <span>{advocate.lockRscWorkshop}</span>
+                </button>
+              )}
         </div>
       </section>
 
@@ -197,8 +192,8 @@ export function AdvocateView({
               Select Toolkit Workshop Track
             </p>
             <p className="text-xs text-[#64748B] mt-0.5">
-              Resident Applicants can plan triage &amp; HOPE deposits immediately; WeHOPE RSCs can
-              unlock the side-by-side facilitation desk.
+              Choose either partner workshop and unlock with your access code to open your
+              side-by-side RentCafé facilitation desk.
             </p>
           </div>
           <div
@@ -236,24 +231,85 @@ export function AdvocateView({
         </div>
 
         {staffPartner === 'homefirst' ? (
-          <HomeFirstWorkspaceView
-            activeTab={homefirstTab}
-            onSelectTab={onSelectHomefirstTab}
-            homefirstChecks={homefirstChecks}
-            onToggleHomefirstCheck={onToggleHomefirstCheck}
-          />
-        ) : !isStaffMode ? (
+          !isHomeFirstUnlocked ? (
+            <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div className="space-y-1.5 max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#1E3A5F]">
+                  HomeFirst Resident Applicant Workshop
+                </p>
+                <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#0F172A]">
+                  Resident Applicant Facilitation &amp; Deposit Bridge Desk
+                </h2>
+                <p className="text-sm text-[#334155] leading-relaxed">
+                  Unlock HomeFirst mode to facilitate side-by-side RentCafé walkthroughs, review
+                  partner lanes, and verify the HOPE Security Deposit Readiness checklist with
+                  resident applicants.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenStaffLogin('homefirst')}
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#1E3A5F] text-white text-sm font-semibold hover:bg-[#172D4A] transition-colors whitespace-nowrap shrink-0"
+              >
+                <Lock className="w-4 h-4" aria-hidden="true" />
+                <span>{advocate.unlockHomefirstWorkshop}</span>
+              </button>
+            </section>
+          ) : (
+            <div className="space-y-5">
+              <div
+                className="bg-white border border-[#E2E8F0] rounded-2xl p-2 flex flex-wrap gap-2"
+                role="tablist"
+                aria-label="HomeFirst Resident Applicant Workshop modules"
+              >
+                {(
+                  [
+                    { id: 'blueprint', label: '1. RentCafé Blueprint & Simulator' },
+                    { id: 'bridge', label: '2. Partner Lanes & Deposit Readiness' },
+                  ] as const
+                ).map((tab) => {
+                  const active = homefirstTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => onSelectHomefirstTab(tab.id)}
+                      className={`flex-1 min-w-[200px] min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                        active
+                          ? 'bg-[#1E3A5F] text-white'
+                          : 'bg-[#F8FAFC] text-[#334155] hover:bg-[#E2E8F0]/60'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <HomeFirstWorkspaceView
+                activeTab={homefirstTab}
+                criteria={criteria}
+                onChangeCriteria={onChangeCriteria}
+                homefirstChecks={homefirstChecks}
+                onToggleHomefirstCheck={onToggleHomefirstCheck}
+                onOpenSimulator={onOpenSimulator}
+              />
+            </div>
+          )
+        ) : !isWeHopeUnlocked ? (
           <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="space-y-1.5 max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
                 WeHOPE Residential Service Coordinator (RSC) Workshop
               </p>
               <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#0F172A]">
-                Coordinator Facilitation &amp; Deposit Bridge Desk
+                Coordinator RentCafé Facilitation Desk
               </h2>
               <p className="text-sm text-[#334155] leading-relaxed">
-                Unlock RSC mode to facilitate side-by-side RentCafé walkthroughs, review partner
-                lanes, and verify the Security Deposit Readiness checklist with residents.
+                Unlock RSC mode to facilitate side-by-side RentCafé walkthroughs and configure the
+                SCCHA voucher blueprint with residents.
               </p>
             </div>
             <button
@@ -266,49 +322,16 @@ export function AdvocateView({
             </button>
           </section>
         ) : (
-          <div className="space-y-5">
-            <div
-              className="bg-white border border-[#E2E8F0] rounded-2xl p-2 flex flex-wrap gap-2"
-              role="tablist"
-              aria-label="WeHOPE RSC Workshop modules"
-            >
-              {(
-                [
-                  { id: 'blueprint', label: '1. RentCafé Blueprint & Simulator' },
-                  { id: 'bridge', label: '2. Partner Lanes & Deposit Readiness' },
-                ] as const
-              ).map((tab) => {
-                const active = staffTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => onSelectStaffTab(tab.id)}
-                    className={`flex-1 min-w-[200px] min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
-                      active
-                        ? 'bg-[#0F766E] text-white'
-                        : 'bg-[#F8FAFC] text-[#334155] hover:bg-[#E2E8F0]/60'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <StaffWorkspaceView
-              staffTab={staffTab}
-              criteria={criteria}
-              onChangeCriteria={onChangeCriteria}
-              handoffChecks={handoffChecks}
-              onToggleHandoffCheck={onToggleHandoffCheck}
-              onOpenSimulator={onOpenSimulator}
-            />
-          </div>
+          <StaffWorkspaceView
+            criteria={criteria}
+            onChangeCriteria={onChangeCriteria}
+            onOpenSimulator={onOpenSimulator}
+          />
         )}
       </section>
+
+      {/* Connect to Coordinated Entry Guide (moved from Readiness Guide) */}
+      <CoordinatedEntryGuideCard />
 
       {/* AI Housing Pathway Assistant + Pre-Intake Screener */}
       <div className="grid lg:grid-cols-12 gap-8 items-start">
@@ -438,10 +461,10 @@ export function AdvocateView({
               {screenerResult.isIncomeEligible ? (
                 <LinkedText
                   tone="green"
-                  text={`Within SCCHA Limit ($${screenerResult.maxLimit.toLocaleString()} max for ${householdSize})`}
+                  text={`Within SCCHA 50% AMI Limit ($${screenerResult.maxLimit.toLocaleString()} max for ${householdSize})`}
                 />
               ) : (
-                `Above Standard Limit ($${screenerResult.maxLimit.toLocaleString()} max for ${householdSize})`
+                `Above SCCHA 50% AMI Limit ($${screenerResult.maxLimit.toLocaleString()} max for ${householdSize})`
               )}
             </p>
             <p className="text-xs leading-relaxed">
@@ -454,14 +477,20 @@ export function AdvocateView({
                 />
               )}
             </p>
+            <p className="text-[11px] opacity-90 pt-1 border-t border-current/15 leading-relaxed">
+              Informational pre-check only—SCCHA makes official eligibility determinations. For
+              legal or immigration status questions (HUD 24 CFR Part 5), contact Law Foundation of
+              Silicon Valley (408) 280-2424 or Bay Area Legal Aid (800) 551-5554.
+            </p>
           </div>
         </section>
       </div>
 
-      {/* Anonymized SCCHA RentCafé Selection Blueprint (shown when not already mounted inside RSC Blueprint tab) */}
-      {!(staffPartner === 'wehope' && isStaffMode && staffTab === 'blueprint') && (
-        <RentCafeBlueprintCard criteria={criteria} onChangeCriteria={onChangeCriteria} />
-      )}
+      {/* Anonymized SCCHA RentCafé Selection Blueprint (shown when not already mounted inside an unlocked workspace Blueprint tab) */}
+      {!(
+        (staffPartner === 'wehope' && isWeHopeUnlocked) ||
+        (staffPartner === 'homefirst' && isHomeFirstUnlocked && homefirstTab === 'blueprint')
+      ) && <RentCafeBlueprintCard criteria={criteria} onChangeCriteria={onChangeCriteria} />}
 
       {/* Prep Checklist + Caseworker Tips */}
       <section className="grid lg:grid-cols-12 gap-8 items-start">

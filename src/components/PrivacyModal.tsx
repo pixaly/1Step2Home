@@ -32,7 +32,6 @@ interface PrivacyModalProps {
   completedStepCount: number;
   prepChecklistCount: number;
   orderChecklistCount: number;
-  handoffCheckCount: number;
   homefirstCheckCount: number;
   isStaffMode: boolean;
   authReady: boolean;
@@ -116,7 +115,6 @@ export function PrivacyModal({
   completedStepCount,
   prepChecklistCount,
   orderChecklistCount,
-  handoffCheckCount,
   homefirstCheckCount,
   isStaffMode,
   authReady,
@@ -156,7 +154,6 @@ export function PrivacyModal({
     completedStepCount +
     prepChecklistCount +
     orderChecklistCount +
-    handoffCheckCount +
     homefirstCheckCount;
 
   const isSignedInVerified = Boolean(firebaseUser && firebaseUser.emailVerified);
@@ -456,10 +453,9 @@ export function PrivacyModal({
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2 text-[#475569] tabular-nums">
-            <span>5-Step Guide: {completedStepCount}</span>
+            <span>4-Step Guide: {completedStepCount}</span>
             <span>Prep Checklist: {prepChecklistCount}</span>
             <span>20-Item Order: {orderChecklistCount}</span>
-            <span>Deposit Readiness: {handoffCheckCount}</span>
             <span>HomeFirst Packet: {homefirstCheckCount}</span>
           </div>
         </section>

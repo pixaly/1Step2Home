@@ -364,7 +364,7 @@ export function StepGuideAssistant({ strictPiiGuard = true }: StepGuideAssistant
                   </div>
                   <p className="text-sm text-[#14532D] leading-relaxed">
                     You finished every step in this walkthrough. Start a new topic anytime or open
-                    the full 5-Step Guide to track your overall readiness.
+                    the full 4-Step Guide to track your overall readiness.
                   </p>
                   <button
                     type="button"

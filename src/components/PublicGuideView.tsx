@@ -5,7 +5,6 @@ import { ActivePage, getSubStepsForStep } from '../utils/routeHelpers';
 import { EditorialImage } from './EditorialImage';
 import { LinkedText } from './LinkedText';
 import { ScchaZeroIncomeGuide } from './ScchaZeroIncomeGuide';
-import { ZeroIncomeAffidavitGuide } from './ZeroIncomeAffidavitGuide';
 
 interface PublicGuideViewProps {
   completedSteps: number[];
@@ -13,6 +12,7 @@ interface PublicGuideViewProps {
   onToggleComplete: (stepId: number) => void;
   onResetProgress: () => void;
   onNavigatePage: (page: ActivePage) => void;
+  onOpenCoordinatedEntry: () => void;
   onOpenExport: () => void;
   scchaZeroIncomeSteps: string[];
   onToggleScchaZeroIncomeStep: (id: string) => void;
@@ -25,13 +25,14 @@ export function PublicGuideView({
   onToggleComplete,
   onResetProgress,
   onNavigatePage,
+  onOpenCoordinatedEntry,
   onOpenExport,
   scchaZeroIncomeSteps,
   onToggleScchaZeroIncomeStep,
   onResetScchaZeroIncomeSteps,
 }: PublicGuideViewProps) {
   const { language, t } = useLanguage();
-  const { guide } = t;
+  const { guide, coordinatedEntryGuide } = t;
   const progress = calculateReadinessProgress(completedSteps, guide.steps.length);
 
   return (
@@ -111,7 +112,7 @@ export function PublicGuideView({
         />
       </section>
 
-      {/* Main Content Split: Clickable 5-Step Cards + Myths & Quick Links */}
+      {/* Main Content Split: Clickable 4-Step Cards + Myths & Quick Links */}
       <section className="grid lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-8 space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
@@ -265,15 +266,12 @@ export function PublicGuideView({
         </aside>
       </section>
 
-      {/* SCCHA Zero-Income Verification Guide (IRS Non-Filing Checklist) */}
+      {/* Combined SCCHA Verification Checklist & Step 1 Document Help */}
       <ScchaZeroIncomeGuide
         completedStepIds={scchaZeroIncomeSteps}
         onToggleStep={onToggleScchaZeroIncomeStep}
         onResetSteps={onResetScchaZeroIncomeSteps}
       />
-
-      {/* Affidavit of No Income: Guidance & Free Alternate Choices */}
-      <ZeroIncomeAffidavitGuide />
 
       {/* Coordinated Entry System (CES) vs. Section 8 Vouchers */}
       <section
@@ -457,6 +455,20 @@ export function PublicGuideView({
                 </p>
               </article>
             ))}
+          </div>
+
+          <div className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-sm text-[#334155] leading-relaxed">
+              {coordinatedEntryGuide.jumpFromGuideHint}
+            </p>
+            <button
+              type="button"
+              onClick={onOpenCoordinatedEntry}
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59] transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>{coordinatedEntryGuide.jumpFromGuideBtn}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </section>

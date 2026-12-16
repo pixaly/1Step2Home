@@ -3,7 +3,6 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { getSubStepsForStep } from '../utils/routeHelpers';
 import { LinkedText } from './LinkedText';
 import { ScchaZeroIncomeGuide } from './ScchaZeroIncomeGuide';
-import { ZeroIncomeAffidavitGuide } from './ZeroIncomeAffidavitGuide';
 
 interface StepDetailPageProps {
   stepId: number | null;
@@ -216,15 +215,12 @@ export function StepDetailPage({
           </div>
 
           {activeSubStep.id === '1.2' && (
-            <div className="space-y-5">
-              <ScchaZeroIncomeGuide
-                compact
-                completedStepIds={scchaZeroIncomeSteps}
-                onToggleStep={onToggleScchaZeroIncomeStep}
-                onResetSteps={onResetScchaZeroIncomeSteps}
-              />
-              <ZeroIncomeAffidavitGuide compact />
-            </div>
+            <ScchaZeroIncomeGuide
+              compact
+              completedStepIds={scchaZeroIncomeSteps}
+              onToggleStep={onToggleScchaZeroIncomeStep}
+              onResetSteps={onResetScchaZeroIncomeSteps}
+            />
           )}
 
           {/* Step Navigation Footer */}

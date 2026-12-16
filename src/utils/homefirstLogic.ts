@@ -74,10 +74,10 @@ export function evaluateHomeFirstTriage(input: HomeFirstTriageInput): HomeFirstT
   if (input.fleeingDv) {
     routes.push({
       program: 'Confidential DV & Crisis Coordinated Entry',
-      contact: '(866) 542-5480 · Request Confidential DV Routing',
-      tel: 'tel:8665425480',
+      contact: 'Call 211 or Santa Clara County OSH (408) 278-6400 · Request Confidential DV Routing',
+      tel: 'tel:4082786400',
       action:
-        'Use confidential HMIS / comparable database safety protocols; do not enter shelter addresses in shared records.',
+        'Use confidential comparable-database safety protocols; never enter shelter addresses in shared records.',
       urgency: 'Immediate Today',
     });
   }
@@ -85,7 +85,7 @@ export function evaluateHomeFirstTriage(input: HomeFirstTriageInput): HomeFirstT
   if (input.subRegion === 'north-county') {
     routes.push({
       program: 'WeHOPE Emergency Shelter & Dignity on Wheels',
-      contact: '(650) 330-8000 · 1854 Bay Rd, East Palo Alto (4:30 PM entry)',
+      contact: '(650) 330-8000 · 1854 Bay Rd, East Palo Alto (or dial 211)',
       tel: 'tel:6503308000',
       action:
         'North County shelter intake, mobile showers/laundry, or Sunnyvale Community Services (408) 738-4321.',
@@ -123,7 +123,7 @@ export function evaluateHomeFirstTriage(input: HomeFirstTriageInput): HomeFirstT
   } else {
     routes.push({
       program: 'HomeFirst Boccardo Reception Center & Adult Services',
-      contact: '(408) 539-2100 · Coordinated Entry (866) 542-5480',
+      contact: '(408) 539-2100 · Santa Clara County OSH (408) 278-6400',
       tel: 'tel:4085392100',
       action:
         'Complete or update adult VI-SPDAT assessment and confirm active shelter or outreach contact details in HMIS.',
@@ -132,9 +132,9 @@ export function evaluateHomeFirstTriage(input: HomeFirstTriageInput): HomeFirstT
   }
 
   routes.push({
-    program: 'HomeFirst Coordinated Entry (VI-SPDAT / HMIS)',
-    contact: '(866) 542-5480 · ce@homefirstservices.org',
-    tel: 'tel:8665425480',
+    program: 'HomeFirst Coordinated Entry (Santa Clara County VI-SPDAT / HMIS)',
+    contact: 'HomeFirst (408) 539-2100 · County OSH (408) 278-6400 · osh.santaclaracounty.gov',
+    tel: 'tel:4085392100',
     action:
       'Ensure VI-SPDAT assessment, disability/chronicity verification, and backup phone are current in County HMIS.',
     urgency: 'Ongoing Pathway',
@@ -239,7 +239,7 @@ export function formatHopeDepositSummary(
     plan.monthlyRent === 0
       ? 'Monthly rent not entered'
       : plan.exceedsOneMonthCap
-        ? `Exceeds 1-month rent cap by $${plan.capExcessAmount.toLocaleString()} (advocate for AB 12 cap compliance)`
+        ? `Exceeds 1-month standard cap by $${plan.capExcessAmount.toLocaleString()} (check CA AB 12 / Civ. Code § 1950.5—small-landlord ≤2 properties / ≤4 units exception may allow up to 2 months unless active-duty military)`
         : 'Within standard 1-month rent cap';
 
   return [

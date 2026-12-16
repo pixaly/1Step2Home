@@ -21,7 +21,7 @@ test('normalizeLanguageCode normalizes en, es, vi and regional variants', () => 
   assert.equal(normalizeLanguageCode(null), 'en');
 });
 
-test('every supported language bundle includes all 5 steps, 10 sub-steps, and scam shield rules', () => {
+test('every supported language bundle includes all 4 steps, 8 sub-steps, coordinatedEntryGuide, and scam shield rules', () => {
   assert.deepEqual(
     SUPPORTED_LANGUAGES.map((l) => l.code),
     ['en', 'es', 'vi']
@@ -29,10 +29,15 @@ test('every supported language bundle includes all 5 steps, 10 sub-steps, and sc
 
   for (const lang of SUPPORTED_LANGUAGES) {
     const bundle = getTranslation(lang.code);
-    assert.equal(bundle.guide.steps.length, 5, `${lang.code} must have 5 steps`);
+    assert.equal(bundle.guide.steps.length, 4, `${lang.code} must have 4 steps`);
     assert.deepEqual(
       bundle.guide.steps.map((s) => s.id),
-      [1, 2, 3, 4, 5]
+      [1, 2, 3, 4]
+    );
+    assert.equal(
+      bundle.coordinatedEntryGuide.subSections.length,
+      2,
+      `${lang.code} must have 2 Coordinated Entry sub-sections`
     );
     assert.equal(bundle.guide.myths.length, 3, `${lang.code} must have 3 myths`);
     assert.equal(
@@ -85,7 +90,7 @@ test('every supported language bundle includes all 5 steps, 10 sub-steps, and sc
       'https://portal.scchousingauthority.org/',
       `${lang.code} step 3 must link to SCCHA Tenant Portal`
     );
-    assert.equal(bundle.stepDetail.subSteps.length, 10, `${lang.code} must have 10 sub-steps`);
+    assert.equal(bundle.stepDetail.subSteps.length, 8, `${lang.code} must have 8 sub-steps`);
     assert.equal(bundle.scamShield.checklist.length, 4, `${lang.code} must have 4 checklist items`);
     assert.equal(bundle.scamShield.rules.length, 3, `${lang.code} must have 3 scam rules`);
     assert.ok(bundle.scamShield.verdicts.danger.headline.length > 0);

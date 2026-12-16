@@ -66,34 +66,24 @@ export const PUBLIC_STEPS: PublicStep[] = [
     time: '15–30 mins',
     summary: 'Gather your photo ID, Social Security verification, and proof of income or benefits.',
     details: [
-      'Government Photo ID (California ID or Driver License). Missing yours? Ask your WeHOPE case manager for a DMV fee-waiver form.',
+      'Government Photo ID (California ID or Driver License). Missing yours? Unhoused residents can ask a WeHOPE case manager or shelter provider for a California DMV No-Fee ID verification form (DL 933).',
       'Social Security Card or official SSA benefit printout.',
-      'Proof of Income (SSI/SSDI award letter, pay stubs, GA/CalWORKs, or a signed Zero-Income Affidavit).',
+      'Proof of Income (SSI/SSDI award letter, pay stubs, GA/CalWORKs, or a signed Zero-Income Certification).',
     ],
   },
   {
     id: 2,
-    title: 'Step 2: Connect to Coordinated Entry',
-    time: '45 mins',
-    summary: 'Permanent housing placements in Santa Clara & San Mateo counties start with a local Coordinated Entry assessment.',
+    title: 'Step 2: Unlock Every RentCafé Option',
+    time: '20 mins',
+    summary: 'Apply on SCCHA RentCafé for HCV and PBV lists, and check partner-referred special voucher programs.',
     details: [
-      'Being in a shelter or safe parking site keeps you safe, but does not automatically place you on a permanent housing list.',
-      'Complete a Coordinated Entry (VI-SPDAT / HMIS) assessment through WeHOPE or a county access point to enter the regional housing pool.',
+      'Do not stop at the standard Section 8 (HCV) box—also select Project-Based Vouchers (PBV) and the 5-year Santa Clara County Live/Work Preference.',
+      'Ask a case manager to screen you for agency-referred Special Purpose Vouchers (Mainstream, HUD-VASH via the VA, or FUP/FYI via DFCS), which use partner referrals rather than the open RentCafé lottery.',
     ],
   },
   {
     id: 3,
-    title: 'Step 3: Unlock Every RentCafé Option',
-    time: '20 mins',
-    summary: 'Apply on SCCHA RentCafé and make sure every voucher category you qualify for is checked.',
-    details: [
-      'Do not stop at the standard Section 8 (HCV) box—also select Project-Based Vouchers (PBV) and Local Santa Clara County Preferences.',
-      'Ask a WeHOPE case manager to screen you for targeted vouchers (Mainstream, HUD-VASH, or FUP/FYI) that often move faster.',
-    ],
-  },
-  {
-    id: 4,
-    title: 'Step 4: Renew Every 6 Months',
+    title: 'Step 3: Renew Every 6 Months',
     time: '5 mins',
     summary: 'Log into your housing portal and update your contact info every 6 months so your application stays active.',
     details: [
@@ -102,8 +92,8 @@ export const PUBLIC_STEPS: PublicStep[] = [
     ],
   },
   {
-    id: 5,
-    title: 'Step 5: Lease-Up & Move-In Deposit',
+    id: 4,
+    title: 'Step 4: Lease-Up & Move-In Deposit',
     time: '1–2 weeks',
     summary: 'Once matched to a unit, pair your voucher with security deposit assistance.',
     details: [
@@ -112,6 +102,80 @@ export const PUBLIC_STEPS: PublicStep[] = [
     ],
   },
 ];
+
+export interface CoordinatedEntrySubSection {
+  id: string;
+  label: string;
+  title: string;
+  readTime: string;
+  summary: string;
+  bullets: string[];
+  actionTip: string;
+}
+
+export interface CoordinatedEntryGuideContent {
+  eyebrow: string;
+  title: string;
+  time: string;
+  summary: string;
+  details: string[];
+  subSections: CoordinatedEntrySubSection[];
+  actionTipHeading: string;
+  directContactsHeading: string;
+  homefirstCeLabel: string;
+  wehopeEpaLabel: string;
+  wehopeSjLabel: string;
+  jumpFromGuideHint: string;
+  jumpFromGuideBtn: string;
+}
+
+export const COORDINATED_ENTRY_GUIDE_EN: CoordinatedEntryGuideContent = {
+  eyebrow: 'Regional Housing Pool · Unhoused & Crisis Pathway',
+  title: 'Connect to Coordinated Entry',
+  time: '45 mins',
+  summary:
+    'Permanent housing placements in Santa Clara & San Mateo counties start with a local Coordinated Entry assessment.',
+  details: [
+    'Being in a shelter or safe parking site keeps you safe, but does not automatically place you on a permanent housing list.',
+    'Complete a Coordinated Entry (VI-SPDAT / HMIS) assessment through WeHOPE or a county access point to enter the regional housing pool.',
+  ],
+  subSections: [
+    {
+      id: 'ce-assessment',
+      label: 'Part 01',
+      title: 'Coordinated Entry Assessment (VI-SPDAT / HMIS)',
+      readTime: '4 min read',
+      summary: 'Enter the regional Santa Clara & San Mateo County permanent housing pool.',
+      bullets: [
+        'Ask a WeHOPE case manager or county access point to complete or update your Coordinated Entry assessment.',
+        'Confirm your contact phone, shelter site, and emergency backup contact are current inside HMIS.',
+      ],
+      actionTip:
+        'If you are unhoused, fleeing domestic violence, or a transition-age youth (18–24), request a Coordinated Entry referral right away.',
+    },
+    {
+      id: 'live-work-preference',
+      label: 'Part 02',
+      title: 'Claiming Your 5-Year Live/Work Preference',
+      readTime: '2 min read',
+      summary: 'Verify history of living or working in Santa Clara County for priority consideration.',
+      bullets: [
+        'Anyone can apply to SCCHA, but households who lived or worked in Santa Clara County within the past 5 years qualify for local lottery priority.',
+        'Gather simple proof such as shelter verification letters, mail, pay stubs, or school/clinic records if selected later.',
+      ],
+      actionTip:
+        'Check the Santa Clara County Live/Work Preference box during your RentCafé intake if anyone in your household qualifies.',
+    },
+  ],
+  actionTipHeading: 'Action Tip',
+  directContactsHeading: 'Request a Coordinated Entry Assessment',
+  homefirstCeLabel: 'HomeFirst Santa Clara County',
+  wehopeEpaLabel: 'WeHOPE East Palo Alto',
+  wehopeSjLabel: 'Santa Clara County OSH',
+  jumpFromGuideHint:
+    'Ready to complete a VI-SPDAT / HMIS assessment or verify your 5-year Santa Clara County Live/Work Preference?',
+  jumpFromGuideBtn: 'Open Connect to Coordinated Entry Guide',
+};
 
 export const MYTHS_VS_REALITY: MythRealityItem[] = [
   {
@@ -127,7 +191,7 @@ export const MYTHS_VS_REALITY: MythRealityItem[] = [
   {
     myth: '“Checking one box on RentCafé enters me for every housing program.”',
     reality:
-      'You must specifically unlock every voucher option you qualify for (HCV, PBV, Mainstream, HUD-VASH, FUP/FYI) so you do not miss faster pathways.',
+      'On SCCHA RentCafé, register for HCV first and add PBV lists plus the 5-year Live/Work Preference—and ask a case manager about partner-referred vouchers (Mainstream, HUD-VASH, FUP/FYI) so you do not miss faster pathways.',
   },
 ];
 
@@ -168,7 +232,7 @@ export const CES_VS_SECTION8_HOW_IT_WORKS: SystemWorkItem[] = [
   },
   {
     title: 'Section 8 Vouchers',
-    body: 'Officially called Housing Choice Vouchers (HCV) or Project-Based Vouchers (PBV), Section 8 is a long-term financial subsidy where you pay roughly 30% of your adjusted income toward rent and SCCHA pays the rest. You do not have to be unhoused to qualify. Because demand is high, SCCHA selects applicants purely by random lottery from its Applicant Portal.',
+    body: 'Officially called Housing Choice Vouchers (HCV) or Project-Based Vouchers (PBV), Section 8 is a long-term federal rental subsidy where households generally pay around 30% of adjusted monthly income toward rent (subject to SCCHA payment standards and minimum rent rules) and SCCHA pays the remainder. You do not have to be unhoused to qualify. Because demand is high, SCCHA selects applicants by random computer lottery from its Applicant Portal.',
   },
   {
     title: 'How they overlap',
@@ -222,16 +286,16 @@ export const WEHOPE_PROGRAMS: WeHopeProgram[] = [
 
 export const WEHOPE_LOCATIONS = [
   {
-    label: 'East Palo Alto Main Office',
-    address: '1854 Bay Rd, East Palo Alto, CA',
+    label: 'East Palo Alto Headquarters & Shelter',
+    address: '1854 Bay Rd, East Palo Alto, CA 94303',
     phone: '(650) 330-8000',
     tel: 'tel:+16503308000',
   },
   {
-    label: 'San Jose Regional Office',
-    address: '2081 N First St, San Jose, CA',
-    phone: '(408) 402-2402',
-    tel: 'tel:+14084022402',
+    label: 'WeHOPE at Berryessa (San Jose Safe RV Parking)',
+    address: '1300 Berryessa Rd, San Jose, CA 95133',
+    phone: '(650) 330-8000 · Dial 211 for 24/7 referrals',
+    tel: 'tel:+16503308000',
   },
 ];
 
@@ -254,17 +318,17 @@ export const SIMULATOR_SCREENS: SimulatorScreen[] = [
   },
   {
     step: 3,
-    title: 'Voucher Interest Lists (Unlock All Eligible)',
-    fieldLabel: 'Selected Interest Lists (Practice Selecting All Eligible)',
-    sampleValue: 'Housing Choice Voucher (HCV) + Project-Based Vouchers (PBV) + Mainstream',
+    title: 'Voucher Interest Lists & Referral Programs',
+    fieldLabel: 'Selected Interest Lists & Partner Referral Pathways',
+    sampleValue: 'Housing Choice Voucher (HCV) + Project-Based Vouchers (PBV)',
     coachTip:
-      'Never leave Project-Based Vouchers (PBV) unchecked—PBV units are tied to specific supportive developments and frequently open faster than tenant-based HCV.',
+      'On SCCHA RentCafé, select HCV first and add PBV property lists—PBV units are tied to specific developments and often move faster. Special Purpose Vouchers (Mainstream, HUD-VASH via VA, FUP/FYI via DFCS) require partner agency referrals rather than open self-registration.',
     practiceOptions: [
-      'Housing Choice Voucher (HCV / Section 8)',
-      'Project-Based Vouchers (PBV)',
-      'Mainstream Vouchers (18–61 w/ Disability)',
-      'HUD-VASH (Veterans)',
-      'FUP / FYI (Foster Youth 18–24)',
+      'Housing Choice Voucher (HCV / Section 8) — RentCafé List',
+      'Project-Based Vouchers (PBV) — RentCafé Lists',
+      'Mainstream Vouchers (18–61 w/ Disability) — Partner Referral',
+      'HUD-VASH (Veterans) — VA Referral',
+      'FUP / FYI (Foster Youth 18–24) — DFCS Referral',
     ],
   },
   {
@@ -432,7 +496,7 @@ export const STEP_SUB_STEPS: SubStepItem[] = [
     bullets: [
       'Truth 1 — Temporary shelter or safe parking keeps you safe, but does NOT automatically put you on permanent housing lists.',
       'Truth 2 — SCCHA selects Section 8 / HCV applicants through a random computer lottery, not a numbered first-come line.',
-      'Truth 3 — Selecting only one box limits your options; unlock HCV, PBV, Local Preference, and any targeted voucher you qualify for (Mainstream, HUD-VASH, FUP/FYI).',
+      'Truth 3 — Selecting only one box limits your options; on RentCafé unlock HCV, PBV, and Local Preference, and ask a case manager about partner-referred vouchers (Mainstream, HUD-VASH, FUP/FYI).',
       'Truth 4 — Each agency has a specific lane: WeHOPE handles temporary placement & navigation, SCCHA issues ongoing rental vouchers, and partners like HomeFirst cover security deposits.',
     ],
     actionTip:
@@ -446,9 +510,9 @@ export const STEP_SUB_STEPS: SubStepItem[] = [
     readTime: '4 min read',
     summary: 'Assemble your photo ID, Social Security verification, and proof of income or benefits.',
     bullets: [
-      'Government Photo ID (California ID or Driver License). Missing yours? Ask your WeHOPE case manager for a DMV fee-waiver form.',
+      'Government Photo ID (California ID or Driver License). Missing yours? Unhoused residents can ask a WeHOPE case manager for a California DMV No-Fee ID verification form (DL 933).',
       'Social Security Card or official SSA benefit verification letter (keep paper copies for the official portal only).',
-      'Proof of Gross Annual Income before taxes (SSI/SSDI award letter, pay stubs, GA/CalWORKs, or Zero-Income Affidavit).',
+      'Proof of Gross Annual Income before taxes (SSI/SSDI award letter, pay stubs, GA/CalWORKs, or SCCHA Zero-Income Certification).',
     ],
     actionTip:
       'Never upload or type SSNs or birth dates into unofficial helper tools—save them strictly for portal.scchousingauthority.org.',
@@ -457,34 +521,6 @@ export const STEP_SUB_STEPS: SubStepItem[] = [
     id: '2.1',
     stepId: 2,
     subLabel: 'Step 2.1',
-    title: 'Coordinated Entry Assessment (VI-SPDAT / HMIS)',
-    readTime: '4 min read',
-    summary: 'Enter the regional Santa Clara & San Mateo County permanent housing pool.',
-    bullets: [
-      'Ask a WeHOPE case manager or county access point to complete or update your Coordinated Entry assessment.',
-      'Confirm your contact phone, shelter site, and emergency backup contact are current inside HMIS.',
-    ],
-    actionTip:
-      'If you are unhoused, fleeing domestic violence, or a transition-age youth (18–24), request a Coordinated Entry referral right away.',
-  },
-  {
-    id: '2.2',
-    stepId: 2,
-    subLabel: 'Step 2.2',
-    title: 'Claiming Your 5-Year Live/Work Preference',
-    readTime: '2 min read',
-    summary: 'Verify history of living or working in Santa Clara County for priority consideration.',
-    bullets: [
-      'Anyone can apply to SCCHA, but households who lived or worked in Santa Clara County within the past 5 years qualify for local lottery priority.',
-      'Gather simple proof such as shelter verification letters, mail, pay stubs, or school/clinic records if selected later.',
-    ],
-    actionTip:
-      'Check the Santa Clara County Live/Work Preference box during your RentCafé intake if anyone in your household qualifies.',
-  },
-  {
-    id: '3.1',
-    stepId: 3,
-    subLabel: 'Step 3.1',
     title: 'RentCafé Account Setup & "No Registration Code" Rule',
     readTime: '3 min read',
     summary: 'Create your official SCCHA applicant account safely at portal.scchousingauthority.org.',
@@ -496,24 +532,24 @@ export const STEP_SUB_STEPS: SubStepItem[] = [
       'Save your RentCafé username and password on paper or in a secure personal password manager—never share it over text.',
   },
   {
-    id: '3.2',
-    stepId: 3,
-    subLabel: 'Step 3.2',
+    id: '2.2',
+    stepId: 2,
+    subLabel: 'Step 2.2',
     title: 'Unlock Every Eligible Voucher (HCV First!)',
     readTime: '4 min read',
     summary: 'Register for Housing Choice Voucher (HCV) first, then add PBV and targeted programs.',
     bullets: [
       'Register for the Housing Choice Voucher (HCV / Section 8) interest list FIRST before selecting Project-Based Voucher (PBV) property lists.',
-      'Also screen for targeted pathways: Mainstream Vouchers (18–61 with disability), HUD-VASH (Veterans), and FUP/FYI (Foster Youth 18–24).',
+      'Ask a case manager to screen for agency-referred Special Purpose Vouchers: Mainstream (18–61 with disability), HUD-VASH (Veterans via the VA), and FUP/FYI (Foster Youth 18–24 via DFCS).',
       'List any disability or reasonable accommodation needs (ground-floor unit, visual/hearing access, or live-in aide) during intake.',
     ],
     actionTip:
       'PBV units are tied to specific supportive developments and frequently move faster than general tenant-based HCV.',
   },
   {
-    id: '4.1',
-    stepId: 4,
-    subLabel: 'Step 4.1',
+    id: '3.1',
+    stepId: 3,
+    subLabel: 'Step 3.1',
     title: '6-to-12 Month Active Renewal Habit',
     readTime: '2 min read',
     summary: 'Keep your RentCafé profile active so you are never dropped from interest lists.',
@@ -525,9 +561,9 @@ export const STEP_SUB_STEPS: SubStepItem[] = [
       'Inactive profiles risk removal from the lottery pool even if your housing situation has not changed.',
   },
   {
-    id: '4.2',
-    stepId: 4,
-    subLabel: 'Step 4.2',
+    id: '3.2',
+    stepId: 3,
+    subLabel: 'Step 3.2',
     title: '15-Business-Day Update Rule & Contact Changes',
     readTime: '2 min read',
     summary: 'Report phone, email, mailing address, or household income changes promptly.',
@@ -539,9 +575,9 @@ export const STEP_SUB_STEPS: SubStepItem[] = [
       'Missed selection letters or emails are one of the most common reasons applicants lose a housing match.',
   },
   {
-    id: '5.1',
-    stepId: 5,
-    subLabel: 'Step 5.1',
+    id: '4.1',
+    stepId: 4,
+    subLabel: 'Step 4.1',
     title: 'Unit Match & Landlord Packet Readiness',
     readTime: '3 min read',
     summary: 'Move quickly when your voucher or unit match letter arrives.',
@@ -553,9 +589,9 @@ export const STEP_SUB_STEPS: SubStepItem[] = [
       'Having your ID and income packet already organized cuts days off the lease-up timeline.',
   },
   {
-    id: '5.2',
-    stepId: 5,
-    subLabel: 'Step 5.2',
+    id: '4.2',
+    stepId: 4,
+    subLabel: 'Step 4.2',
     title: 'Security Deposit Assistance Partners',
     readTime: '3 min read',
     summary: 'Bridge your monthly voucher with move-in security deposit assistance.',
@@ -586,12 +622,12 @@ export interface AdvocateSupportResource {
 
 export const SCC_ADVOCATE_DIRECTORY: AdvocateSupportResource[] = [
   {
-    name: 'WeHOPE — East Palo Alto & San Jose Navigation',
+    name: 'WeHOPE — East Palo Alto & Berryessa (San Jose)',
     category: 'Navigation & Shelter',
-    phone: '(650) 330-8000 / (408) 402-2402',
+    phone: '(650) 330-8000 · Dial 211 (24/7)',
     tel: 'tel:+16503308000',
     website: 'https://wehope.org/',
-    notes: 'Temporary shelter, Safe RV Parking, DMV ID fee waivers, and 1-on-1 RentCafé navigation.',
+    notes: 'Temporary shelter (1854 Bay Rd, East Palo Alto), Berryessa Safe RV Parking, DMV No-Fee ID verification (DL 933), and 1-on-1 RentCafé navigation.',
   },
   {
     name: 'SCCHA (Santa Clara County Housing Authority)',
@@ -599,15 +635,23 @@ export const SCC_ADVOCATE_DIRECTORY: AdvocateSupportResource[] = [
     phone: '(408) 275-8770 · TDD (408) 993-3041',
     tel: 'tel:4082758770',
     website: 'https://www.scchousingauthority.org/',
-    notes: 'Official HCV & PBV interest lists, multilingual workshops, and fairhousing@scchousingauthority.org.',
+    notes: 'Official HCV & PBV interest lists, Tenant Portal support (888) 827-7090, and fairhousing@scchousingauthority.org.',
   },
   {
-    name: 'HomeFirst — Coordinated Entry & Security Deposits',
+    name: 'Santa Clara County Office of Supportive Housing (OSH) & Here4You',
+    category: 'Coordinated Entry & Deposits',
+    phone: '(408) 278-6400 · Here4You (408) 385-2400',
+    tel: 'tel:4082786400',
+    website: 'https://osh.santaclaracounty.gov/',
+    notes: 'Manages Santa Clara County Coordinated Entry (VI-SPDAT) access points and countywide emergency shelter intake via Here4You (daily 9 AM–7 PM).',
+  },
+  {
+    name: 'HomeFirst — Santa Clara County Shelter & HOPE Deposits',
     category: 'Coordinated Entry & Deposits',
     phone: '(408) 539-2100',
     tel: 'tel:4085392100',
     website: 'https://www.homefirstservices.org/',
-    notes: 'Coordinated Entry housing assessments and security deposit assistance once matched to a unit.',
+    notes: 'Coordinated Entry access point in San Jose, emergency shelters (Boccardo Reception Center), Veterans services, and HOPE security deposit assistance.',
   },
   {
     name: 'Bill Wilson Center (Youth 18–24 & Family Intake)',
@@ -647,15 +691,15 @@ export interface ApplicationOrderItem {
 }
 
 export const TWENTY_ITEM_APPLICATION_CHECKLIST: ApplicationOrderItem[] = [
-  { order: 1, phase: 'Prep', task: 'Confirm head of household is 18+ with eligible U.S. documentation.' },
+  { order: 1, phase: 'Prep', task: 'Confirm head of household is 18+ (or legally emancipated) and review federal HUD citizenship/eligible immigration status rules (24 CFR Part 5) with SCCHA or legal aid.' },
   { order: 2, phase: 'Prep', task: 'Set up a permanent personal email address you can access long-term.' },
   { order: 3, phase: 'Prep', task: 'Record a reliable phone number and backup contact (caseworker or relative).' },
-  { order: 4, phase: 'Prep', task: 'Gather California Photo ID or request a WeHOPE DMV fee-waiver form.' },
+  { order: 4, phase: 'Prep', task: 'Gather California Photo ID or request a California DMV No-Fee ID verification form (DL 933) if unhoused.' },
   { order: 5, phase: 'Prep', task: 'Have Social Security numbers and full birth dates ready on paper (never enter in helper apps).' },
-  { order: 6, phase: 'Prep', task: 'Calculate total gross annual household income before taxes (check against $71,950–$184,950 limits).' },
+  { order: 6, phase: 'Prep', task: 'Calculate total gross annual household income before taxes (compare against 50% AMI Very Low Income limits: $71,950–$184,950 for 1–14 people; verify current HUD limits with SCCHA).' },
   { order: 7, phase: 'Prep', task: 'List any disability or accessibility accommodations needed (ground-floor, aide, hearing/visual).' },
   { order: 8, phase: 'Prep', task: 'Verify whether anyone lived or worked in Santa Clara County in the last 5 years.' },
-  { order: 9, phase: 'Coordinated Entry', task: 'Complete or update Coordinated Entry (VI-SPDAT / HMIS) through WeHOPE or a county access point.' },
+  { order: 9, phase: 'Coordinated Entry', task: 'Complete or update Coordinated Entry (VI-SPDAT / HMIS) through WeHOPE, HomeFirst, or a Santa Clara County access point.' },
   { order: 10, phase: 'Coordinated Entry', task: 'Flag urgent homelessness, youth (18–24), or domestic violence crises for priority partner routing.' },
   { order: 11, phase: 'RentCafé Setup', task: 'Go directly to portal.scchousingauthority.org (verify .org domain).' },
   { order: 12, phase: 'RentCafé Setup', task: 'Select "I do NOT have a registration code" to create a new applicant account.' },
@@ -663,9 +707,9 @@ export const TWENTY_ITEM_APPLICATION_CHECKLIST: ApplicationOrderItem[] = [
   { order: 14, phase: 'Portal Entry', task: 'Enter all household members, gross annual income, and accessibility accommodations.' },
   { order: 15, phase: 'Portal Entry', task: 'Claim the Santa Clara County 5-year Live/Work Preference if eligible.' },
   { order: 16, phase: 'List Selection', task: 'Register for the Housing Choice Voucher (HCV / Section 8) interest list FIRST.' },
-  { order: 17, phase: 'List Selection', task: 'Select eligible Project-Based Voucher (PBV) property lists and screen for Mainstream, HUD-VASH, or FUP/FYI.' },
+  { order: 17, phase: 'List Selection', task: 'Select eligible Project-Based Voucher (PBV) property lists on RentCafé, and ask a case manager about partner-referred vouchers (Mainstream, HUD-VASH via VA, or FUP/FYI via DFCS).' },
   { order: 18, phase: 'Retention', task: 'Set a recurring 6-month calendar reminder to log in and keep your profile active.' },
-  { order: 19, phase: 'Retention', task: 'Update email, phone, address, or income changes immediately (within 15 business days once leased).' },
+  { order: 19, phase: 'Retention', task: 'Update email, phone, address, or income changes immediately (within 15 business days in writing once leased).' },
   { order: 20, phase: 'Lease-Up', task: 'Bring any unit match letter to WeHOPE & HomeFirst right away for security deposit assistance.' },
 ];
 
@@ -683,24 +727,24 @@ export interface HomeFirstProgram {
 export const HOMEFIRST_PROGRAMS: HomeFirstProgram[] = [
   {
     id: 'here4you',
-    name: 'Here4You Shelter Hotline',
+    name: 'Here4You Shelter Hotline (Santa Clara County)',
     scope: 'Countywide Emergency Shelter Intake',
     phone: '(408) 385-2400',
     tel: 'tel:4083852400',
     hoursOrSite: 'Daily 9:00 AM – 7:00 PM · Santa Clara County',
     description:
-      'Central call line for immediate emergency shelter bed availability, family shelter screening, and cold-weather overflow routing.',
+      'Central Santa Clara County shelter intake hotline (operated in partnership with Bill Wilson Center and county providers) for emergency shelter beds, family shelter screening, and temporary housing referrals.',
   },
   {
     id: 'coordinated-entry',
-    name: 'HomeFirst Coordinated Entry (VI-SPDAT / HMIS)',
+    name: 'Santa Clara County Coordinated Entry (OSH & HomeFirst)',
     scope: 'Regional Housing Pool Assessment',
-    phone: '(866) 542-5480',
-    tel: 'tel:8665425480',
-    emailOrPortal: 'ce@homefirstservices.org · osh.santaclaracounty.gov',
-    hoursOrSite: 'Countywide Access Points & Mobile Outreach',
+    phone: '(408) 278-6400 / (408) 539-2100',
+    tel: 'tel:4082786400',
+    emailOrPortal: 'osh.santaclaracounty.gov · Dial 211 (24/7)',
+    hoursOrSite: 'Countywide Access Points (OSH, HomeFirst, LifeMoves, PATH)',
     description:
-      'Administers VI-SPDAT assessments and updates HMIS chronicity/disability records for county Permanent Supportive Housing (PSH) and Rapid Rehousing pulls.',
+      'Administers VI-SPDAT assessments and updates HMIS chronicity/disability records for Santa Clara County Permanent Supportive Housing (PSH) and Rapid Rehousing pulls.',
   },
   {
     id: 'brc-shelter',
@@ -752,8 +796,8 @@ export const HOMEFIRST_HOPE_CHECKLIST: DepositChecklistItem[] = [
   },
   {
     id: 'hf-rent-cap',
-    label: 'Security deposit checked against California AB 12 1-month rent cap',
-    note: 'Flag any deposit above 1x monthly rent for landlord negotiation before issuing funds.',
+    label: 'Security deposit checked against California AB 12 (Civ. Code § 1950.5) cap',
+    note: 'Generally capped at 1 month’s rent (qualifying small landlords with ≤2 properties and ≤4 total units may charge up to 2 months, except active-duty military tenants remain capped at 1 month).',
   },
   {
     id: 'hf-landlord-w9',
@@ -878,13 +922,13 @@ export const SCCHA_ZERO_INCOME_GUIDE_EN: ScchaZeroIncomeGuideContent = {
   resetLabel: 'Reset checklist',
   allCompleteLabel: 'All 4 SCCHA zero-income verification steps checked off.',
   mainPhoneLabel: 'SCCHA Main',
-  portalHotlineLabel: 'Portal Hotline',
+  portalHotlineLabel: 'Tenant Portal Hotline',
   steps: [
     {
       id: 'irs-letter',
       title: '1. Get Your IRS Verification of Non-filing Letter',
       details:
-        'Sign in to your IRS Individual Online Account (via ID.me) to download the PDF immediately, or mail/fax IRS Form 4506-T with Box 7 checked and 12/31/YYYY on Line 9 (~10 business days).',
+        'Sign in to your IRS Individual Online Account (via ID.me) to download the PDF immediately, or mail/fax IRS Form 4506-T with Box 7 checked and 12/31/YYYY on Line 9 (~10 business days for IRS processing plus mail delivery; current-year letters are generally available after June 15).',
       linkText: 'IRS Get Transcript Portal',
       linkUrl: IRS_GET_TRANSCRIPT_URL,
       linkDomain: 'www.irs.gov',
@@ -908,7 +952,7 @@ export const SCCHA_ZERO_INCOME_GUIDE_EN: ScchaZeroIncomeGuideContent = {
       id: 'confirm-receipt',
       title: '4. Save Proof & Confirm Receipt',
       details:
-        'Save your portal upload confirmation and follow up with your Housing Specialist or call SCCHA at (408) 275-8770 (Portal Hotline: (888) 827-7090).',
+        'Save your portal upload confirmation and follow up with your Housing Specialist or call SCCHA at (408) 275-8770 (Tenant Portal Hotline: (888) 827-7090).',
     },
   ],
 };

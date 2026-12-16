@@ -95,21 +95,21 @@ export function computeUnlockedVouchers(criteria: EligibilityCriteria): Unlocked
   if (criteria.disability) {
     list.push({
       code: 'Mainstream Vouchers (18–61 w/ Disability)',
-      reason: 'Dedicated pool for non-elderly adults with disabilities; gather third-party verification.',
+      reason: 'Partner-referred pool for non-elderly adults with disabilities; coordinate third-party verification through a case manager or OSH access point.',
       priority: 'Fast-Track',
     });
   }
   if (criteria.veteran) {
     list.push({
       code: 'HUD-VASH (Veterans Affairs Supportive Housing)',
-      reason: 'Pairs SCCHA rental assistance with VA Palo Alto / San Jose case management.',
+      reason: 'Referral-based voucher pairing SCCHA rental assistance with VA Palo Alto / San Jose case management (apply through VA, not the public RentCafé lottery).',
       priority: 'Fast-Track',
     });
   }
   if (criteria.fosterYouth) {
     list.push({
       code: 'FUP / FYI (Foster Youth to Independence)',
-      reason: 'Targeted voucher for youth (18–24) with foster care history via DFCS / Bill Wilson Center.',
+      reason: 'Agency-referred voucher for eligible youth (18–24) with foster care history via Santa Clara County DFCS / Bill Wilson Center (not open self-registration).',
       priority: 'Fast-Track',
     });
   }
@@ -174,12 +174,12 @@ export function formatScchaHandoffSummary(
   return [
     '1Step2Home — SCCHA Pre-Intake Summary (No PII)',
     `Household Size: ${input.householdSize} ${input.householdSize === 1 ? 'person' : 'people'}`,
-    `Estimated Gross Annual Income: $${result.numericIncome.toLocaleString()} (SCCHA Limit: $${result.maxLimit.toLocaleString()})`,
+    `Estimated Gross Annual Income: $${result.numericIncome.toLocaleString()} (SCCHA 50% AMI Limit: $${result.maxLimit.toLocaleString()})`,
     `Income Check: ${result.isIncomeEligible ? 'Within Limit' : 'Exceeds Limit'}`,
-    `18+ & Legal Documentation: ${input.isOver18 && input.hasLegalDocs ? 'Yes' : 'Needs Review'}`,
+    `18+ & HUD Citizenship/Immigration Verification Ready: ${input.isOver18 && input.hasLegalDocs ? 'Yes' : 'Needs Review with SCCHA / Legal Aid'}`,
     `Santa Clara County Live/Work Preference (Last 5 Yrs): ${input.livedOrWorkedSCC ? 'Yes (Claim Preference)' : 'No'}`,
     `Special Referral Flag: ${input.housingBarrier === 'none' ? 'Standard Interest List' : input.housingBarrier.toUpperCase()}`,
-    'Reminder: Register for HCV list before PBV lists, and log in every 6–12 months to stay active.',
+    'Reminder: Register for HCV list before PBV lists, and log in every 6–12 months to stay active. Informational estimate only—SCCHA makes official eligibility determinations.',
   ].join('\n');
 }
 
