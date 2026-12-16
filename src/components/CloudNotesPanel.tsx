@@ -20,6 +20,7 @@ interface CloudNotesPanelProps {
   authReady: boolean;
   user: User | null;
   progress: UserProgressData;
+  cloudDataVersion?: number;
   strictPiiGuard?: boolean;
   onSignIn: () => Promise<void>;
   isSigningIn: boolean;
@@ -48,6 +49,7 @@ export function CloudNotesPanel({
   authReady,
   user,
   progress,
+  cloudDataVersion = 0,
   strictPiiGuard = true,
   onSignIn,
   isSigningIn,
@@ -98,7 +100,7 @@ export function CloudNotesPanel({
     return () => {
       cancelled = true;
     };
-  }, [authReady, uid]);
+  }, [authReady, uid, cloudDataVersion]);
 
   const handleAddNote = async (e: React.FormEvent) => {
     e.preventDefault();

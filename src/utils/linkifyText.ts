@@ -58,6 +58,16 @@ const OFFICIAL_LINK_RULES: OfficialLinkRule[] = [
     domain: 'www.scchousingauthority.org',
   },
   {
+    pattern: 'Santa Clara County Housing Authority\\s*\\(SCCHA\\)',
+    href: OFFICIAL_URLS.scchaMain,
+    domain: 'www.scchousingauthority.org',
+  },
+  {
+    pattern: '\\bSanta Clara County Office of Supportive Housing\\b',
+    href: OFFICIAL_URLS.sccOsh,
+    domain: 'osh.santaclaracounty.gov',
+  },
+  {
     pattern: '\\bSanta Clara County Housing Authority\\b',
     href: OFFICIAL_URLS.scchaMain,
     domain: 'www.scchousingauthority.org',

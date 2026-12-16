@@ -49,6 +49,25 @@ function parseNoteStatus(val: unknown): WorkflowNoteStatus {
   return val === 'archived' ? 'archived' : 'active';
 }
 
+function buildProgressUpdatePayload(progress: UserProgressData) {
+  return {
+    completedSteps: progress.completedSteps,
+    checkedPrepItems: progress.checkedPrepItems,
+    checkedOrderItems: progress.checkedOrderItems,
+    handoffChecks: progress.handoffChecks,
+    homefirstChecks: progress.homefirstChecks,
+    updatedAt: serverTimestamp(),
+  };
+}
+
+function buildProgressCreatePayload(uid: string, progress: UserProgressData) {
+  return {
+    userId: uid,
+    ...buildProgressUpdatePayload(progress),
+    createdAt: serverTimestamp(),
+  };
+}
+
 export async function fetchPrivacySettings(uid: string): Promise<UserPrivacySettings | null> {
   if (!isValidFirestoreId(uid)) {
     throw new Error('Invalid user identifier.');
@@ -140,16 +159,7 @@ export async function initializeAndMergeUserProgress(
 
   if (!snap.exists()) {
     try {
-      await setDoc(docRef, {
-        userId: uid,
-        completedSteps: cleanLocal.completedSteps,
-        checkedPrepItems: cleanLocal.checkedPrepItems,
-        checkedOrderItems: cleanLocal.checkedOrderItems,
-        handoffChecks: cleanLocal.handoffChecks,
-        homefirstChecks: cleanLocal.homefirstChecks,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(docRef, buildProgressCreatePayload(uid, cleanLocal));
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, docPath);
     }
@@ -161,14 +171,7 @@ export async function initializeAndMergeUserProgress(
 
   if (serializeProgressFingerprint(merged) !== serializeProgressFingerprint(remoteData)) {
     try {
-      await updateDoc(docRef, {
-        completedSteps: merged.completedSteps,
-        checkedPrepItems: merged.checkedPrepItems,
-        checkedOrderItems: merged.checkedOrderItems,
-        handoffChecks: merged.handoffChecks,
-        homefirstChecks: merged.homefirstChecks,
-        updatedAt: serverTimestamp(),
-      });
+      await updateDoc(docRef, buildProgressUpdatePayload(merged));
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, docPath);
     }
@@ -198,16 +201,7 @@ export async function syncUserProgressToCloud(
 
   if (!snap.exists()) {
     try {
-      await setDoc(docRef, {
-        userId: uid,
-        completedSteps: clean.completedSteps,
-        checkedPrepItems: clean.checkedPrepItems,
-        checkedOrderItems: clean.checkedOrderItems,
-        handoffChecks: clean.handoffChecks,
-        homefirstChecks: clean.homefirstChecks,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(docRef, buildProgressCreatePayload(uid, clean));
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, docPath);
     }
@@ -215,14 +209,7 @@ export async function syncUserProgressToCloud(
   }
 
   try {
-    await updateDoc(docRef, {
-      completedSteps: clean.completedSteps,
-      checkedPrepItems: clean.checkedPrepItems,
-      checkedOrderItems: clean.checkedOrderItems,
-      handoffChecks: clean.handoffChecks,
-      homefirstChecks: clean.homefirstChecks,
-      updatedAt: serverTimestamp(),
-    });
+    await updateDoc(docRef, buildProgressUpdatePayload(clean));
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, docPath);
   }
@@ -237,32 +224,48 @@ export async function clearCloudUserProgress(
   const notesPath = `userProgress/${uid}/workflowNotes`;
   const progressPath = `userProgress/${uid}`;
   const settingsPath = `userPrivacySettings/${uid}`;
+  const progressRef = doc(db, 'userProgress', uid);
 
+  let parentSnap;
   try {
-    const q = query(
-      collection(db, 'userProgress', uid, 'workflowNotes'),
-      where('userId', '==', uid),
-      limit(25)
-    );
-    const notesSnap = await getDocs(q);
-    if (!notesSnap.empty) {
-      const batch = writeBatch(db);
-      notesSnap.docs.forEach((d) => batch.delete(d.ref));
-      await batch.commit();
-    }
+    parentSnap = await getDoc(progressRef);
   } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, notesPath);
+    handleFirestoreError(error, OperationType.GET, progressPath);
   }
 
-  try {
-    await deleteDoc(doc(db, 'userProgress', uid));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, progressPath);
+  if (parentSnap.exists()) {
+    try {
+      for (let round = 0; round < 20; round += 1) {
+        const q = query(
+          collection(db, 'userProgress', uid, 'workflowNotes'),
+          where('userId', '==', uid),
+          limit(25)
+        );
+        const notesSnap = await getDocs(q);
+        if (notesSnap.empty) break;
+        const batch = writeBatch(db);
+        notesSnap.docs.forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+        if (notesSnap.docs.length < 25) break;
+      }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, notesPath);
+    }
+
+    try {
+      await deleteDoc(progressRef);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, progressPath);
+    }
   }
 
   if (includePrivacySettings) {
+    const settingsRef = doc(db, 'userPrivacySettings', uid);
     try {
-      await deleteDoc(doc(db, 'userPrivacySettings', uid));
+      const settingsSnap = await getDoc(settingsRef);
+      if (settingsSnap.exists()) {
+        await deleteDoc(settingsRef);
+      }
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, settingsPath);
     }
@@ -271,7 +274,20 @@ export async function clearCloudUserProgress(
 
 export async function fetchWorkflowNotes(uid: string): Promise<WorkflowNoteRecord[]> {
   if (!isValidFirestoreId(uid)) return [];
+  const parentPath = `userProgress/${uid}`;
   const notesPath = `userProgress/${uid}/workflowNotes`;
+
+  let parentSnap;
+  try {
+    parentSnap = await getDoc(doc(db, 'userProgress', uid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, parentPath);
+  }
+
+  // Master Gate in firestore.rules requires parent /userProgress/{uid} to exist before listing notes
+  if (!parentSnap.exists()) {
+    return [];
+  }
 
   try {
     const q = query(
@@ -327,16 +343,7 @@ export async function createWorkflowNote(
   if (!parentSnap.exists()) {
     const clean = sanitizeUserProgress(fallbackProgress);
     try {
-      await setDoc(parentRef, {
-        userId: uid,
-        completedSteps: clean.completedSteps,
-        checkedPrepItems: clean.checkedPrepItems,
-        checkedOrderItems: clean.checkedOrderItems,
-        handoffChecks: clean.handoffChecks,
-        homefirstChecks: clean.homefirstChecks,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(parentRef, buildProgressCreatePayload(uid, clean));
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, parentPath);
     }

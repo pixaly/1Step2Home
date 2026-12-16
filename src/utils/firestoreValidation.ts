@@ -49,6 +49,14 @@ export interface UserProgressData {
   homefirstChecks: string[];
 }
 
+export const EMPTY_USER_PROGRESS: UserProgressData = {
+  completedSteps: [],
+  checkedPrepItems: [],
+  checkedOrderItems: [],
+  handoffChecks: [],
+  homefirstChecks: [],
+};
+
 export interface WorkflowNoteRecord {
   id: string;
   userId: string;

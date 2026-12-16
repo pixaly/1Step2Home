@@ -4,14 +4,30 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { AdvocateView } from './components/AdvocateView';
 import { HeaderNav } from './components/HeaderNav';
 import { HomeFirstTab } from './components/HomeFirstWorkspaceView';
+import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { MaterialsView } from './components/MaterialsView';
+import { PrintableReadinessPacket } from './components/PrintableReadinessPacket';
 import { PrivacyModal } from './components/PrivacyModal';
 import { PublicGuideView } from './components/PublicGuideView';
+import { ReadinessExportModal } from './components/ReadinessExportModal';
 import { ScamShieldView } from './components/ScamShieldView';
 import { SimulatorView } from './components/SimulatorView';
 import { StaffLoginModal } from './components/StaffLoginModal';
 import { StaffTab } from './components/StaffWorkspaceView';
 import { StepDetailPage } from './components/StepDetailPage';
+import {
+  DEFAULT_EXPORT_OPTIONS,
+  ExportSectionOptions,
+  buildReadinessExportPacket,
+} from './utils/exportSummary';
+import {
+  LanguageCode,
+  getSpeechLangForLanguage,
+  getTranslation,
+  loadStoredLanguage,
+  saveStoredLanguage,
+} from './i18n';
+import { LanguageProvider } from './i18n/LanguageContext';
 import {
   OperationType,
   auth,
@@ -28,6 +44,7 @@ import {
 } from './services/firestoreSync';
 import {
   DEFAULT_PRIVACY_SETTINGS,
+  EMPTY_USER_PROGRESS,
   UserPrivacySettings,
   UserProgressData,
   sanitizePrivacySettings,
@@ -47,6 +64,7 @@ const COMPLETED_STEPS_KEY = 'onestep2home_completed_steps';
 const HANDOFF_CHECKS_KEY = 'onestep2home_handoff_checks';
 const HOMEFIRST_CHECKS_KEY = 'onestep2home_homefirst_checks';
 const SCCHA_PREP_KEY = 'onestep2home_sccha_prep';
+const SCCHA_ZERO_INCOME_KEY = 'onestep2home_sccha_zero_income_steps';
 const APPLICATION_ORDER_KEY = 'onestep2home_application_order_20';
 const PRIVACY_SETTINGS_KEY = 'onestep2home_privacy_settings';
 const STAFF_AUTH_KEY = 'wehope_staff_auth';
@@ -78,6 +96,7 @@ function purgeLocalChecklistStorage() {
   try {
     localStorage.removeItem(COMPLETED_STEPS_KEY);
     localStorage.removeItem(SCCHA_PREP_KEY);
+    localStorage.removeItem(SCCHA_ZERO_INCOME_KEY);
     localStorage.removeItem(APPLICATION_ORDER_KEY);
     localStorage.removeItem(HANDOFF_CHECKS_KEY);
     localStorage.removeItem(HOMEFIRST_CHECKS_KEY);
@@ -91,6 +110,10 @@ export default function App() {
   const [activePage, setActivePage] = useState<ActivePage>('guide');
   const [selectedStepId, setSelectedStepId] = useState<number | null>(1);
   const [selectedSubStepIndex, setSelectedSubStepIndex] = useState<number>(0);
+
+  // Language preference (English, Spanish, Vietnamese)
+  const [language, setLanguage] = useState<LanguageCode>(loadStoredLanguage);
+  const t = getTranslation(language);
 
   // Voice & Privacy/Security controls
   const [isVoiceActive, setIsVoiceActive] = useState(false);
@@ -114,20 +137,23 @@ export default function App() {
   const [staffPartner, setStaffPartner] = useState<StaffPartner>(() => {
     try {
       const saved = sessionStorage.getItem(STAFF_PARTNER_KEY);
-      return saved === 'homefirst' ? 'homefirst' : 'wehope';
+      return saved === 'wehope' ? 'wehope' : 'homefirst';
     } catch {
-      return 'wehope';
+      return 'homefirst';
     }
   });
   const [loginPreferredPartner, setLoginPreferredPartner] = useState<StaffPartner>('wehope');
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [passcode, setPasscode] = useState('');
   const [loginError, setLoginError] = useState('');
-  const [staffTab, setStaffTab] = useState<StaffTab>('unlocker');
+  const [staffTab, setStaffTab] = useState<StaffTab>('blueprint');
   const [homefirstTab, setHomefirstTab] = useState<HomeFirstTab>('triage');
   const [criteria, setCriteria] = useState<EligibilityCriteria>(DEFAULT_ELIGIBILITY_CRITERIA);
   const [simIndex, setSimIndex] = useState(0);
   const [coachTipsOn, setCoachTipsOn] = useState(true);
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [exportOptions, setExportOptions] =
+    useState<ExportSectionOptions>(DEFAULT_EXPORT_OPTIONS);
 
   // Device-local persisted progress (skipped on load if Shared Device Mode is active)
   const [completedSteps, setCompletedSteps] = useState<number[]>(() =>
@@ -155,6 +181,11 @@ export default function App() {
       ? []
       : loadStoredArray<number>(APPLICATION_ORDER_KEY, [])
   );
+  const [scchaZeroIncomeSteps, setScchaZeroIncomeSteps] = useState<string[]>(() =>
+    loadStoredPrivacySettings().sharedDeviceMode
+      ? []
+      : loadStoredArray<string>(SCCHA_ZERO_INCOME_KEY, [])
+  );
 
   // Firebase Auth & Firestore Cloud Sync state
   const [authReady, setAuthReady] = useState(false);
@@ -163,6 +194,7 @@ export default function App() {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [cloudHydratedUid, setCloudHydratedUid] = useState<string | null>(null);
   const [settingsHydratedUid, setSettingsHydratedUid] = useState<string | null>(null);
+  const [cloudDataVersion, setCloudDataVersion] = useState(0);
 
   const currentProgress = useMemo<UserProgressData>(
     () =>
@@ -180,6 +212,30 @@ export default function App() {
   latestProgressRef.current = currentProgress;
   const lastSyncedFingerprintRef = useRef<string>('');
   const lastSyncedSettingsFpRef = useRef<string>('');
+
+  const exportPacket = useMemo(
+    () =>
+      buildReadinessExportPacket({
+        language,
+        completedSteps,
+        checkedPrepItems,
+        checkedOrderItems,
+        handoffChecks,
+        homefirstChecks,
+        criteria,
+        options: exportOptions,
+      }),
+    [
+      language,
+      completedSteps,
+      checkedPrepItems,
+      checkedOrderItems,
+      handoffChecks,
+      homefirstChecks,
+      criteria,
+      exportOptions,
+    ]
+  );
 
   const verifiedUid = firebaseUser?.emailVerified ? firebaseUser.uid : null;
   const isProgressSyncActive = Boolean(verifiedUid && privacySettings.cloudSyncEnabled);
@@ -269,6 +325,7 @@ export default function App() {
         setHandoffChecks(merged.handoffChecks);
         setHomefirstChecks(merged.homefirstChecks);
         setCloudHydratedUid(verifiedUid);
+        setCloudDataVersion((v) => v + 1);
 
         unsubscribeSnapshot = onSnapshot(
           doc(db, 'userProgress', verifiedUid),
@@ -343,30 +400,30 @@ export default function App() {
   // Persist checklists locally only when NOT in Shared / Public Device Mode
   useEffect(() => {
     if (privacySettings.sharedDeviceMode) return;
-    try {
-      localStorage.setItem(COMPLETED_STEPS_KEY, JSON.stringify(completedSteps));
-    } catch {
-      // Ignore storage quota errors
+    const entries: Array<[string, unknown]> = [
+      [COMPLETED_STEPS_KEY, completedSteps],
+      [HANDOFF_CHECKS_KEY, handoffChecks],
+      [HOMEFIRST_CHECKS_KEY, homefirstChecks],
+      [SCCHA_PREP_KEY, checkedPrepItems],
+      [SCCHA_ZERO_INCOME_KEY, scchaZeroIncomeSteps],
+      [APPLICATION_ORDER_KEY, checkedOrderItems],
+    ];
+    for (const [key, value] of entries) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Ignore storage quota errors
+      }
     }
-  }, [completedSteps, privacySettings.sharedDeviceMode]);
-
-  useEffect(() => {
-    if (privacySettings.sharedDeviceMode) return;
-    try {
-      localStorage.setItem(HANDOFF_CHECKS_KEY, JSON.stringify(handoffChecks));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [handoffChecks, privacySettings.sharedDeviceMode]);
-
-  useEffect(() => {
-    if (privacySettings.sharedDeviceMode) return;
-    try {
-      localStorage.setItem(HOMEFIRST_CHECKS_KEY, JSON.stringify(homefirstChecks));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [homefirstChecks, privacySettings.sharedDeviceMode]);
+  }, [
+    completedSteps,
+    handoffChecks,
+    homefirstChecks,
+    checkedPrepItems,
+    scchaZeroIncomeSteps,
+    checkedOrderItems,
+    privacySettings.sharedDeviceMode,
+  ]);
 
   useEffect(() => {
     try {
@@ -375,24 +432,6 @@ export default function App() {
       // Ignore session storage errors
     }
   }, [staffPartner]);
-
-  useEffect(() => {
-    if (privacySettings.sharedDeviceMode) return;
-    try {
-      localStorage.setItem(SCCHA_PREP_KEY, JSON.stringify(checkedPrepItems));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [checkedPrepItems, privacySettings.sharedDeviceMode]);
-
-  useEffect(() => {
-    if (privacySettings.sharedDeviceMode) return;
-    try {
-      localStorage.setItem(APPLICATION_ORDER_KEY, JSON.stringify(checkedOrderItems));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [checkedOrderItems, privacySettings.sharedDeviceMode]);
 
   // Staff workspace inactivity auto-lock timer
   useEffect(() => {
@@ -426,6 +465,14 @@ export default function App() {
       events.forEach((evt) => window.removeEventListener(evt, resetTimer));
     };
   }, [isStaffMode, privacySettings.autoLockMinutes]);
+
+  // Sync document language attribute & persist preference
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+    }
+    saveStoredLanguage(language);
+  }, [language]);
 
   // Clean up speech synthesis when unmounting or navigating away while speaking
   useEffect(() => {
@@ -480,6 +527,13 @@ export default function App() {
     setIsVoiceActive(false);
   };
 
+  const handleChangeLanguage = (nextLang: LanguageCode) => {
+    if (nextLang === language) return;
+    stopVoice();
+    setVoiceNotice(null);
+    setLanguage(nextLang);
+  };
+
   const navigateToPage = (page: ActivePage) => {
     stopVoice();
     setVoiceNotice(null);
@@ -503,14 +557,20 @@ export default function App() {
     }
 
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setVoiceNotice('Voice read-aloud is not supported in this browser.');
+      setVoiceNotice(t.notices.voiceUnsupported);
       return;
     }
 
-    const summary = getVoiceSummaryForState(activePage, selectedStepId, selectedSubStepIndex);
+    const summary = getVoiceSummaryForState(
+      activePage,
+      selectedStepId,
+      selectedSubStepIndex,
+      language
+    );
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(summary);
+      utterance.lang = getSpeechLangForLanguage(language);
       utterance.rate = 0.96;
       utterance.onend = () => setIsVoiceActive(false);
       utterance.onerror = () => setIsVoiceActive(false);
@@ -519,7 +579,7 @@ export default function App() {
       window.speechSynthesis.speak(utterance);
     } catch {
       setIsVoiceActive(false);
-      setVoiceNotice('Unable to start voice read-aloud on this device.');
+      setVoiceNotice(t.notices.voiceUnavailable);
     }
   };
 
@@ -540,7 +600,7 @@ export default function App() {
       setPasscode('');
       setLoginError('');
     } else {
-      setLoginError('Invalid staff passcode. Pilot passcodes: WEHOPE2026 or HOMEFIRST2026.');
+      setLoginError('Invalid coordinator passcode. Please verify your master access code and try again.');
     }
   };
 
@@ -583,6 +643,12 @@ export default function App() {
     );
   };
 
+  const toggleScchaZeroIncomeStep = (id: string) => {
+    setScchaZeroIncomeSteps((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
   const handleSignInWithGoogle = async () => {
     setSyncError(null);
     setIsSigningIn(true);
@@ -611,18 +677,12 @@ export default function App() {
   };
 
   const handleClearLocalOnly = () => {
-    const emptyProgress: UserProgressData = {
-      completedSteps: [],
-      checkedPrepItems: [],
-      checkedOrderItems: [],
-      handoffChecks: [],
-      homefirstChecks: [],
-    };
     if (isProgressSyncActive) {
-      lastSyncedFingerprintRef.current = serializeProgressFingerprint(emptyProgress);
+      lastSyncedFingerprintRef.current = serializeProgressFingerprint(EMPTY_USER_PROGRESS);
     }
     setCompletedSteps([]);
     setCheckedPrepItems([]);
+    setScchaZeroIncomeSteps([]);
     setCheckedOrderItems([]);
     setHandoffChecks([]);
     setHomefirstChecks([]);
@@ -635,6 +695,7 @@ export default function App() {
     if (verifiedUid) {
       try {
         await clearCloudUserProgress(verifiedUid, false);
+        setCloudDataVersion((v) => v + 1);
         setSettingsSavedNotice('Local and Firestore cloud progress and notes cleared.');
       } catch {
         setSyncError('Local data cleared, but cloud progress could not be deleted right now.');
@@ -643,186 +704,203 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
-      <HeaderNav
-        activePage={activePage}
-        isVoiceActive={isVoiceActive}
-        isCloudSynced={isProgressSyncActive}
-        isSharedDeviceMode={privacySettings.sharedDeviceMode}
-        onSelectPage={navigateToPage}
-        onToggleVoice={handleToggleVoice}
-        onOpenPrivacy={() => {
-          setSettingsSavedNotice(null);
-          setShowPrivacyModal(true);
-        }}
-      />
+    <LanguageProvider language={language} onChangeLanguage={handleChangeLanguage}>
+      <div
+        id="top"
+        className={`min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col ${
+          showExportModal ? 'print:hidden' : ''
+        }`}
+      >
+        <HeaderNav
+          activePage={activePage}
+          isVoiceActive={isVoiceActive}
+          isCloudSynced={isProgressSyncActive}
+          isSharedDeviceMode={privacySettings.sharedDeviceMode}
+          onSelectPage={navigateToPage}
+          onToggleVoice={handleToggleVoice}
+          onOpenPrivacy={() => {
+            setSettingsSavedNotice(null);
+            setShowPrivacyModal(true);
+          }}
+        />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-24">
-        {/* Centered Company Brand Logo Masthead */}
-        <div className="flex justify-center mb-6">
-          <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl overflow-hidden bg-[#F5F5F5] border border-[#E2E8F0] shadow-xs flex items-center justify-center">
-            <img
-              src="/assets/aistudio/download_86e50d4b.jpeg"
-              alt="1Step2Home logo"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-contain scale-[1.24]"
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-24">
+          <LanguageSwitcher />
+
+          {securityNotice && (
+            <div
+              role="status"
+              className="mb-6 p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FCD34D] text-xs font-medium text-[#78350F] flex items-center justify-between gap-3"
+            >
+              <span>{securityNotice}</span>
+              <button
+                type="button"
+                onClick={() => setSecurityNotice(null)}
+                className="text-xs font-semibold underline shrink-0"
+              >
+                {t.notices.dismiss}
+              </button>
+            </div>
+          )}
+
+          {voiceNotice && (
+            <div
+              role="status"
+              className="mb-6 p-3.5 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] text-xs font-medium text-[#0F766E] flex items-center justify-between gap-3"
+            >
+              <span>{voiceNotice}</span>
+              <button
+                type="button"
+                onClick={() => setVoiceNotice(null)}
+                className="text-xs font-semibold underline"
+              >
+                {t.notices.dismiss}
+              </button>
+            </div>
+          )}
+
+          {activePage === 'guide' && (
+            <PublicGuideView
+              completedSteps={completedSteps}
+              onOpenStep={(stepId) => handleOpenStep(stepId, 0)}
+              onToggleComplete={toggleStepComplete}
+              onResetProgress={() => setCompletedSteps([])}
+              onNavigatePage={navigateToPage}
+              onOpenExport={() => setShowExportModal(true)}
+              scchaZeroIncomeSteps={scchaZeroIncomeSteps}
+              onToggleScchaZeroIncomeStep={toggleScchaZeroIncomeStep}
+              onResetScchaZeroIncomeSteps={() => setScchaZeroIncomeSteps([])}
             />
-          </div>
-        </div>
+          )}
 
-        {securityNotice && (
-          <div
-            role="status"
-            className="mb-6 p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FCD34D] text-xs font-medium text-[#78350F] flex items-center justify-between gap-3"
-          >
-            <span>{securityNotice}</span>
-            <button
-              type="button"
-              onClick={() => setSecurityNotice(null)}
-              className="text-xs font-semibold underline shrink-0"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
+          {activePage === 'step-detail' && (
+            <StepDetailPage
+              stepId={selectedStepId}
+              subStepIndex={selectedSubStepIndex}
+              completedSteps={completedSteps}
+              onSelectStepAndSubStep={(stepId, subIdx) => handleOpenStep(stepId, subIdx)}
+              onBackToAllSteps={() => navigateToPage('guide')}
+              onToggleComplete={toggleStepComplete}
+              scchaZeroIncomeSteps={scchaZeroIncomeSteps}
+              onToggleScchaZeroIncomeStep={toggleScchaZeroIncomeStep}
+              onResetScchaZeroIncomeSteps={() => setScchaZeroIncomeSteps([])}
+            />
+          )}
 
-        {voiceNotice && (
-          <div
-            role="status"
-            className="mb-6 p-3.5 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] text-xs font-medium text-[#0F766E] flex items-center justify-between gap-3"
-          >
-            <span>{voiceNotice}</span>
-            <button
-              type="button"
-              onClick={() => setVoiceNotice(null)}
-              className="text-xs font-semibold underline"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
+          {activePage === 'scam-shield' && (
+            <ScamShieldView onGoToAdvocate={() => navigateToPage('advocate')} />
+          )}
 
-        {activePage === 'guide' && (
-          <PublicGuideView
-            completedSteps={completedSteps}
-            onOpenStep={(stepId) => handleOpenStep(stepId, 0)}
-            onToggleComplete={toggleStepComplete}
-            onResetProgress={() => setCompletedSteps([])}
-            onNavigatePage={navigateToPage}
-          />
-        )}
+          {activePage === 'simulator' && (
+            <SimulatorView
+              simIndex={simIndex}
+              onChangeSimIndex={setSimIndex}
+              coachTipsOn={coachTipsOn}
+              onToggleCoachTips={() => setCoachTipsOn((prev) => !prev)}
+            />
+          )}
 
-        {activePage === 'step-detail' && (
-          <StepDetailPage
-            stepId={selectedStepId}
-            subStepIndex={selectedSubStepIndex}
-            completedSteps={completedSteps}
-            onSelectStepAndSubStep={(stepId, subIdx) => handleOpenStep(stepId, subIdx)}
-            onBackToAllSteps={() => navigateToPage('guide')}
-            onToggleComplete={toggleStepComplete}
-          />
-        )}
+          {activePage === 'advocate' && (
+            <AdvocateView
+              checkedPrepItems={checkedPrepItems}
+              onTogglePrepItem={togglePrepItem}
+              isStaffMode={isStaffMode}
+              staffPartner={staffPartner}
+              onSelectStaffPartner={setStaffPartner}
+              onOpenStaffLogin={(preferredPartner = 'wehope') => {
+                setLoginError('');
+                setPasscode('');
+                setLoginPreferredPartner(preferredPartner);
+                setShowLoginModal(true);
+              }}
+              onStaffLogout={handleStaffLogout}
+              staffTab={staffTab}
+              onSelectStaffTab={setStaffTab}
+              homefirstTab={homefirstTab}
+              onSelectHomefirstTab={setHomefirstTab}
+              criteria={criteria}
+              onChangeCriteria={setCriteria}
+              handoffChecks={handoffChecks}
+              onToggleHandoffCheck={toggleHandoffCheck}
+              homefirstChecks={homefirstChecks}
+              onToggleHomefirstCheck={toggleHomefirstCheck}
+              onOpenSimulator={() => navigateToPage('simulator')}
+              onOpenExport={() => setShowExportModal(true)}
+              authReady={authReady}
+              firebaseUser={firebaseUser}
+              progress={currentProgress}
+              cloudDataVersion={cloudDataVersion}
+              strictPiiGuard={privacySettings.strictPiiGuard}
+              onSignInWithGoogle={handleSignInWithGoogle}
+              isSigningIn={isSigningIn}
+            />
+          )}
 
-        {activePage === 'scam-shield' && (
-          <ScamShieldView onGoToAdvocate={() => navigateToPage('advocate')} />
-        )}
+          {activePage === 'materials' && (
+            <MaterialsView
+              checkedOrderItems={checkedOrderItems}
+              onToggleOrderItem={toggleOrderItem}
+              onOpenExport={() => setShowExportModal(true)}
+              scchaZeroIncomeSteps={scchaZeroIncomeSteps}
+              onToggleScchaZeroIncomeStep={toggleScchaZeroIncomeStep}
+              onResetScchaZeroIncomeSteps={() => setScchaZeroIncomeSteps([])}
+            />
+          )}
+        </main>
 
-        {activePage === 'simulator' && (
-          <SimulatorView
-            simIndex={simIndex}
-            onChangeSimIndex={setSimIndex}
-            coachTipsOn={coachTipsOn}
-            onToggleCoachTips={() => setCoachTipsOn((prev) => !prev)}
-          />
-        )}
+        <PrivacyModal
+          isOpen={showPrivacyModal}
+          privacySettings={privacySettings}
+          isSavingSettings={isSavingSettings}
+          settingsSavedNotice={settingsSavedNotice}
+          completedStepCount={completedSteps.length}
+          prepChecklistCount={checkedPrepItems.length}
+          orderChecklistCount={checkedOrderItems.length}
+          handoffCheckCount={handoffChecks.length}
+          homefirstCheckCount={homefirstChecks.length}
+          isStaffMode={isStaffMode}
+          authReady={authReady}
+          firebaseUser={firebaseUser}
+          isSigningIn={isSigningIn}
+          syncError={syncError}
+          onUpdatePrivacySettings={handleUpdatePrivacySettings}
+          onResetPrivacyDefaults={handleResetPrivacyDefaults}
+          onSignInWithGoogle={handleSignInWithGoogle}
+          onSignOut={handleSignOut}
+          onLockStaffMode={handleStaffLogout}
+          onClearLocalOnly={handleClearLocalOnly}
+          onClearLocalAndCloud={handleClearLocalAndCloud}
+          onClose={() => setShowPrivacyModal(false)}
+        />
 
-        {activePage === 'advocate' && (
-          <AdvocateView
-            checkedPrepItems={checkedPrepItems}
-            onTogglePrepItem={togglePrepItem}
-            isStaffMode={isStaffMode}
-            staffPartner={staffPartner}
-            onSelectStaffPartner={setStaffPartner}
-            onOpenStaffLogin={(preferredPartner = 'wehope') => {
-              setLoginError('');
-              setPasscode('');
-              setLoginPreferredPartner(preferredPartner);
-              setShowLoginModal(true);
-            }}
-            onStaffLogout={handleStaffLogout}
-            staffTab={staffTab}
-            onSelectStaffTab={setStaffTab}
-            homefirstTab={homefirstTab}
-            onSelectHomefirstTab={setHomefirstTab}
-            criteria={criteria}
-            onChangeCriteria={setCriteria}
-            simIndex={simIndex}
-            onChangeSimIndex={setSimIndex}
-            coachTipsOn={coachTipsOn}
-            onToggleCoachTips={() => setCoachTipsOn((prev) => !prev)}
-            handoffChecks={handoffChecks}
-            onToggleHandoffCheck={toggleHandoffCheck}
-            homefirstChecks={homefirstChecks}
-            onToggleHomefirstCheck={toggleHomefirstCheck}
-            authReady={authReady}
-            firebaseUser={firebaseUser}
-            progress={currentProgress}
-            strictPiiGuard={privacySettings.strictPiiGuard}
-            onSignInWithGoogle={handleSignInWithGoogle}
-            isSigningIn={isSigningIn}
-          />
-        )}
+        <StaffLoginModal
+          isOpen={showLoginModal}
+          preferredPartner={loginPreferredPartner}
+          passcode={passcode}
+          error={loginError}
+          onChangePreferredPartner={(partner) => {
+            setLoginPreferredPartner(partner);
+            setPasscode('');
+            setLoginError('');
+          }}
+          onChangePasscode={setPasscode}
+          onSubmit={handleStaffLogin}
+          onClose={() => {
+            setShowLoginModal(false);
+            setLoginError('');
+          }}
+        />
 
-        {activePage === 'materials' && (
-          <MaterialsView
-            checkedOrderItems={checkedOrderItems}
-            onToggleOrderItem={toggleOrderItem}
-          />
-        )}
-      </main>
+        <ReadinessExportModal
+          isOpen={showExportModal}
+          packet={exportPacket}
+          options={exportOptions}
+          onChangeOptions={setExportOptions}
+          onClose={() => setShowExportModal(false)}
+        />
+      </div>
 
-      <PrivacyModal
-        isOpen={showPrivacyModal}
-        privacySettings={privacySettings}
-        isSavingSettings={isSavingSettings}
-        settingsSavedNotice={settingsSavedNotice}
-        completedStepCount={completedSteps.length}
-        prepChecklistCount={checkedPrepItems.length}
-        orderChecklistCount={checkedOrderItems.length}
-        handoffCheckCount={handoffChecks.length}
-        homefirstCheckCount={homefirstChecks.length}
-        isStaffMode={isStaffMode}
-        authReady={authReady}
-        firebaseUser={firebaseUser}
-        isSigningIn={isSigningIn}
-        syncError={syncError}
-        onUpdatePrivacySettings={handleUpdatePrivacySettings}
-        onResetPrivacyDefaults={handleResetPrivacyDefaults}
-        onSignInWithGoogle={handleSignInWithGoogle}
-        onSignOut={handleSignOut}
-        onLockStaffMode={handleStaffLogout}
-        onClearLocalOnly={handleClearLocalOnly}
-        onClearLocalAndCloud={handleClearLocalAndCloud}
-        onClose={() => setShowPrivacyModal(false)}
-      />
-
-      <StaffLoginModal
-        isOpen={showLoginModal}
-        preferredPartner={loginPreferredPartner}
-        passcode={passcode}
-        error={loginError}
-        onChangePreferredPartner={(partner) => {
-          setLoginPreferredPartner(partner);
-          setPasscode('');
-          setLoginError('');
-        }}
-        onChangePasscode={setPasscode}
-        onSubmit={handleStaffLogin}
-        onClose={() => {
-          setShowLoginModal(false);
-          setLoginError('');
-        }}
-      />
-    </div>
+      {showExportModal && <PrintableReadinessPacket packet={exportPacket} />}
+    </LanguageProvider>
   );
 }

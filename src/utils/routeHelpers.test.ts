@@ -61,3 +61,30 @@ test('getVoiceSummaryForState returns concise plain-text summaries for each page
   assert.ok(getVoiceSummaryForState('advocate', null, 0).includes('Advocate Directory'));
   assert.ok(getVoiceSummaryForState('materials', null, 0).includes('20-Item Application Checklist'));
 });
+
+test('routeHelpers returns localized Spanish and Vietnamese sub-steps, scam verdicts, and voice summaries', () => {
+  const esSubSteps = getSubStepsForStep(1, 'es');
+  assert.equal(esSubSteps.length, 2);
+  assert.ok(esSubSteps[0].subLabel.includes('Paso 1.1'));
+
+  const viSubSteps = getSubStepsForStep(5, 'vi');
+  assert.equal(viSubSteps.length, 2);
+  assert.ok(viSubSteps[1].subLabel.includes('Bước 5.2'));
+
+  const esDanger = evaluateScamRisk(
+    { askedForMoney: true, askedForSsnOrPassword: false, unverifiedDomain: false },
+    'es'
+  );
+  assert.equal(esDanger.level, 'danger');
+  assert.ok(esDanger.headline.includes('estafa'));
+
+  const viCaution = evaluateScamRisk(
+    { askedForMoney: false, askedForSsnOrPassword: false, unverifiedDomain: true },
+    'vi'
+  );
+  assert.equal(viCaution.level, 'caution');
+  assert.ok(viCaution.headline.includes('Xác minh'));
+
+  assert.ok(getVoiceSummaryForState('guide', 1, 0, 'es').includes('5 pasos'));
+  assert.ok(getVoiceSummaryForState('scam-shield', null, 0, 'vi').includes('Chống Lừa Đảo'));
+});

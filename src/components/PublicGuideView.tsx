@@ -1,9 +1,11 @@
-import { ArrowRight, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react';
-import { MYTHS_VS_REALITY, PUBLIC_STEPS } from '../data/housingData';
+import { ArrowRight, CheckCircle2, FileDown, RotateCcw, ShieldCheck, XCircle } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { calculateReadinessProgress } from '../utils/housingLogic';
 import { ActivePage, getSubStepsForStep } from '../utils/routeHelpers';
 import { EditorialImage } from './EditorialImage';
 import { LinkedText } from './LinkedText';
+import { ScchaZeroIncomeGuide } from './ScchaZeroIncomeGuide';
+import { ZeroIncomeAffidavitGuide } from './ZeroIncomeAffidavitGuide';
 
 interface PublicGuideViewProps {
   completedSteps: number[];
@@ -11,6 +13,10 @@ interface PublicGuideViewProps {
   onToggleComplete: (stepId: number) => void;
   onResetProgress: () => void;
   onNavigatePage: (page: ActivePage) => void;
+  onOpenExport: () => void;
+  scchaZeroIncomeSteps: string[];
+  onToggleScchaZeroIncomeStep: (id: string) => void;
+  onResetScchaZeroIncomeSteps: () => void;
 }
 
 export function PublicGuideView({
@@ -19,8 +25,14 @@ export function PublicGuideView({
   onToggleComplete,
   onResetProgress,
   onNavigatePage,
+  onOpenExport,
+  scchaZeroIncomeSteps,
+  onToggleScchaZeroIncomeStep,
+  onResetScchaZeroIncomeSteps,
 }: PublicGuideViewProps) {
-  const progress = calculateReadinessProgress(completedSteps, PUBLIC_STEPS.length);
+  const { language, t } = useLanguage();
+  const { guide } = t;
+  const progress = calculateReadinessProgress(completedSteps, guide.steps.length);
 
   return (
     <div className="space-y-10">
@@ -29,17 +41,14 @@ export function PublicGuideView({
         <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
-              <LinkedText text="Powered by WeHOPE & HomeFirst · Healthy · Employed · Housed" />
+              <LinkedText text={guide.eyebrow} />
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#0F172A] leading-tight">
-              Your Path from Temporary Stay to Permanent Home
+              {guide.heroTitle}
             </h1>
             <p className="text-base text-[#334155] leading-relaxed max-w-2xl">
-              Powered by <LinkedText text="WeHOPE" /> (
-              <em>We Help Other People Excel</em>) and <LinkedText text="HomeFirst" />. Temporary
-              shelter and safe parking keep you stable—follow these 5 steps to enter the regional
-              housing pool and unlock every eligible voucher (HCV, PBV, Mainstream, HUD-VASH, and
-              FUP/FYI).
+              <LinkedText text={guide.heroIntroPrefix} />
+              <LinkedText text="HomeFirst" />. {guide.heroIntroSuffix}
             </p>
           </div>
 
@@ -47,20 +56,30 @@ export function PublicGuideView({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#0F172A] tabular-nums">
                 <span>
-                  {progress.count} of {progress.total} Steps Complete
+                  {progress.count} / {progress.total} {guide.stepsCompleteOf}
                 </span>
                 <span className="text-[#475569] font-normal">({progress.percent}%)</span>
               </div>
-              {progress.count > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={onResetProgress}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] min-h-[44px] px-3 rounded-lg hover:bg-[#F8FAFC] transition-colors"
+                  onClick={onOpenExport}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] hover:bg-[#CCFBF1] min-h-[40px] px-3 rounded-lg transition-colors whitespace-nowrap"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Reset Progress</span>
+                  <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{guide.exportSummaryBtn}</span>
                 </button>
-              )}
+                {progress.count > 0 && (
+                  <button
+                    type="button"
+                    onClick={onResetProgress}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] min-h-[40px] px-3 rounded-lg hover:bg-[#F8FAFC] transition-colors whitespace-nowrap"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{guide.resetProgress}</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             <div
@@ -69,7 +88,7 @@ export function PublicGuideView({
               aria-valuenow={progress.percent}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-label="Housing readiness progress"
+              aria-label={guide.progressAria}
             >
               <div
                 className="h-full bg-[#0F766E] transition-all duration-200"
@@ -79,20 +98,15 @@ export function PublicGuideView({
 
             <div className="flex items-start gap-2 text-xs text-[#475569]">
               <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                Privacy Safe: Never enter real client names, Social Security numbers, or HMIS IDs
-                into this tool. Progress saves only on this device.
-              </span>
+              <span>{guide.privacySafeNotice}</span>
             </div>
           </div>
         </div>
 
         <EditorialImage
           src="/src/assets/images/hero_housing_pathway_1797210677042.jpg"
-          alt="Sunlit Northern California courtyard apartment building with wooden porch and olive trees"
-          caption={
-            <LinkedText text="Stable permanent housing starts with Coordinated Entry and active SCCHA RentCafé enrollment." />
-          }
+          alt={guide.heroImageAlt}
+          caption={<LinkedText text={guide.heroImageCaption} />}
           className="lg:col-span-5"
         />
       </section>
@@ -100,19 +114,19 @@ export function PublicGuideView({
       {/* Main Content Split: Clickable 5-Step Cards + Myths & Quick Links */}
       <section className="grid lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-8 space-y-4">
-          <div className="flex items-baseline justify-between gap-4 border-b border-[#E2E8F0] pb-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
             <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
-              5-Step Pool Readiness Guide
+              {guide.sectionTitle}
             </h2>
             <span className="text-xs font-medium text-[#475569] tabular-nums whitespace-nowrap">
-              Tap any step for sub-steps
+              {guide.tapAnyStep}
             </span>
           </div>
 
           <div className="space-y-3.5">
-            {PUBLIC_STEPS.map((step) => {
+            {guide.steps.map((step) => {
               const isDone = completedSteps.includes(step.id);
-              const subStepCount = getSubStepsForStep(step.id).length;
+              const subStepCount = getSubStepsForStep(step.id, language).length;
 
               return (
                 <article
@@ -130,15 +144,16 @@ export function PublicGuideView({
                     >
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                         <span className="text-xs font-mono font-semibold text-[#0F766E] tabular-nums">
-                          STEP 0{step.id}
+                          {guide.stepBadgePrefix}
+                          {step.id}
                         </span>
                         <span className="text-xs text-[#64748B] tabular-nums">
-                          · {step.time} · {subStepCount} Sub-Steps
+                          · {step.time} · {subStepCount} {guide.subStepsLabel}
                         </span>
                         {isDone && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E]">
                             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Complete</span>
+                            <span>{guide.completeLabel}</span>
                           </span>
                         )}
                       </div>
@@ -165,7 +180,7 @@ export function PublicGuideView({
                         onClick={() => onOpenStep(step.id)}
                         className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#115E59] transition-colors whitespace-nowrap"
                       >
-                        <span>Open Step</span>
+                        <span>{guide.openStep}</span>
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       </button>
                       <button
@@ -177,7 +192,7 @@ export function PublicGuideView({
                             : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155] hover:bg-[#E2E8F0]/60'
                         }`}
                       >
-                        {isDone ? 'Completed' : 'Mark Complete'}
+                        {isDone ? guide.completedBtn : guide.markCompleteBtn}
                       </button>
                     </div>
                   </div>
@@ -192,19 +207,19 @@ export function PublicGuideView({
           <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-5">
             <div className="border-b border-[#E2E8F0] pb-3">
               <h2 className="font-display text-xl font-semibold text-[#0F172A]">
-                Housing Myths vs. Reality
+                {guide.mythsTitle}
               </h2>
-              <p className="text-xs text-[#475569] mt-1">
-                Know how Santa Clara &amp; San Mateo county housing lists actually work.
-              </p>
+              <p className="text-xs text-[#475569] mt-1">{guide.mythsSubtitle}</p>
             </div>
 
             <div className="divide-y divide-[#E2E8F0]">
-              {MYTHS_VS_REALITY.map((item, idx) => (
+              {guide.myths.map((item, idx) => (
                 <div key={idx} className="py-4 first:pt-0 last:pb-0 space-y-2">
-                  <p className="text-xs font-semibold text-[#B45309]">Myth: {item.myth}</p>
+                  <p className="text-xs font-semibold text-[#B45309]">
+                    {guide.mythPrefix} {item.myth}
+                  </p>
                   <p className="text-sm text-[#334155] leading-relaxed">
-                    <strong className="font-semibold text-[#0F766E]">Reality:</strong>{' '}
+                    <strong className="font-semibold text-[#0F766E]">{guide.realityPrefix}</strong>{' '}
                     <LinkedText text={item.reality} />
                   </p>
                 </div>
@@ -213,42 +228,237 @@ export function PublicGuideView({
           </div>
 
           <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-3">
-            <h3 className="text-base font-semibold text-[#0F172A]">Quick Jump Tools</h3>
-            <p className="text-sm text-[#334155] leading-relaxed">
-              Practice the portal safely, verify suspicious messages, or get 1-on-1 guidance.
-            </p>
+            <h3 className="text-base font-semibold text-[#0F172A]">{guide.quickJumpTitle}</h3>
+            <p className="text-sm text-[#334155] leading-relaxed">{guide.quickJumpSubtitle}</p>
             <div className="flex flex-col gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => onNavigatePage('advocate')}
                 className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg bg-[#15803D] text-white hover:bg-[#166534] transition-colors text-left"
               >
-                5-Phase Housing Navigator &amp; Blueprint
+                {guide.quickJumpNavigator}
               </button>
               <button
                 type="button"
-                onClick={() => onNavigatePage('advocate')}
-                className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg bg-[#1E3A5F] text-white hover:bg-[#172D4A] transition-colors text-left"
+                onClick={onOpenExport}
+                className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg bg-[#0F172A] text-white hover:bg-[#1E293B] transition-colors text-left inline-flex items-center gap-2"
               >
-                HomeFirst &amp; WeHOPE Partner Tools
+                <FileDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{guide.quickJumpExport}</span>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigatePage('simulator')}
                 className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg bg-[#3730A3] text-white hover:bg-[#312E81] transition-colors text-left"
               >
-                Practice RentCafé Simulator
+                {guide.quickJumpSimulator}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigatePage('scam-shield')}
                 className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg border border-[#F59E0B] bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7] transition-colors text-left"
               >
-                Scam Shield Quick-Check
+                {guide.quickJumpScamShield}
               </button>
             </div>
           </div>
         </aside>
+      </section>
+
+      {/* SCCHA Zero-Income Verification Guide (IRS Non-Filing Checklist) */}
+      <ScchaZeroIncomeGuide
+        completedStepIds={scchaZeroIncomeSteps}
+        onToggleStep={onToggleScchaZeroIncomeStep}
+        onResetSteps={onResetScchaZeroIncomeSteps}
+      />
+
+      {/* Affidavit of No Income: Guidance & Free Alternate Choices */}
+      <ZeroIncomeAffidavitGuide />
+
+      {/* Coordinated Entry System (CES) vs. Section 8 Vouchers */}
+      <section
+        aria-labelledby="ces-vs-section8-heading"
+        className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 space-y-8"
+      >
+        <div className="space-y-3 max-w-3xl">
+          <p className="text-xs font-semibold text-[#0F766E]">
+            {guide.cesComparison.eyebrow}
+          </p>
+          <h2
+            id="ces-vs-section8-heading"
+            className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#0F172A] text-balance"
+          >
+            {guide.cesComparison.title}
+          </h2>
+          <p className="text-base text-[#334155] leading-relaxed">
+            <LinkedText text={guide.cesComparison.intro} />
+          </p>
+        </div>
+
+        {/* Key Differences at a Glance */}
+        <div className="pt-6 border-t border-[#E2E8F0] space-y-4">
+          <h3 className="font-display text-xl font-semibold text-[#0F172A]">
+            {guide.cesComparison.tableTitle}
+          </h3>
+
+          {/* Mobile Stacked Layout */}
+          <div className="sm:hidden divide-y divide-[#E2E8F0] border-t border-[#E2E8F0]">
+            {guide.cesComparison.rows.map((row) => (
+              <div key={row.feature} className="py-4 space-y-3">
+                <p className="text-sm font-semibold text-[#0F172A]">{row.feature}</p>
+                <dl className="space-y-2.5 text-sm">
+                  <div className="space-y-1">
+                    <dt className="text-xs font-semibold text-[#0F766E]">
+                      {guide.cesComparison.colCes}
+                    </dt>
+                    <dd className="text-[#334155] leading-relaxed flex items-start gap-2">
+                      {row.cesStatus === 'included' && (
+                        <CheckCircle2
+                          className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {row.cesStatus === 'not-included' && (
+                        <XCircle
+                          className="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>
+                        <LinkedText text={row.ces} />
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="space-y-1">
+                    <dt className="text-xs font-semibold text-[#1E3A5F]">
+                      {guide.cesComparison.colSection8}
+                    </dt>
+                    <dd className="text-[#334155] leading-relaxed flex items-start gap-2">
+                      {row.section8Status === 'included' && (
+                        <CheckCircle2
+                          className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {row.section8Status === 'not-included' && (
+                        <XCircle
+                          className="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>
+                        <LinkedText text={row.section8} />
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop & Tablet Comparison Table */}
+          <div className="hidden sm:block overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#F8FAFC] border-y border-[#E2E8F0]">
+                  <th
+                    scope="col"
+                    className="py-3.5 pr-4 pl-3 text-xs font-semibold text-[#475569] w-[22%]"
+                  >
+                    {guide.cesComparison.colFeature}
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-3.5 px-4 text-xs font-semibold text-[#0F766E] w-[39%]"
+                  >
+                    {guide.cesComparison.colCes}
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-3.5 pl-4 pr-3 text-xs font-semibold text-[#1E3A5F] w-[39%]"
+                  >
+                    {guide.cesComparison.colSection8}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0] text-sm">
+                {guide.cesComparison.rows.map((row) => (
+                  <tr key={row.feature} className="align-top">
+                    <th
+                      scope="row"
+                      className="py-4 pr-4 pl-3 font-semibold text-[#0F172A]"
+                    >
+                      {row.feature}
+                    </th>
+                    <td className="py-4 px-4 text-[#334155] leading-relaxed">
+                      <span className="inline-flex items-start gap-2">
+                        {row.cesStatus === 'included' && (
+                          <CheckCircle2
+                            className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {row.cesStatus === 'not-included' && (
+                          <XCircle
+                            className="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span>
+                          <LinkedText text={row.ces} />
+                        </span>
+                      </span>
+                    </td>
+                    <td className="py-4 pl-4 pr-3 text-[#334155] leading-relaxed">
+                      <span className="inline-flex items-start gap-2">
+                        {row.section8Status === 'included' && (
+                          <CheckCircle2
+                            className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {row.section8Status === 'not-included' && (
+                          <XCircle
+                            className="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span>
+                          <LinkedText text={row.section8} />
+                        </span>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* How Each System Works */}
+        <div className="pt-6 border-t border-[#E2E8F0] space-y-5">
+          <h3 className="font-display text-xl font-semibold text-[#0F172A]">
+            {guide.cesComparison.howItWorksTitle}
+          </h3>
+          <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+            {guide.cesComparison.howItWorks.map((item, idx) => (
+              <article
+                key={item.title}
+                className="pt-4 border-t border-[#E2E8F0] space-y-2.5"
+              >
+                <p className="text-xs font-mono font-semibold text-[#0F766E] tabular-nums">
+                  0{idx + 1}
+                </p>
+                <h4 className="text-base font-semibold text-[#0F172A]">
+                  {item.title}
+                </h4>
+                <p className="text-sm text-[#334155] leading-relaxed">
+                  <LinkedText text={item.body} />
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
       </section>
     </div>
   );

@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, PhoneCall, ShieldAlert, ShieldCheck } from 'lucide-react';
-import {
-  SCAM_SHIELD_RULES,
-  SCAM_VERIFICATION_CHECKLIST,
-  WEHOPE_LOCATIONS,
-} from '../data/housingData';
+import { WEHOPE_LOCATIONS } from '../data/housingData';
+import { useLanguage } from '../i18n/LanguageContext';
 import { evaluateScamRisk } from '../utils/routeHelpers';
 import { LinkedText } from './LinkedText';
 
@@ -13,6 +10,9 @@ interface ScamShieldViewProps {
 }
 
 export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
+  const { language, t } = useLanguage();
+  const { scamShield } = t;
+
   const [verifiedItems, setVerifiedItems] = useState<number[]>([]);
   const [askedForMoney, setAskedForMoney] = useState(false);
   const [askedForSsnOrPassword, setAskedForSsnOrPassword] = useState(false);
@@ -24,11 +24,14 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
     );
   };
 
-  const verdict = evaluateScamRisk({
-    askedForMoney,
-    askedForSsnOrPassword,
-    unverifiedDomain,
-  });
+  const verdict = evaluateScamRisk(
+    {
+      askedForMoney,
+      askedForSsnOrPassword,
+      unverifiedDomain,
+    },
+    language
+  );
 
   return (
     <div className="space-y-8">
@@ -39,18 +42,15 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
         </div>
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#B45309]">
-            Scam Shield · Official Cost Guarantee
+            {scamShield.eyebrow}
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F172A]">
-            Protect Your Housing Search
+            {scamShield.heroTitle}
           </h1>
           <p className="text-base text-[#334155] leading-relaxed max-w-2xl">
-            <LinkedText
-              tone="amber"
-              text="WeHOPE services, Coordinated Entry assessments, and SCCHA RentCafé interest lists are"
-            />{' '}
-            <strong className="font-semibold text-[#0F172A]">100% FREE</strong>. Anyone asking for
-            money or passwords to move you up a list is running a scam.
+            <LinkedText tone="amber" text={scamShield.heroBodyPrefix} />{' '}
+            <strong className="font-semibold text-[#0F172A]">{scamShield.freeHighlight}</strong>.{' '}
+            {scamShield.heroBodySuffix}
           </p>
         </div>
       </section>
@@ -61,19 +61,17 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
           <div className="flex items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
             <div>
               <h2 className="font-display text-xl font-semibold text-[#0F172A]">
-                <LinkedText tone="amber" text="Official SCCHA Verification Checklist" />
+                <LinkedText tone="amber" text={scamShield.checklistTitle} />
               </h2>
-              <p className="text-xs text-[#475569] mt-0.5">
-                Confirm every item before entering personal details or clicking a housing link.
-              </p>
+              <p className="text-xs text-[#475569] mt-0.5">{scamShield.checklistSubtitle}</p>
             </div>
             <span className="text-xs font-semibold text-[#B45309] tabular-nums whitespace-nowrap">
-              {verifiedItems.length} of {SCAM_VERIFICATION_CHECKLIST.length}
+              {verifiedItems.length} {scamShield.ofWord} {scamShield.checklist.length}
             </span>
           </div>
 
           <ul className="space-y-2.5">
-            {SCAM_VERIFICATION_CHECKLIST.map((item, idx) => {
+            {scamShield.checklist.map((item, idx) => {
               const checked = verifiedItems.includes(idx);
               return (
                 <li key={idx}>
@@ -104,11 +102,9 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
         <section className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
           <div className="border-b border-[#E2E8F0] pb-3">
             <h2 className="font-display text-xl font-semibold text-[#0F172A]">
-              Message &amp; Link Quick-Check
+              {scamShield.quickCheckTitle}
             </h2>
-            <p className="text-xs text-[#475569] mt-0.5">
-              Got a text, email, or link about housing? Check any warning signs below.
-            </p>
+            <p className="text-xs text-[#475569] mt-0.5">{scamShield.quickCheckSubtitle}</p>
           </div>
 
           <div className="space-y-2.5">
@@ -119,9 +115,7 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
                 onChange={(e) => setAskedForMoney(e.target.checked)}
                 className="mt-0.5 w-4 h-4 accent-[#B45309] shrink-0"
               />
-              <span className="text-[#0F172A]">
-                Asked for money, gift cards, Zelle/Venmo, or a waitlist fee
-              </span>
+              <span className="text-[#0F172A]">{scamShield.flagAskedMoney}</span>
             </label>
 
             <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer text-sm min-h-[48px]">
@@ -131,9 +125,7 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
                 onChange={(e) => setAskedForSsnOrPassword(e.target.checked)}
                 className="mt-0.5 w-4 h-4 accent-[#B45309] shrink-0"
               />
-              <span className="text-[#0F172A]">
-                Asked to text or DM your SSN, birth date, or RentCafé password
-              </span>
+              <span className="text-[#0F172A]">{scamShield.flagAskedSsnPassword}</span>
             </label>
 
             <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer text-sm min-h-[48px]">
@@ -144,7 +136,7 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
                 className="mt-0.5 w-4 h-4 accent-[#B45309] shrink-0"
               />
               <span className="text-[#0F172A] min-w-0 break-words">
-                <LinkedText tone="amber" text="Link does not end in scchousingauthority.org" />
+                <LinkedText tone="amber" text={scamShield.flagUnverifiedDomain} />
               </span>
             </label>
           </div>
@@ -169,7 +161,18 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
             )}
             <div className="space-y-1">
               <p className="font-semibold">{verdict.headline}</p>
-              <p className="text-xs leading-relaxed">{verdict.guidance}</p>
+              <p className="text-xs leading-relaxed">
+                <LinkedText
+                  tone={
+                    verdict.level === 'danger'
+                      ? 'amber'
+                      : verdict.level === 'caution'
+                        ? 'amber'
+                        : 'green'
+                  }
+                  text={verdict.guidance}
+                />
+              </p>
             </div>
           </div>
         </section>
@@ -178,17 +181,17 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
       {/* Common RentCafé Scam Red Flags */}
       <section className="space-y-4">
         <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
-          Common RentCafé Scam Red Flags
+          {scamShield.redFlagsTitle}
         </h2>
         <div className="grid md:grid-cols-3 gap-6">
-          {SCAM_SHIELD_RULES.map((rule) => (
+          {scamShield.rules.map((rule) => (
             <article
               key={rule.id}
               className="bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col justify-between gap-4"
             >
               <div className="space-y-2.5">
                 <span className="text-xs font-mono font-semibold text-[#B45309] tabular-nums">
-                  0{rule.id}. RED FLAG RULE
+                  0{rule.id}. {scamShield.redFlagRuleSuffix}
                 </span>
                 <h3 className="font-display text-xl font-semibold text-[#0F172A]">{rule.title}</h3>
                 <p className="text-sm text-[#334155] leading-relaxed">
@@ -206,14 +209,9 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
       {/* Verify directly */}
       <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="space-y-1.5">
-          <h2 className="text-lg font-semibold text-[#0F172A]">
-            Not sure if a message or portal link is real?
-          </h2>
+          <h2 className="text-lg font-semibold text-[#0F172A]">{scamShield.verifyTitle}</h2>
           <p className="text-sm text-[#334155] leading-relaxed">
-            <LinkedText
-              tone="amber"
-              text="Call a verified WeHOPE office or check the Advocate Directory before sharing documents."
-            />
+            <LinkedText tone="amber" text={scamShield.verifyBody} />
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -229,7 +227,7 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
             onClick={onGoToAdvocate}
             className="min-h-[44px] px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
           >
-            Open Advocate Directory
+            {scamShield.openAdvocateBtn}
           </button>
         </div>
       </section>

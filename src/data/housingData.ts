@@ -11,6 +11,19 @@ export interface MythRealityItem {
   reality: string;
 }
 
+export interface CesVsSection8Row {
+  feature: string;
+  ces: string;
+  section8: string;
+  cesStatus?: 'included' | 'not-included';
+  section8Status?: 'included' | 'not-included';
+}
+
+export interface SystemWorkItem {
+  title: string;
+  body: string;
+}
+
 export interface WeHopeProgram {
   name: string;
   locations: string;
@@ -115,6 +128,51 @@ export const MYTHS_VS_REALITY: MythRealityItem[] = [
     myth: '“Checking one box on RentCafé enters me for every housing program.”',
     reality:
       'You must specifically unlock every voucher option you qualify for (HCV, PBV, Mainstream, HUD-VASH, FUP/FYI) so you do not miss faster pathways.',
+  },
+];
+
+export const CES_VS_SECTION8_ROWS: CesVsSection8Row[] = [
+  {
+    feature: 'Primary Purpose',
+    ces: 'Matches unhoused residents to supportive housing and shelters',
+    section8: 'Helps low-income households afford private market rent',
+  },
+  {
+    feature: 'Managing Agency',
+    ces: 'Santa Clara County Office of Supportive Housing',
+    section8: 'Santa Clara County Housing Authority (SCCHA)',
+  },
+  {
+    feature: 'Eligibility',
+    ces: 'Must be unhoused or fleeing domestic violence',
+    section8: 'Must meet low-income limits (housing status not required)',
+  },
+  {
+    feature: 'Selection Method',
+    ces: 'Vulnerability score (highest need prioritized first)',
+    section8: 'Random lottery from online interest lists',
+  },
+  {
+    feature: 'Support Services',
+    ces: 'Included (often pairs housing with case management)',
+    section8: 'Not included (provides rental payment assistance only)',
+    cesStatus: 'included',
+    section8Status: 'not-included',
+  },
+];
+
+export const CES_VS_SECTION8_HOW_IT_WORKS: SystemWorkItem[] = [
+  {
+    title: 'Coordinated Entry System (CES)',
+    body: 'CES acts as a central front door for homelessness services in Santa Clara County. After you complete a vulnerability assessment (VI-SPDAT) at a local access point, your name goes onto the Community Queue. When a spot opens in a Permanent Supportive Housing building, Rapid Rehousing program, or shelter, the system matches the person with the highest vulnerability score and specific eligibility fit.',
+  },
+  {
+    title: 'Section 8 Vouchers',
+    body: 'Officially called Housing Choice Vouchers (HCV) or Project-Based Vouchers (PBV), Section 8 is a long-term financial subsidy where you pay roughly 30% of your adjusted income toward rent and SCCHA pays the rest. You do not have to be unhoused to qualify. Because demand is high, SCCHA selects applicants purely by random lottery from its Applicant Portal.',
+  },
+  {
+    title: 'How they overlap',
+    body: 'Sometimes, a supportive housing unit matched through CES is funded by a special SCCHA voucher (such as a Mainstream or VASH voucher). In those cases, CES handles the referral based on your need, and SCCHA steps in afterward to process the voucher paperwork—meaning you do not have to win the general Section 8 lottery to receive it.',
   },
 ];
 
@@ -736,5 +794,178 @@ export const HOMEFIRST_HANDOFF_MATRIX = [
     handoff: 'Once SCCHA or PSH issues a unit match, assemble W-9 + Intent to Rent and trigger HOPE one-time deposit assistance.',
   },
 ];
+
+export const LAWDEPOT_AFFIDAVIT_URL = 'https://www.lawdepot.com/us/business/affidavit-form/';
+
+export interface ZeroIncomeOption {
+  id: string;
+  costLabel: string;
+  title: string;
+  bestFor: string;
+  description: string;
+  actionLabel?: string;
+  actionHref?: string;
+  isExternal?: boolean;
+}
+
+export interface ZeroIncomeGuideContent {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  featuredLabel: string;
+  featuredTitle: string;
+  featuredDescription: string;
+  featuredCta: string;
+  featuredHref: string;
+  featuredDomain: string;
+  guidanceTitle: string;
+  guidancePoints: string[];
+  alternatesTitle: string;
+  alternatesSubtitle: string;
+  alternates: ZeroIncomeOption[];
+}
+
+export const ZERO_INCOME_GUIDE_EN: ZeroIncomeGuideContent = {
+  eyebrow: 'Step 1 Document Help · Proof of $0 Income',
+  title: 'Affidavit of No Income: Clear Guidance & Free Alternate Choices',
+  intro:
+    'If you currently have no wages, benefits, or regular income, housing authorities and landlords may ask for written proof of $0 income. You can use an online affidavit template like LawDepot, or choose one of the free local and official alternatives below.',
+  featuredLabel: 'Third-Party Template Option · www.lawdepot.com',
+  featuredTitle: 'LawDepot Affidavit Form (Affidavit of No Income)',
+  featuredDescription:
+    'A guided online form builder that helps you draft a printable general Affidavit of No Income when a landlord or program requests a formal sworn written statement.',
+  featuredCta: 'Open LawDepot Affidavit Form',
+  featuredHref: LAWDEPOT_AFFIDAVIT_URL,
+  featuredDomain: 'www.lawdepot.com',
+  guidanceTitle: 'Clear Guidance Before You Use a Third-Party Template',
+  guidancePoints: [
+    'Ask for a free official form first: SCCHA, San Mateo County Housing Authority, and most apartment managers provide their own free Declaration of Zero Income form and often prefer it over third-party templates.',
+    'Check for trial or account fees: LawDepot is a private third-party site (not affiliated with WeHOPE, HomeFirst, or SCCHA). Review any free-trial or subscription terms before downloading or printing, and never pay waitlist fees.',
+    'Protect your privacy & wait to sign: Never type your Social Security Number (SSN) into third-party form builders. If the housing office requires notarization, wait to sign until you are in front of a Notary Public.',
+  ],
+  alternatesTitle: 'Free Alternate Choices for Proving $0 Income',
+  alternatesSubtitle:
+    'Start with the free option that matches whoever is requesting your income verification.',
+  alternates: [
+    {
+      id: 'agency-form',
+      costLabel: 'Free · Ask First',
+      title: 'Official Housing Authority or Landlord Zero-Income Form',
+      bestFor: 'Best for SCCHA Section 8, PBV, or apartment applications',
+      description:
+        'Request the housing authority or property manager’s own Declaration / Certification of Zero Income form. It is 100% free and already formatted to their rules.',
+      actionLabel: 'Call SCCHA (408) 275-8770',
+      actionHref: 'tel:4082758770',
+      isExternal: false,
+    },
+    {
+      id: 'caseworker-letter',
+      costLabel: 'Free · Local Support',
+      title: 'Case Manager Verification Letter (WeHOPE or HomeFirst)',
+      bestFor: 'Best if staying in shelter, safe parking, or working with a navigator',
+      description:
+        'A WeHOPE or HomeFirst case manager can provide a signed letter on agency letterhead confirming your current housing navigation status and $0 earned income.',
+      actionLabel: 'Call WeHOPE (650) 330-8000',
+      actionHref: 'tel:+16503308000',
+      isExternal: false,
+    },
+    {
+      id: 'benefits-printout',
+      costLabel: 'Free · Official Portal',
+      title: 'BenefitsCal or Social Security Status Printout',
+      bestFor: 'Best when an agency needs proof of no active cash benefits',
+      description:
+        'Download a free current benefits summary or verification letter from BenefitsCal or your SSA account showing $0 active cash benefits or only non-wage support.',
+      actionLabel: 'Visit BenefitsCal.com',
+      actionHref: 'https://benefitscal.com/',
+      isExternal: true,
+    },
+    {
+      id: 'legal-aid',
+      costLabel: 'Free · Legal Guidance',
+      title: 'Free Legal Aid Help with Sworn Income Statements',
+      bestFor: 'Best if a landlord or court demands a formal notarized affidavit',
+      description:
+        'Law Foundation of Silicon Valley and Bay Area Legal Aid offer free housing guidance and can help you review sworn zero-income declarations safely.',
+      actionLabel: 'Call Law Foundation (408) 280-2424',
+      actionHref: 'tel:4082802424',
+      isExternal: false,
+    },
+  ],
+};
+
+export const IRS_GET_TRANSCRIPT_URL = 'https://www.irs.gov/individuals/get-transcript';
+export const SCCHA_TENANT_PORTAL_URL = 'https://portal.scchousingauthority.org/';
+
+export interface ScchaZeroIncomeStep {
+  id: string;
+  title: string;
+  details: string;
+  linkText?: string;
+  linkUrl?: string;
+  linkDomain?: string;
+}
+
+export interface ScchaZeroIncomeGuideContent {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  eivNoteLabel: string;
+  eivNoteBody: string;
+  completedOfLabel: string;
+  resetLabel: string;
+  allCompleteLabel: string;
+  mainPhoneLabel: string;
+  portalHotlineLabel: string;
+  steps: ScchaZeroIncomeStep[];
+}
+
+export const SCCHA_ZERO_INCOME_GUIDE_EN: ScchaZeroIncomeGuideContent = {
+  eyebrow: 'SCCHA Verification Checklist · IRS Non-Filing & Zero Income',
+  title: 'SCCHA Zero-Income Verification Guide',
+  subtitle:
+    'Follow these steps when submitting an IRS Verification of Non-filing Letter to the Santa Clara County Housing Authority.',
+  eivNoteLabel: 'Important Note',
+  eivNoteBody:
+    'SCCHA cross-checks your file against HUD’s Enterprise Income Verification (EIV) system. A non-filing letter confirms you did not file taxes, but any W-2 wages, unemployment, or Social Security benefits in EIV must still be reported.',
+  completedOfLabel: 'steps complete',
+  resetLabel: 'Reset checklist',
+  allCompleteLabel: 'All 4 SCCHA zero-income verification steps checked off.',
+  mainPhoneLabel: 'SCCHA Main',
+  portalHotlineLabel: 'Portal Hotline',
+  steps: [
+    {
+      id: 'irs-letter',
+      title: '1. Get Your IRS Verification of Non-filing Letter',
+      details:
+        'Sign in to your IRS Individual Online Account (via ID.me) to download the PDF immediately, or mail/fax IRS Form 4506-T with Box 7 checked and 12/31/YYYY on Line 9 (~10 business days).',
+      linkText: 'IRS Get Transcript Portal',
+      linkUrl: IRS_GET_TRANSCRIPT_URL,
+      linkDomain: 'www.irs.gov',
+    },
+    {
+      id: 'zero-income-form',
+      title: '2. Complete SCCHA Zero Income Forms',
+      details:
+        'Fill out and sign the Zero Income Certification in your SCCHA packet. Every adult (18+) with $0 income must complete their own declaration and get their own IRS letter.',
+    },
+    {
+      id: 'submit-packet',
+      title: '3. Submit All Documents Before the Deadline',
+      details:
+        'Upload your IRS PDF and signed SCCHA forms together through the SCCHA Tenant Portal (or Applicant Portal), or deliver them to your Housing Specialist.',
+      linkText: 'SCCHA Tenant Portal',
+      linkUrl: SCCHA_TENANT_PORTAL_URL,
+      linkDomain: 'portal.scchousingauthority.org',
+    },
+    {
+      id: 'confirm-receipt',
+      title: '4. Save Proof & Confirm Receipt',
+      details:
+        'Save your portal upload confirmation and follow up with your Housing Specialist or call SCCHA at (408) 275-8770 (Portal Hotline: (888) 827-7090).',
+    },
+  ],
+};
+
 
 

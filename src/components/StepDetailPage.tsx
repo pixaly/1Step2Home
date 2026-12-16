@@ -1,7 +1,9 @@
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Lightbulb } from 'lucide-react';
-import { PUBLIC_STEPS } from '../data/housingData';
+import { useLanguage } from '../i18n/LanguageContext';
 import { getSubStepsForStep } from '../utils/routeHelpers';
 import { LinkedText } from './LinkedText';
+import { ScchaZeroIncomeGuide } from './ScchaZeroIncomeGuide';
+import { ZeroIncomeAffidavitGuide } from './ZeroIncomeAffidavitGuide';
 
 interface StepDetailPageProps {
   stepId: number | null;
@@ -10,6 +12,9 @@ interface StepDetailPageProps {
   onSelectStepAndSubStep: (stepId: number, subIdx: number) => void;
   onBackToAllSteps: () => void;
   onToggleComplete: (stepId: number) => void;
+  scchaZeroIncomeSteps: string[];
+  onToggleScchaZeroIncomeStep: (id: string) => void;
+  onResetScchaZeroIncomeSteps: () => void;
 }
 
 export function StepDetailPage({
@@ -19,17 +24,23 @@ export function StepDetailPage({
   onSelectStepAndSubStep,
   onBackToAllSteps,
   onToggleComplete,
+  scchaZeroIncomeSteps,
+  onToggleScchaZeroIncomeStep,
+  onResetScchaZeroIncomeSteps,
 }: StepDetailPageProps) {
-  const activeStep = PUBLIC_STEPS.find((s) => s.id === (stepId ?? 1)) ?? PUBLIC_STEPS[0];
-  const subSteps = getSubStepsForStep(activeStep.id);
+  const { language, t } = useLanguage();
+  const steps = t.guide.steps;
+  const { stepDetail } = t;
+
+  const activeStep = steps.find((s) => s.id === (stepId ?? 1)) ?? steps[0];
+  const subSteps = getSubStepsForStep(activeStep.id, language);
   const safeSubIdx = Math.min(Math.max(0, subStepIndex), Math.max(0, subSteps.length - 1));
   const activeSubStep = subSteps[safeSubIdx];
   const isCompleted = completedSteps.includes(activeStep.id);
 
-  const currentStepIdx = PUBLIC_STEPS.findIndex((s) => s.id === activeStep.id);
-  const prevStep = currentStepIdx > 0 ? PUBLIC_STEPS[currentStepIdx - 1] : null;
-  const nextStep =
-    currentStepIdx < PUBLIC_STEPS.length - 1 ? PUBLIC_STEPS[currentStepIdx + 1] : null;
+  const currentStepIdx = steps.findIndex((s) => s.id === activeStep.id);
+  const prevStep = currentStepIdx > 0 ? steps[currentStepIdx - 1] : null;
+  const nextStep = currentStepIdx < steps.length - 1 ? steps[currentStepIdx + 1] : null;
 
   const handlePrevious = () => {
     if (safeSubIdx > 0) {
@@ -37,7 +48,7 @@ export function StepDetailPage({
       return;
     }
     if (prevStep) {
-      const prevSubSteps = getSubStepsForStep(prevStep.id);
+      const prevSubSteps = getSubStepsForStep(prevStep.id, language);
       onSelectStepAndSubStep(prevStep.id, Math.max(0, prevSubSteps.length - 1));
     }
   };
@@ -62,11 +73,15 @@ export function StepDetailPage({
           className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>Back to 5-Step Guide</span>
+          <span>{stepDetail.backToGuide}</span>
         </button>
 
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Jump to step">
-          {PUBLIC_STEPS.map((step) => {
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label={stepDetail.jumpToStepAria}
+        >
+          {steps.map((step) => {
             const isActive = step.id === activeStep.id;
             const stepDone = completedSteps.includes(step.id);
             return (
@@ -83,7 +98,7 @@ export function StepDetailPage({
                       : 'bg-white border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                Step {step.id}
+                {stepDetail.stepTabPrefix} {step.id}
               </button>
             );
           })}
@@ -96,7 +111,7 @@ export function StepDetailPage({
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2.5 text-xs">
               <span className="font-mono font-semibold text-[#0F766E] tabular-nums">
-                STEP 0{activeStep.id} OF 0{PUBLIC_STEPS.length}
+                {stepDetail.stepPrefix} 0{activeStep.id} {stepDetail.ofWord} 0{steps.length}
               </span>
               <span className="inline-flex items-center gap-1 text-[#475569]">
                 <Clock className="w-3.5 h-3.5" aria-hidden="true" />
@@ -121,13 +136,17 @@ export function StepDetailPage({
             }`}
           >
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-            <span>{isCompleted ? 'Completed' : 'Mark Step Complete'}</span>
+            <span>{isCompleted ? stepDetail.completedBtn : stepDetail.markStepCompleteBtn}</span>
           </button>
         </div>
 
         {/* Sub-Step Tabs */}
         {subSteps.length > 0 && (
-          <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap gap-2" role="tablist" aria-label="Step sub-sections">
+          <div
+            className="pt-4 border-t border-[#E2E8F0] flex flex-wrap gap-2"
+            role="tablist"
+            aria-label={stepDetail.subSectionsAria}
+          >
             {subSteps.map((sub, idx) => {
               const selected = idx === safeSubIdx;
               return (
@@ -189,12 +208,24 @@ export function StepDetailPage({
           <div className="p-4 sm:p-5 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] flex items-start gap-3 text-sm text-[#115E59]">
             <Lightbulb className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1 min-w-0">
-              <p className="font-semibold text-[#0F766E]">Action Tip</p>
+              <p className="font-semibold text-[#0F766E]">{stepDetail.actionTipHeading}</p>
               <p className="leading-relaxed break-words">
                 <LinkedText text={activeSubStep.actionTip} />
               </p>
             </div>
           </div>
+
+          {activeSubStep.id === '1.2' && (
+            <div className="space-y-5">
+              <ScchaZeroIncomeGuide
+                compact
+                completedStepIds={scchaZeroIncomeSteps}
+                onToggleStep={onToggleScchaZeroIncomeStep}
+                onResetSteps={onResetScchaZeroIncomeSteps}
+              />
+              <ZeroIncomeAffidavitGuide compact />
+            </div>
+          )}
 
           {/* Step Navigation Footer */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E2E8F0]">
@@ -205,7 +236,7 @@ export function StepDetailPage({
               className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Previous</span>
+              <span>{stepDetail.previousBtn}</span>
             </button>
 
             {nextStep || safeSubIdx < subSteps.length - 1 ? (
@@ -216,8 +247,8 @@ export function StepDetailPage({
               >
                 <span>
                   {safeSubIdx < subSteps.length - 1
-                    ? 'Next Sub-Step'
-                    : `Continue to Step ${nextStep?.id}`}
+                    ? stepDetail.nextSubStepBtn
+                    : `${stepDetail.continueToStepPrefix} ${nextStep?.id}`}
                 </span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -227,7 +258,7 @@ export function StepDetailPage({
                 onClick={onBackToAllSteps}
                 className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59] transition-colors"
               >
-                <span>Finish &amp; Return to Guide</span>
+                <span>{stepDetail.finishReturnBtn}</span>
                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               </button>
             )}

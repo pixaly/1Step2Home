@@ -40,11 +40,10 @@ export function StaffLoginModal({
   if (!isOpen) return null;
 
   const isHomeFirst = preferredPartner === 'homefirst';
-  const pilotPasscode = isHomeFirst ? 'HOMEFIRST2026' : 'WEHOPE2026';
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-[#18181B]/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-40 bg-[#0F172A]/60 backdrop-blur-[2px] flex items-center justify-center p-4"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -54,11 +53,11 @@ export function StaffLoginModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="staff-modal-title"
-        className="bg-white border border-[#E6E2DA] rounded-2xl max-w-md w-full p-6 shadow-xl space-y-5"
+        className="bg-white border border-[#E2E8F0] rounded-2xl max-w-md w-full p-6 shadow-xl space-y-5"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-xl bg-[#F5F5F5] border border-[#E6E2DA] overflow-hidden flex items-center justify-center shrink-0">
+            <div className="w-14 h-14 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] overflow-hidden flex items-center justify-center shrink-0">
               {!logoError ? (
                 <img
                   src="/assets/aistudio/download_86e50d4b.jpeg"
@@ -68,14 +67,16 @@ export function StaffLoginModal({
                   className="w-full h-full object-contain scale-[1.24]"
                 />
               ) : (
-                <Lock className="w-4 h-4 text-[#0F6E66]" aria-hidden="true" />
+                <Lock className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
               )}
             </div>
             <div>
-              <h2 id="staff-modal-title" className="font-display text-lg font-semibold text-[#18181B]">
-                {isHomeFirst ? 'HomeFirst Partner Workspace' : 'WeHOPE Case Manager Access'}
+              <h2 id="staff-modal-title" className="font-display text-lg font-semibold text-[#0F172A]">
+                {isHomeFirst
+                  ? 'HomeFirst Partner Access'
+                  : 'WeHOPE Residential Service Coordinator (RSC)'}
               </h2>
-              <p className="text-xs text-[#57534E]">Internal partner navigation tools</p>
+              <p className="text-xs text-[#475569]">Coordinator facilitation workspace</p>
             </div>
           </div>
 
@@ -83,7 +84,7 @@ export function StaffLoginModal({
             type="button"
             onClick={onClose}
             aria-label="Close staff access dialog"
-            className="p-2 rounded-lg text-[#57534E] hover:text-[#18181B] hover:bg-[#F7F5F0] transition-colors"
+            className="p-2 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -100,11 +101,11 @@ export function StaffLoginModal({
             onClick={() => onChangePreferredPartner('wehope')}
             className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
               !isHomeFirst
-                ? 'bg-[#0F6E66] text-white'
+                ? 'bg-[#0F766E] text-white'
                 : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
-            WeHOPE Staff
+            WeHOPE RSC Desk
           </button>
           <button
             type="button"
@@ -120,34 +121,25 @@ export function StaffLoginModal({
         </div>
 
         <form onSubmit={onSubmit} className="space-y-4">
-          <p className="text-sm text-[#44403C] leading-relaxed">
+          <p className="text-sm text-[#334155] leading-relaxed">
             {isHomeFirst
-              ? 'Enter your HomeFirst passcode to unlock Coordinated Entry triage, the HOPE deposit bridge estimator, and county shelter routing.'
-              : 'Enter your staff access passcode to unlock the RentCafé Voucher Unlocker, Portal Simulator, and Security Deposit Bridge.'}
+              ? 'Enter your HomeFirst master access code to open Coordinated Entry triage, the HOPE deposit bridge estimator, and county shelter routing.'
+              : 'Enter your WeHOPE Residential Service Coordinator (RSC) master access code to unlock the side-by-side RentCafé Facilitation Desk and Security Deposit Bridge.'}
           </p>
 
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <label htmlFor="staff-passcode-input" className="block text-xs font-semibold text-[#18181B]">
-                Partner Passcode
-              </label>
-              <button
-                type="button"
-                onClick={() => onChangePasscode(pilotPasscode)}
-                className="text-xs font-semibold text-[#0F6E66] hover:underline"
-              >
-                Use Pilot Passcode ({pilotPasscode})
-              </button>
-            </div>
+            <label htmlFor="staff-passcode-input" className="block text-xs font-semibold text-[#0F172A]">
+              Master Access Code
+            </label>
             <input
               ref={inputRef}
               id="staff-passcode-input"
               type="password"
               autoComplete="current-password"
-              placeholder={`Enter ${pilotPasscode}`}
+              placeholder="Enter coordinator access code"
               value={passcode}
               onChange={(e) => onChangePasscode(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-[#D6D0C4] rounded-lg text-[#18181B] focus:outline-none focus:border-[#0F6E66] focus:ring-2 focus:ring-[#0F6E66]/20"
+              className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
             />
           </div>
 
@@ -161,7 +153,7 @@ export function StaffLoginModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-4 py-2 text-sm font-medium text-[#57534E] hover:text-[#18181B] rounded-lg transition-colors"
+              className="min-h-[40px] px-4 py-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] rounded-lg transition-colors"
             >
               Cancel
             </button>
@@ -170,10 +162,10 @@ export function StaffLoginModal({
               className={`min-h-[40px] px-5 py-2 text-sm font-semibold rounded-lg text-white transition-colors ${
                 isHomeFirst
                   ? 'bg-[#1E3A5F] hover:bg-[#172D4A]'
-                  : 'bg-[#0F6E66] hover:bg-[#0C5A53]'
+                  : 'bg-[#0F766E] hover:bg-[#115E59]'
               }`}
             >
-              Unlock Workspace
+              {isHomeFirst ? 'Unlock Partner Workspace' : 'Unlock RSC Desk'}
             </button>
           </div>
         </form>

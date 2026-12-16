@@ -3,10 +3,12 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { GoogleGenAI } from '@google/genai';
 import {
+  type GroundedSource,
   detectSensitivePii,
   sanitizeChatMessages,
+  sanitizeGroundedSources,
 } from './src/utils/navigatorLogic.ts';
 import {
   parseStepGuideResponse,
@@ -17,19 +19,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
-
-const SYSTEM_INSTRUCTION = `You are the 1Step2Home Housing Pathway Assistant supporting guests and WeHOPE case managers in Santa Clara and San Mateo counties.
-Follow these strict rules:
-1. Privacy First (Zero PII): Never ask for or repeat real client names, Social Security numbers, birth dates, or HMIS IDs. If a user shares sensitive info, remind them to enter it only inside the official portal.scchousingauthority.org.
-2. Core Pathway Facts:
-   - Temporary shelter or safe parking (such as WeHOPE East Palo Alto, Coast House, Berryessa Safe RV Parking) stabilizes guests, but does NOT automatically put them on permanent housing lists.
-   - Permanent housing starts with a Coordinated Entry (VI-SPDAT / HMIS) assessment AND active enrollment in SCCHA RentCafé (portal.scchousingauthority.org).
-   - SCCHA selects Section 8 / Housing Choice Voucher (HCV) applicants by random computer lottery, not a numbered first-come waitlist.
-   - On RentCafé, select "I do NOT have a registration code" to create a new account, register for HCV first, then also unlock Project-Based Vouchers (PBV), Local 5-Year Live/Work Preference, and targeted programs (Mainstream for ages 18-61 with disability, HUD-VASH for Veterans, FUP/FYI for foster youth 18-24).
-   - Renew RentCafé interest every 6 to 12 months and report changes within 15 business days once leased.
-   - Partner lanes: WeHOPE handles temporary placement and navigation; SCCHA issues ongoing rental subsidies; HomeFirst and move-in partners assist with security deposits once matched to a unit.
-   - Scam Shield: Official services, Coordinated Entry, and SCCHA RentCafé interest lists are 100% free. Only trust scchousingauthority.org links.
-3. Tone: Clear, encouraging, trauma-informed, plain English, concise bullet points when helpful. Do not invent phone numbers or deadlines not grounded in standard Santa Clara / San Mateo county guidance (WeHOPE EPA: 650-330-8000, WeHOPE SJ: 408-402-2402, SCCHA: 408-275-8770, HomeFirst: 408-539-2100).`;
 
 const STEP_GUIDE_SYSTEM_INSTRUCTION = `You are a step-by-step guide for 1Step2Home (WeHOPE Housing Pathway for Santa Clara and San Mateo counties). Give one step at a time.
 
@@ -47,17 +36,17 @@ Rules:
    - Set actionButtonLabel to a short, natural button label such as "Done, Next Step" while in progress, or "Finish" on the final step.
    - Set isCompleted to false on intermediate steps and true ONLY on the final step.`;
 
-const STEP_GUIDE_RESPONSE_SCHEMA = {
-  type: Type.OBJECT,
+const STEP_GUIDE_JSON_SCHEMA = {
+  type: 'object',
   properties: {
-    stepNumber: { type: Type.INTEGER },
-    totalEstimatedSteps: { type: Type.INTEGER },
-    instruction: { type: Type.STRING },
+    stepNumber: { type: 'integer' },
+    totalEstimatedSteps: { type: 'integer' },
+    instruction: { type: 'string' },
     actionButtonLabel: {
-      type: Type.STRING,
+      type: 'string',
       description: "e.g., 'Done, Next Step' or 'Finish'",
     },
-    isCompleted: { type: Type.BOOLEAN },
+    isCompleted: { type: 'boolean' },
   },
   required: [
     'stepNumber',
@@ -113,9 +102,14 @@ PHASE 5: RETENTION & MOVE-IN SUPPORT
 - End every message with one clear question or confirmation check before advancing.
 `;
 
-interface ChatTurn {
-  role: 'user' | 'assistant';
-  text: string;
+function buildLanguageInstruction(language: unknown): string {
+  if (language === 'es') {
+    return '\n\nLANGUAGE REQUIREMENT: Respond in clear, warm, trauma-informed Spanish (Español). Keep official agency names and URLs (WeHOPE, HomeFirst, SCCHA, portal.scchousingauthority.org) exact.';
+  }
+  if (language === 'vi') {
+    return '\n\nLANGUAGE REQUIREMENT: Respond in clear, warm, trauma-informed Vietnamese (Tiếng Việt) with proper diacritics. Keep official agency names and URLs (WeHOPE, HomeFirst, SCCHA, portal.scchousingauthority.org) exact.';
+  }
+  return '';
 }
 
 function getAiClient(): GoogleGenAI {
@@ -133,9 +127,63 @@ function getAiClient(): GoogleGenAI {
   });
 }
 
+const MODEL_NAME = 'gemini-4-hydrogen';
+const INTERACTION_GENERATION_CONFIG = {
+  max_output_tokens: 65536,
+  thinking_level: 'high' as const,
+};
+
+function extractInteractionOutput(interaction: {
+  output_text?: string;
+  steps?: Array<Record<string, unknown>>;
+}): { text: string; sources: GroundedSource[] } {
+  const rawSources: Array<{ url: string; title?: string }> = [];
+  let lastModelStepText = '';
+
+  for (const step of interaction.steps ?? []) {
+    if (step?.type !== 'model_output' || !Array.isArray(step.content)) continue;
+    let stepText = '';
+    for (const block of step.content as Array<Record<string, unknown>>) {
+      if (block?.type === 'text') {
+        if (typeof block.text === 'string') {
+          stepText += block.text;
+        }
+        if (Array.isArray(block.annotations)) {
+          for (const ann of block.annotations as Array<Record<string, unknown>>) {
+            if (ann?.type === 'url_citation' && typeof ann.url === 'string' && ann.url) {
+              rawSources.push({
+                url: ann.url,
+                title: typeof ann.title === 'string' ? ann.title : undefined,
+              });
+            }
+          }
+        }
+      }
+    }
+    if (stepText.trim()) {
+      lastModelStepText = stepText.trim();
+    }
+  }
+
+  const text = interaction.output_text?.trim() || lastModelStepText;
+  return {
+    text,
+    sources: sanitizeGroundedSources(rawSources),
+  };
+}
+
 function parseApiError(err: unknown, fallbackMessage: string): { status: number; message: string } {
   let message = err instanceof Error ? err.message : fallbackMessage;
-  let status = message.includes('GEMINI_API_KEY') ? 503 : 500;
+  const errStatus =
+    typeof err === 'object' && err !== null && 'status' in err
+      ? Number((err as { status?: unknown }).status)
+      : NaN;
+  let status =
+    Number.isInteger(errStatus) && errStatus >= 400 && errStatus < 600
+      ? errStatus
+      : message.includes('GEMINI_API_KEY')
+        ? 503
+        : 500;
 
   try {
     const parsed = JSON.parse(message) as {
@@ -144,14 +192,18 @@ function parseApiError(err: unknown, fallbackMessage: string): { status: number;
     if (parsed?.error?.message) {
       message = parsed.error.message;
     }
-    if (typeof parsed?.error?.code === 'number' && parsed.error.code >= 400) {
+    if (
+      typeof parsed?.error?.code === 'number' &&
+      parsed.error.code >= 400 &&
+      parsed.error.code < 600
+    ) {
       status = parsed.error.code;
     }
   } catch {
     // Keep plain-text error message if not JSON
   }
 
-  return { status, message };
+  return { status, message: message.trim() || fallbackMessage };
 }
 
 const AI_RATE_LIMIT_WINDOW_MS = 60_000;
@@ -210,9 +262,10 @@ async function startServer() {
         return;
       }
 
-      const { message, history } = req.body as {
+      const { message, history, language } = req.body as {
         message?: unknown;
         history?: unknown;
+        language?: unknown;
       };
 
       if (typeof message !== 'string' || !message.trim()) {
@@ -229,98 +282,53 @@ async function startServer() {
       const sanitizedHistory = sanitizeStepHistory(history);
       const ai = getAiClient();
 
-      const chat = ai.chats.create({
-        model: 'gemini-4-hydrogen',
-        history: sanitizedHistory.map((turn) => ({
-          role: turn.role,
-          parts: [{ text: turn.text }],
-        })),
-        config: {
-          systemInstruction: STEP_GUIDE_SYSTEM_INSTRUCTION,
-          responseMimeType: 'application/json',
-          responseSchema: STEP_GUIDE_RESPONSE_SCHEMA,
+      const stepInput = [
+        ...sanitizedHistory.map((turn) =>
+          turn.role === 'model'
+            ? {
+                type: 'model_output' as const,
+                content: [{ type: 'text' as const, text: turn.text }],
+              }
+            : {
+                type: 'user_input' as const,
+                content: [{ type: 'text' as const, text: turn.text }],
+              }
+        ),
+        {
+          type: 'user_input' as const,
+          content: [{ type: 'text' as const, text: trimmedMessage }],
         },
+      ];
+
+      const interaction = await ai.interactions.create({
+        model: MODEL_NAME,
+        input: stepInput,
+        system_instruction: STEP_GUIDE_SYSTEM_INSTRUCTION + buildLanguageInstruction(language),
+        tools: [{ type: 'google_search' }],
+        generation_config: INTERACTION_GENERATION_CONFIG,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: STEP_GUIDE_JSON_SCHEMA,
+        },
+        store: false,
       });
 
-      const response = await chat.sendMessage({ message: trimmedMessage });
-      const rawText = response.text?.trim();
+      const { text: rawText, sources } = extractInteractionOutput(
+        interaction as unknown as {
+          output_text?: string;
+          steps?: Array<Record<string, unknown>>;
+        }
+      );
       if (!rawText) {
         res.status(502).json({ error: 'No step response was returned by the guide.' });
         return;
       }
 
       const step = parseStepGuideResponse(rawText);
-      res.json({ step, rawText });
+      res.json({ step, rawText, sources });
     } catch (err) {
       const { status, message } = parseApiError(err, 'Unable to reach the step-by-step guide.');
-      res.status(status).json({ error: message });
-    }
-  });
-
-  app.post('/api/advocate-assistant', async (req, res) => {
-    try {
-      if (isRateLimited(req.ip || 'unknown')) {
-        res.status(429).json({ error: 'Too many requests. Please wait a minute and try again.' });
-        return;
-      }
-
-      const { question, history } = req.body as {
-        question?: unknown;
-        history?: ChatTurn[];
-      };
-
-      if (typeof question !== 'string' || !question.trim()) {
-        res.status(400).json({ error: 'Please enter a housing pathway question.' });
-        return;
-      }
-
-      const trimmedQuestion = question.trim().slice(0, 1500);
-      if (detectSensitivePii(trimmedQuestion).hasPii) {
-        res.status(400).json({ error: PII_BLOCK_ERROR });
-        return;
-      }
-
-      const ai = getAiClient();
-
-      const recentTurns = Array.isArray(history)
-        ? history
-            .filter(
-              (turn): turn is ChatTurn =>
-                Boolean(turn) &&
-                (turn.role === 'user' || turn.role === 'assistant') &&
-                typeof turn.text === 'string' &&
-                turn.text.trim().length > 0
-            )
-            .slice(-6)
-        : [];
-
-      const conversationPrompt =
-        recentTurns.length > 0
-          ? `${recentTurns
-              .map((t) => `${t.role === 'user' ? 'User' : 'Assistant'}: ${t.text.trim()}`)
-              .join('\n')}\nUser: ${trimmedQuestion}`
-          : trimmedQuestion;
-
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: conversationPrompt,
-        config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
-        },
-      });
-
-      const answer = response.text?.trim();
-      if (!answer) {
-        res.status(502).json({ error: 'No response was returned by the assistant.' });
-        return;
-      }
-
-      res.json({ answer });
-    } catch (err) {
-      const { status, message } = parseApiError(
-        err,
-        'Unable to reach the housing pathway assistant.'
-      );
       res.status(status).json({ error: message });
     }
   });
@@ -332,7 +340,7 @@ async function startServer() {
         return;
       }
 
-      const { messages } = req.body as { messages?: unknown };
+      const { messages, language } = req.body as { messages?: unknown; language?: unknown };
       const sanitizedMessages = sanitizeChatMessages(messages);
 
       if (sanitizedMessages.length === 0) {
@@ -352,27 +360,44 @@ async function startServer() {
       }
 
       const ai = getAiClient();
-      const formattedContents = sanitizedMessages.map((msg) => ({
-        role: msg.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: msg.text }],
-      }));
+      const firstUserIdx = sanitizedMessages.findIndex((msg) => msg.role === 'user');
+      const normalizedMessages =
+        firstUserIdx > 0 ? sanitizedMessages.slice(firstUserIdx) : sanitizedMessages;
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: formattedContents,
-        config: {
-          systemInstruction: COMMUNITY_NAVIGATOR_SYSTEM_INSTRUCTION,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        },
+      const interactionInput = normalizedMessages.map((msg) =>
+        msg.role === 'assistant'
+          ? {
+              type: 'model_output' as const,
+              content: [{ type: 'text' as const, text: msg.text }],
+            }
+          : {
+              type: 'user_input' as const,
+              content: [{ type: 'text' as const, text: msg.text }],
+            }
+      );
+
+      const interaction = await ai.interactions.create({
+        model: MODEL_NAME,
+        input: interactionInput,
+        system_instruction:
+          COMMUNITY_NAVIGATOR_SYSTEM_INSTRUCTION + buildLanguageInstruction(language),
+        tools: [{ type: 'google_search' }],
+        generation_config: INTERACTION_GENERATION_CONFIG,
+        store: false,
       });
 
-      const reply = response.text?.trim();
+      const { text: reply, sources } = extractInteractionOutput(
+        interaction as unknown as {
+          output_text?: string;
+          steps?: Array<Record<string, unknown>>;
+        }
+      );
       if (!reply) {
         res.status(502).json({ error: 'No response was returned by the Community Housing Navigator.' });
         return;
       }
 
-      res.json({ reply });
+      res.json({ reply, sources });
     } catch (err) {
       const { status, message } = parseApiError(
         err,
@@ -380,6 +405,10 @@ async function startServer() {
       );
       res.status(status).json({ error: message });
     }
+  });
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
   });
 
   if (process.env.NODE_ENV !== 'production') {

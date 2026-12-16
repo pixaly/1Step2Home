@@ -136,7 +136,10 @@ test('maskEmailAddress obscures local part while preserving domain', () => {
 
 test('detectExtendedPii blocks personal contact/HMIS data in strict mode while allowing official hotlines', () => {
   assert.equal(detectExtendedPii('Call WeHOPE at 650-330-8000 or ce@homefirstservices.org', true).hasPii, false);
+  assert.equal(detectExtendedPii('Call SCCHA TDD (408) 993-3041 or email fairhousing@scchousingauthority.org', true).hasPii, false);
   assert.equal(detectExtendedPii('My phone is 408-555-0199', true).hasPii, true);
+  assert.equal(detectExtendedPii('Call me at (408) 555-0199', true).hasPii, true);
+  assert.equal(detectExtendedPii('Reach me at +1 408-555-0199', true).hasPii, true);
   assert.equal(detectExtendedPii('HMIS ID: 98421', true).hasPii, true);
   assert.equal(detectExtendedPii('1234 Oak Street Apt 4', true).hasPii, true);
   assert.equal(detectExtendedPii('My phone is 408-555-0199', false).hasPii, false);

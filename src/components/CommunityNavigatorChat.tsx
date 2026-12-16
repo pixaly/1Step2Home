@@ -1,18 +1,15 @@
-import React, { useState } from 'react';
-import { AlertCircle, RotateCcw, Send } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AlertCircle, ExternalLink, RotateCcw, Send } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   ChatMessage,
+  GroundedSource,
   NAVIGATOR_PHASES,
   detectExtendedPii,
   inferNavigatorPhase,
+  sanitizeGroundedSources,
 } from '../utils/navigatorLogic';
 import { LinkedText } from './LinkedText';
-
-const INITIAL_NAVIGATOR_MESSAGE: ChatMessage = {
-  role: 'assistant',
-  text:
-    'I am an independent community housing guide—not an official intake system for HomeFirst, WeHOPE, or SCCHA. Before we review Section 8 lists, does your household have a safe place to sleep tonight, or do you need immediate shelter, mobile shower/laundry, or food support?',
-};
 
 const QUICK_REPLIES = [
   'We have a safe place to sleep tonight',
@@ -28,12 +25,25 @@ interface CommunityNavigatorChatProps {
 export function CommunityNavigatorChat({
   strictPiiGuard = true,
 }: CommunityNavigatorChatProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_NAVIGATOR_MESSAGE]);
+  const { language, t } = useLanguage();
+  const { assistant } = t;
+
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    { role: 'assistant', text: assistant.initialNavigatorGreeting },
+  ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [piiWarning, setPiiWarning] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [failedMessages, setFailedMessages] = useState<ChatMessage[] | null>(null);
+
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.length === 1 && prev[0].role === 'assistant'
+        ? [{ role: 'assistant', text: assistant.initialNavigatorGreeting }]
+        : prev
+    );
+  }, [assistant.initialNavigatorGreeting]);
 
   const activePhase = inferNavigatorPhase(messages);
 
@@ -53,15 +63,27 @@ export function CommunityNavigatorChat({
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: nextConversation }),
+        body: JSON.stringify({ messages: nextConversation, language }),
       });
-      const data = (await response.json()) as { reply?: string; error?: string };
+      const data = (await response.json().catch(() => ({}))) as {
+        reply?: string;
+        sources?: GroundedSource[];
+        error?: string;
+      };
 
       if (!response.ok || !data.reply) {
         throw new Error(data.error || 'Unable to reach the Community Housing Navigator right now.');
       }
 
-      setMessages([...nextConversation, { role: 'assistant', text: data.reply }]);
+      const sources = sanitizeGroundedSources(data.sources);
+      setMessages([
+        ...nextConversation,
+        {
+          role: 'assistant',
+          text: data.reply,
+          ...(sources.length > 0 ? { sources } : {}),
+        },
+      ]);
     } catch (err) {
       setFailedMessages(nextConversation);
       setErrorMessage(
@@ -99,7 +121,7 @@ export function CommunityNavigatorChat({
   };
 
   const handleReset = () => {
-    setMessages([INITIAL_NAVIGATOR_MESSAGE]);
+    setMessages([{ role: 'assistant', text: assistant.initialNavigatorGreeting }]);
     setInput('');
     setPiiWarning(null);
     setErrorMessage(null);
@@ -112,7 +134,8 @@ export function CommunityNavigatorChat({
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-semibold text-[#334155] tabular-nums">
-            Phase {activePhase} of 5 · {NAVIGATOR_PHASES[activePhase - 1]?.title}
+            {assistant.phaseLabel} {activePhase} {assistant.ofWord} 5 ·{' '}
+            {NAVIGATOR_PHASES[activePhase - 1]?.title}
           </p>
           <button
             type="button"
@@ -120,7 +143,7 @@ export function CommunityNavigatorChat({
             className="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#334155] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 transition-colors whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Reset</span>
+            <span>{assistant.resetBtn}</span>
           </button>
         </div>
 
@@ -181,6 +204,28 @@ export function CommunityNavigatorChat({
               {msg.role === 'user' ? 'You' : 'Community Housing Navigator'}
             </span>
             {msg.role === 'assistant' ? <LinkedText tone="green" text={msg.text} /> : msg.text}
+            {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
+              <div className="mt-2.5 pt-2 border-t border-[#BBF7D0]/80 space-y-1">
+                <span className="block text-[11px] font-semibold text-[#166534]">
+                  Verified web sources
+                </span>
+                <ul className="space-y-1">
+                  {msg.sources.map((src) => (
+                    <li key={src.url} className="text-xs leading-snug">
+                      <a
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[#0F766E] hover:text-[#115E59] underline underline-offset-2 break-all"
+                      >
+                        <span>{src.title}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         ))}
 
@@ -194,7 +239,7 @@ export function CommunityNavigatorChat({
       {/* Quick Starter Replies on Initial Turn */}
       {messages.length === 1 && (
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-[#475569]">Quick replies:</p>
+          <p className="text-xs font-semibold text-[#475569]">{assistant.quickRepliesLabel}</p>
           <div className="flex flex-wrap gap-2">
             {QUICK_REPLIES.map((reply) => (
               <button
@@ -253,7 +298,7 @@ export function CommunityNavigatorChat({
           htmlFor="community-navigator-input"
           className="block text-xs font-semibold text-[#0F172A]"
         >
-          Reply to the Community Housing Navigator
+          {assistant.replyInputLabel}
         </label>
         <div className="flex flex-col sm:flex-row gap-2">
           <input
@@ -264,7 +309,7 @@ export function CommunityNavigatorChat({
               setInput(e.target.value);
               if (piiWarning) setPiiWarning(null);
             }}
-            placeholder="e.g., Yes, safe tonight. Household of 2, $38,000/yr."
+            placeholder={assistant.replyPlaceholder}
             className="flex-1 min-h-[44px] px-3.5 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
           />
           <button
@@ -273,7 +318,7 @@ export function CommunityNavigatorChat({
             className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59] disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
           >
             <Send className="w-4 h-4" aria-hidden="true" />
-            <span>{isLoading ? 'Sending...' : 'Send'}</span>
+            <span>{isLoading ? assistant.sendingBtn : assistant.sendBtn}</span>
           </button>
         </div>
       </form>

@@ -3,6 +3,7 @@ import {
   BookOpen,
   Check,
   ClipboardCopy,
+  FileDown,
   Lock,
   LogOut,
   PhoneCall,
@@ -20,6 +21,7 @@ import {
   formatScchaHandoffSummary,
 } from '../utils/housingLogic';
 import { getDisplayDomain } from '../utils/linkifyText';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { User } from 'firebase/auth';
 import { CloudNotesPanel } from './CloudNotesPanel';
 import { HomeFirstTab, HomeFirstWorkspaceView } from './HomeFirstWorkspaceView';
@@ -43,17 +45,16 @@ interface AdvocateViewProps {
   onSelectHomefirstTab: (tab: HomeFirstTab) => void;
   criteria: EligibilityCriteria;
   onChangeCriteria: (next: EligibilityCriteria) => void;
-  simIndex: number;
-  onChangeSimIndex: (next: number) => void;
-  coachTipsOn: boolean;
-  onToggleCoachTips: () => void;
   handoffChecks: string[];
   onToggleHandoffCheck: (id: string) => void;
   homefirstChecks: string[];
   onToggleHomefirstCheck: (id: string) => void;
+  onOpenSimulator: () => void;
+  onOpenExport: () => void;
   authReady: boolean;
   firebaseUser: User | null;
   progress: UserProgressData;
+  cloudDataVersion: number;
   strictPiiGuard: boolean;
   onSignInWithGoogle: () => Promise<void>;
   isSigningIn: boolean;
@@ -81,21 +82,23 @@ export function AdvocateView({
   onSelectHomefirstTab,
   criteria,
   onChangeCriteria,
-  simIndex,
-  onChangeSimIndex,
-  coachTipsOn,
-  onToggleCoachTips,
   handoffChecks,
   onToggleHandoffCheck,
   homefirstChecks,
   onToggleHomefirstCheck,
+  onOpenSimulator,
+  onOpenExport,
   authReady,
   firebaseUser,
   progress,
+  cloudDataVersion,
   strictPiiGuard,
   onSignInWithGoogle,
   isSigningIn,
 }: AdvocateViewProps) {
+  const { t } = useLanguage();
+  const { advocate } = t;
+
   // Directory filter
   const [selectedCategory, setSelectedCategory] =
     useState<(typeof DIRECTORY_CATEGORIES)[number]>('All');
@@ -137,153 +140,176 @@ export function AdvocateView({
 
   return (
     <div className="space-y-8">
-      {/* Advocate Hero */}
+      {/* Workshops Hero */}
       <section className="bg-[#F0FDF4] border border-[#BBF7D0] rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#15803D]">
             <BookOpen className="w-4 h-4" aria-hidden="true" />
-            <span>Advocate Directory · Pre-Intake &amp; Staff Tools</span>
+            <span>{advocate.eyebrow}</span>
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F172A]">
-            County Advocates &amp; Case Manager Support
+            {advocate.title}
           </h1>
           <p className="text-base text-[#334155] leading-relaxed">
-            <LinkedText
-              tone="green"
-              text="Verify SCCHA income limits without sharing personal identifiers, connect with trusted Santa Clara & San Mateo partners, or ask the housing pathway assistant."
-            />
+            <LinkedText tone="green" text={advocate.subtitle} />
           </p>
         </div>
 
         <div className="shrink-0 flex flex-wrap items-center gap-3">
-          {!isStaffMode ? (
-            <>
-              <button
-                type="button"
-                onClick={() => onOpenStaffLogin('wehope')}
-                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F6E66] text-white text-sm font-semibold hover:bg-[#0C5A53] transition-colors whitespace-nowrap"
-              >
-                <Lock className="w-4 h-4" aria-hidden="true" />
-                <span>Unlock WeHOPE Workspace</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenStaffLogin('homefirst')}
-                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#1E3A5F] text-white text-sm font-semibold hover:bg-[#172D4A] transition-colors whitespace-nowrap"
-              >
-                <Lock className="w-4 h-4" aria-hidden="true" />
-                <span>Unlock HomeFirst Workspace</span>
-              </button>
-            </>
-          ) : (
+          <button
+            type="button"
+            onClick={onOpenExport}
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F172A] text-white text-sm font-semibold hover:bg-[#1E293B] transition-colors whitespace-nowrap"
+          >
+            <FileDown className="w-4 h-4" aria-hidden="true" />
+            <span>{advocate.exportSummaryBtn}</span>
+          </button>
+
+          {isStaffMode ? (
             <button
               type="button"
               onClick={onStaffLogout}
               className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg border border-[#15803D] bg-white text-[#15803D] text-sm font-semibold hover:bg-[#DCFCE7] transition-colors whitespace-nowrap"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
-              <span>Lock Staff Mode</span>
+              <span>{advocate.lockRscWorkshop}</span>
             </button>
+          ) : (
+            staffPartner !== 'wehope' && (
+              <button
+                type="button"
+                onClick={() => onOpenStaffLogin('wehope')}
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59] transition-colors whitespace-nowrap"
+              >
+                <Lock className="w-4 h-4" aria-hidden="true" />
+                <span>{advocate.unlockRscWorkshop}</span>
+              </button>
+            )
           )}
         </div>
       </section>
 
-      {/* Unlocked Partner Workspaces (WeHOPE & HomeFirst) */}
-      {isStaffMode && (
-        <section className="space-y-5">
-          {/* Partner Workspace Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E2E8F0] rounded-2xl px-4 py-3">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-              Active Partner Workspace
-            </span>
-            <div
-              className="inline-flex items-center gap-1 p-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl"
-              role="group"
-              aria-label="Switch partner workspace"
-            >
-              <button
-                type="button"
-                aria-pressed={staffPartner === 'wehope'}
-                onClick={() => onSelectStaffPartner('wehope')}
-                className={`min-h-[40px] px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
-                  staffPartner === 'wehope'
-                    ? 'bg-[#0F6E66] text-white'
-                    : 'text-[#475569] hover:text-[#0F172A]'
-                }`}
-              >
-                WeHOPE Workspace
-              </button>
-              <button
-                type="button"
-                aria-pressed={staffPartner === 'homefirst'}
-                onClick={() => onSelectStaffPartner('homefirst')}
-                className={`min-h-[40px] px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
-                  staffPartner === 'homefirst'
-                    ? 'bg-[#1E3A5F] text-white'
-                    : 'text-[#475569] hover:text-[#0F172A]'
-                }`}
-              >
-                HomeFirst Workspace
-              </button>
-            </div>
+      {/* Workshop Track Switcher: HomeFirst Resident Applicants vs WeHOPE RSCs */}
+      <section className="space-y-6">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
+              Select Toolkit Workshop Track
+            </p>
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Resident Applicants can plan triage &amp; HOPE deposits immediately; WeHOPE RSCs can
+              unlock the side-by-side facilitation desk.
+            </p>
           </div>
+          <div
+            className="grid sm:inline-grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl shrink-0"
+            role="tablist"
+            aria-label="Workshop audience track"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={staffPartner === 'homefirst'}
+              onClick={() => onSelectStaffPartner('homefirst')}
+              className={`min-h-[42px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                staffPartner === 'homefirst'
+                  ? 'bg-[#1E3A5F] text-white'
+                  : 'text-[#475569] hover:text-[#0F172A]'
+              }`}
+            >
+              {advocate.trackHomefirstLabel}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={staffPartner === 'wehope'}
+              onClick={() => onSelectStaffPartner('wehope')}
+              className={`min-h-[42px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                staffPartner === 'wehope'
+                  ? 'bg-[#0F766E] text-white'
+                  : 'text-[#475569] hover:text-[#0F172A]'
+              }`}
+            >
+              {advocate.trackWehopeRscLabel}
+            </button>
+          </div>
+        </div>
 
-          {staffPartner === 'wehope' ? (
-            <>
-              <div
-                className="bg-white border border-[#E2E8F0] rounded-2xl p-2 flex flex-wrap gap-2"
-                role="tablist"
-                aria-label="WeHOPE Staff Workspace tools"
-              >
-                {(
-                  [
-                    { id: 'unlocker', label: '1. RentCafé Voucher Unlocker' },
-                    { id: 'simulator', label: '2. Portal Simulator' },
-                    { id: 'bridge', label: '3. Security Deposit Bridge' },
-                  ] as const
-                ).map((tab) => {
-                  const active = staffTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => onSelectStaffTab(tab.id)}
-                      className={`flex-1 min-w-[180px] min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-                        active
-                          ? 'bg-[#0F6E66] text-white'
-                          : 'bg-[#F8FAFC] text-[#334155] hover:bg-[#E2E8F0]/60'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
+        {staffPartner === 'homefirst' ? (
+          <HomeFirstWorkspaceView
+            activeTab={homefirstTab}
+            onSelectTab={onSelectHomefirstTab}
+            homefirstChecks={homefirstChecks}
+            onToggleHomefirstCheck={onToggleHomefirstCheck}
+          />
+        ) : !isStaffMode ? (
+          <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
+                WeHOPE Residential Service Coordinator (RSC) Workshop
+              </p>
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#0F172A]">
+                Coordinator Facilitation &amp; Deposit Bridge Desk
+              </h2>
+              <p className="text-sm text-[#334155] leading-relaxed">
+                Unlock RSC mode to facilitate side-by-side RentCafé walkthroughs, track partner
+                handoff boundaries, and verify the 3-item Security Deposit Bridge checklist with
+                residents.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenStaffLogin('wehope')}
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59] transition-colors whitespace-nowrap shrink-0"
+            >
+              <Lock className="w-4 h-4" aria-hidden="true" />
+              <span>{advocate.unlockRscWorkshop}</span>
+            </button>
+          </section>
+        ) : (
+          <div className="space-y-5">
+            <div
+              className="bg-white border border-[#E2E8F0] rounded-2xl p-2 flex flex-wrap gap-2"
+              role="tablist"
+              aria-label="WeHOPE RSC Workshop modules"
+            >
+              {(
+                [
+                  { id: 'blueprint', label: '1. RentCafé Blueprint & Simulator' },
+                  { id: 'bridge', label: '2. Partner Lanes & Deposit Handoff' },
+                ] as const
+              ).map((tab) => {
+                const active = staffTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => onSelectStaffTab(tab.id)}
+                    className={`flex-1 min-w-[200px] min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-[#0F766E] text-white'
+                        : 'bg-[#F8FAFC] text-[#334155] hover:bg-[#E2E8F0]/60'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
 
-              <StaffWorkspaceView
-                staffTab={staffTab}
-                criteria={criteria}
-                onChangeCriteria={onChangeCriteria}
-                simIndex={simIndex}
-                onChangeSimIndex={onChangeSimIndex}
-                coachTipsOn={coachTipsOn}
-                onToggleCoachTips={onToggleCoachTips}
-                handoffChecks={handoffChecks}
-                onToggleHandoffCheck={onToggleHandoffCheck}
-              />
-            </>
-          ) : (
-            <HomeFirstWorkspaceView
-              activeTab={homefirstTab}
-              onSelectTab={onSelectHomefirstTab}
-              homefirstChecks={homefirstChecks}
-              onToggleHomefirstCheck={onToggleHomefirstCheck}
+            <StaffWorkspaceView
+              staffTab={staffTab}
+              criteria={criteria}
+              onChangeCriteria={onChangeCriteria}
+              handoffChecks={handoffChecks}
+              onToggleHandoffCheck={onToggleHandoffCheck}
+              onOpenSimulator={onOpenSimulator}
             />
-          )}
-        </section>
-      )}
+          </div>
+        )}
+      </section>
 
       {/* AI Housing Pathway Assistant + Pre-Intake Screener */}
       <div className="grid lg:grid-cols-12 gap-8 items-start">
@@ -294,13 +320,10 @@ export function AdvocateView({
           <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3">
             <div className="min-w-0 flex-1">
               <h2 className="font-display text-xl font-semibold text-[#0F172A]">
-                <LinkedText tone="green" text="SCCHA Pre-Intake Screener (Zero PII)" />
+                <LinkedText tone="green" text={advocate.screenerTitle} />
               </h2>
               <p className="text-xs text-[#475569] mt-1 break-words">
-                <LinkedText
-                  tone="green"
-                  text="Estimate income limit eligibility before starting portal.scchousingauthority.org."
-                />
+                <LinkedText tone="green" text={advocate.screenerSubtitle} />
               </p>
             </div>
             <button
@@ -311,12 +334,12 @@ export function AdvocateView({
               {copiedSummary ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
-                  <span>Summary Copied</span>
+                  <span>{advocate.summaryCopied}</span>
                 </>
               ) : (
                 <>
                   <ClipboardCopy className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Copy Pre-Intake</span>
+                  <span>{advocate.copyPreIntake}</span>
                 </>
               )}
             </button>
@@ -325,7 +348,7 @@ export function AdvocateView({
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="screener-household-size" className="block text-xs font-semibold text-[#0F172A]">
-                Household Size (1–14)
+                {advocate.householdSizeLabel}
               </label>
               <select
                 id="screener-household-size"
@@ -335,7 +358,7 @@ export function AdvocateView({
               >
                 {Array.from({ length: 14 }, (_, idx) => idx + 1).map((size) => (
                   <option key={size} value={size}>
-                    {size} {size === 1 ? 'person' : 'people'}
+                    {size}
                   </option>
                 ))}
               </select>
@@ -343,7 +366,7 @@ export function AdvocateView({
 
             <div className="space-y-1.5">
               <label htmlFor="screener-annual-income" className="block text-xs font-semibold text-[#0F172A]">
-                Gross Annual Income ($)
+                {advocate.annualIncomeLabel}
               </label>
               <input
                 id="screener-annual-income"
@@ -360,7 +383,7 @@ export function AdvocateView({
 
           <div className="space-y-1.5">
             <label htmlFor="screener-barrier" className="block text-xs font-semibold text-[#0F172A]">
-              Priority Referral Situation
+              {advocate.barrierLabel}
             </label>
             <select
               id="screener-barrier"
@@ -368,10 +391,10 @@ export function AdvocateView({
               onChange={(e) => setHousingBarrier(e.target.value as HousingBarrierType)}
               className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             >
-              <option value="homeless">Currently unhoused / shelter / safe parking</option>
-              <option value="youth">Transition-age youth (18–24)</option>
-              <option value="dv">Fleeing domestic violence</option>
-              <option value="none">Standard housed / low-income applicant</option>
+              <option value="homeless">{advocate.barrierOptions.homeless}</option>
+              <option value="youth">{advocate.barrierOptions.youth}</option>
+              <option value="dv">{advocate.barrierOptions.dv}</option>
+              <option value="none">{advocate.barrierOptions.none}</option>
             </select>
           </div>
 
@@ -383,7 +406,7 @@ export function AdvocateView({
                 onChange={(e) => setIsOver18(e.target.checked)}
                 className="w-4 h-4 accent-[#15803D]"
               />
-              <span>Head of household is 18 or older</span>
+              <span>{advocate.checkOver18}</span>
             </label>
             <label className="flex items-center gap-2.5 text-sm text-[#0F172A] cursor-pointer">
               <input
@@ -392,7 +415,7 @@ export function AdvocateView({
                 onChange={(e) => setHasLegalDocs(e.target.checked)}
                 className="w-4 h-4 accent-[#15803D]"
               />
-              <span>At least one household member has eligible U.S. documentation</span>
+              <span>{advocate.checkLegalDocs}</span>
             </label>
             <label className="flex items-center gap-2.5 text-sm text-[#0F172A] cursor-pointer">
               <input
@@ -401,7 +424,7 @@ export function AdvocateView({
                 onChange={(e) => setLivedOrWorkedSCC(e.target.checked)}
                 className="w-4 h-4 accent-[#15803D]"
               />
-              <span>Lived or worked in Santa Clara County in the last 5 years</span>
+              <span>{advocate.checkLivedWorkedScc}</span>
             </label>
           </div>
 
@@ -436,21 +459,21 @@ export function AdvocateView({
         </section>
       </div>
 
-      {/* Anonymized SCCHA RentCafé Selection Blueprint (No PII) */}
-      <RentCafeBlueprintCard
-        criteria={criteria}
-        onChangeCriteria={onChangeCriteria}
-      />
+      {/* Anonymized SCCHA RentCafé Selection Blueprint (shown when not already mounted inside RSC Blueprint tab) */}
+      {!(staffPartner === 'wehope' && isStaffMode && staffTab === 'blueprint') && (
+        <RentCafeBlueprintCard criteria={criteria} onChangeCriteria={onChangeCriteria} />
+      )}
 
       {/* Prep Checklist + Caseworker Tips */}
       <section className="grid lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 min-w-0 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
           <div className="flex items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
             <h2 className="font-display text-xl font-semibold text-[#0F172A]">
-              Appointment Prep Checklist
+              {advocate.prepChecklistTitle}
             </h2>
             <span className="text-xs font-semibold text-[#15803D] tabular-nums">
-              {checkedPrepItems.length} of {SCCHA_PREP_CHECKLIST.length} Ready
+              {checkedPrepItems.length} {advocate.ofWord} {SCCHA_PREP_CHECKLIST.length}{' '}
+              {advocate.readySuffix}
             </span>
           </div>
           <ul className="space-y-2.5">
@@ -483,7 +506,7 @@ export function AdvocateView({
 
         <div className="lg:col-span-5 min-w-0 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
           <h2 className="font-display text-xl font-semibold text-[#0F172A] border-b border-[#E2E8F0] pb-3">
-            Caseworker Meeting Tips
+            {advocate.tipsTitle}
           </h2>
           <ul className="space-y-3">
             {CASEWORKER_PREP_TIPS.map((tip, idx) => (
@@ -505,6 +528,7 @@ export function AdvocateView({
         authReady={authReady}
         user={firebaseUser}
         progress={progress}
+        cloudDataVersion={cloudDataVersion}
         strictPiiGuard={strictPiiGuard}
         onSignIn={onSignInWithGoogle}
         isSigningIn={isSigningIn}
@@ -514,9 +538,9 @@ export function AdvocateView({
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
-            Santa Clara &amp; San Mateo Advocate Directory
+            {advocate.directoryTitle}
           </h2>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter advocate directory">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={advocate.directoryFilterAria}>
             {DIRECTORY_CATEGORIES.map((category) => {
               const active = selectedCategory === category;
               return (
@@ -530,7 +554,7 @@ export function AdvocateView({
                       : 'bg-white border-[#E2E8F0] text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
-                  {category}
+                  {category === 'All' ? advocate.allCategory : category}
                 </button>
               );
             })}

@@ -25,6 +25,12 @@ test('parseStepGuideResponse parses valid JSON and normalizes bounds', () => {
     actionButtonLabel: 'Done, Next Step',
     isCompleted: false,
   });
+
+  const fenced = parseStepGuideResponse(
+    '```json\n{"stepNumber":1,"totalEstimatedSteps":3,"instruction":"Gather photo ID.","actionButtonLabel":"Next","isCompleted":false}\n```'
+  );
+  assert.equal(fenced.stepNumber, 1);
+  assert.equal(fenced.instruction, 'Gather photo ID.');
 });
 
 test('parseStepGuideResponse clamps totalEstimatedSteps >= stepNumber and supplies default label', () => {

@@ -34,9 +34,14 @@ export function parseStepGuideResponse(rawText: string): StepGuideResponse {
     throw new Error('Empty response received from the step-by-step guide.');
   }
 
+  const unfenced = trimmed
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
   let parsed: Record<string, unknown>;
   try {
-    parsed = JSON.parse(trimmed) as Record<string, unknown>;
+    parsed = JSON.parse(unfenced) as Record<string, unknown>;
   } catch {
     throw new Error('Unable to parse structured step response.');
   }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_ELIGIBILITY_CRITERIA,
+  MASTER_STAFF_CODES,
   calculateReadinessProgress,
   computeUnlockedVouchers,
   evaluateScchaEligibility,
@@ -13,12 +14,16 @@ import {
   validateStaffPasscode,
 } from './housingLogic';
 
-test('validateStaffPasscode and resolveStaffPasscodePartner accept WEHOPE2026 and HOMEFIRST2026', () => {
+test('validateStaffPasscode and resolveStaffPasscodePartner accept only master codes WEHOPE2026 and HOMEFIRST2026', () => {
+  assert.equal(MASTER_STAFF_CODES.wehope, 'WEHOPE2026');
+  assert.equal(MASTER_STAFF_CODES.homefirst, 'HOMEFIRST2026');
   assert.equal(validateStaffPasscode('WEHOPE2026'), true);
   assert.equal(validateStaffPasscode('  wehope2026  '), true);
   assert.equal(validateStaffPasscode('HOMEFIRST2026'), true);
   assert.equal(resolveStaffPasscodePartner('wehope2026'), 'wehope');
   assert.equal(resolveStaffPasscodePartner(' homefirst2026 '), 'homefirst');
+  assert.equal(resolveStaffPasscodePartner('ADMIN'), null);
+  assert.equal(resolveStaffPasscodePartner('OVERRIDE'), null);
   assert.equal(resolveStaffPasscodePartner('WRONG'), null);
   assert.equal(validateStaffPasscode('WRONG'), false);
   assert.equal(validateStaffPasscode(''), false);

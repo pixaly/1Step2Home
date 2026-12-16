@@ -41,6 +41,22 @@ test('tokenizeOfficialLinks merges combined SCCHA (Santa Clara County Housing Au
   }
 });
 
+test('tokenizeOfficialLinks links Santa Clara County Office of Supportive Housing and Santa Clara County Housing Authority (SCCHA)', () => {
+  const oshSegments = tokenizeOfficialLinks('Santa Clara County Office of Supportive Housing');
+  assert.equal(oshSegments.length, 1);
+  assert.equal(oshSegments[0].type, 'link');
+  if (oshSegments[0].type === 'link') {
+    assert.equal(oshSegments[0].href, OFFICIAL_URLS.sccOsh);
+  }
+
+  const scchaSegments = tokenizeOfficialLinks('Santa Clara County Housing Authority (SCCHA)');
+  assert.equal(scchaSegments.length, 1);
+  assert.equal(scchaSegments[0].type, 'link');
+  if (scchaSegments[0].type === 'link') {
+    assert.equal(scchaSegments[0].href, OFFICIAL_URLS.scchaMain);
+  }
+});
+
 test('tokenizeOfficialLinks does not break email addresses containing scchousingauthority.org or homefirstservices.org', () => {
   const input =
     'Email fairhousing@scchousingauthority.org or ce@homefirstservices.org · osh.santaclaracounty.gov';

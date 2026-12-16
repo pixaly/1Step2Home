@@ -1,0 +1,129 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  LANGUAGE_STORAGE_KEY,
+  SUPPORTED_LANGUAGES,
+  getSpeechLangForLanguage,
+  getTranslation,
+  loadStoredLanguage,
+  normalizeLanguageCode,
+  saveStoredLanguage,
+} from './index';
+import { tokenizeOfficialLinks } from '../utils/linkifyText';
+
+test('normalizeLanguageCode normalizes en, es, vi and regional variants', () => {
+  assert.equal(normalizeLanguageCode('en'), 'en');
+  assert.equal(normalizeLanguageCode('es'), 'es');
+  assert.equal(normalizeLanguageCode('ES-MX'), 'es');
+  assert.equal(normalizeLanguageCode('vi'), 'vi');
+  assert.equal(normalizeLanguageCode('vi-VN'), 'vi');
+  assert.equal(normalizeLanguageCode('fr'), 'en');
+  assert.equal(normalizeLanguageCode(null), 'en');
+});
+
+test('every supported language bundle includes all 5 steps, 10 sub-steps, and scam shield rules', () => {
+  assert.deepEqual(
+    SUPPORTED_LANGUAGES.map((l) => l.code),
+    ['en', 'es', 'vi']
+  );
+
+  for (const lang of SUPPORTED_LANGUAGES) {
+    const bundle = getTranslation(lang.code);
+    assert.equal(bundle.guide.steps.length, 5, `${lang.code} must have 5 steps`);
+    assert.deepEqual(
+      bundle.guide.steps.map((s) => s.id),
+      [1, 2, 3, 4, 5]
+    );
+    assert.equal(bundle.guide.myths.length, 3, `${lang.code} must have 3 myths`);
+    assert.equal(
+      bundle.guide.cesComparison.rows.length,
+      5,
+      `${lang.code} must have 5 CES vs Section 8 comparison rows`
+    );
+    assert.equal(
+      bundle.guide.cesComparison.howItWorks.length,
+      3,
+      `${lang.code} must have 3 How Each System Works explanations`
+    );
+    assert.equal(
+      bundle.guide.zeroIncomeGuide.featuredHref,
+      'https://www.lawdepot.com/us/business/affidavit-form/',
+      `${lang.code} must link cleanly to LawDepot Affidavit Form`
+    );
+    assert.equal(
+      bundle.guide.zeroIncomeGuide.guidancePoints.length,
+      3,
+      `${lang.code} must have 3 clear zero-income guidance points`
+    );
+    assert.equal(
+      bundle.guide.zeroIncomeGuide.alternates.length,
+      4,
+      `${lang.code} must have 4 free alternate choices`
+    );
+    assert.equal(
+      bundle.guide.scchaZeroIncomeGuide.steps.length,
+      4,
+      `${lang.code} must have 4 SCCHA zero-income verification steps`
+    );
+    assert.equal(
+      bundle.guide.scchaZeroIncomeGuide.steps[0].linkUrl,
+      'https://www.irs.gov/individuals/get-transcript',
+      `${lang.code} step 1 must link to IRS Get Transcript Portal`
+    );
+    assert.equal(
+      bundle.guide.scchaZeroIncomeGuide.steps[2].linkUrl,
+      'https://portal.scchousingauthority.org/',
+      `${lang.code} step 3 must link to SCCHA Tenant Portal`
+    );
+    assert.equal(bundle.stepDetail.subSteps.length, 10, `${lang.code} must have 10 sub-steps`);
+    assert.equal(bundle.scamShield.checklist.length, 4, `${lang.code} must have 4 checklist items`);
+    assert.equal(bundle.scamShield.rules.length, 3, `${lang.code} must have 3 scam rules`);
+    assert.ok(bundle.scamShield.verdicts.danger.headline.length > 0);
+    assert.ok(bundle.scamShield.verdicts.caution.headline.length > 0);
+    assert.ok(bundle.scamShield.verdicts.safe.headline.length > 0);
+    assert.ok(bundle.simulator.screens.length === 4);
+  }
+});
+
+test('getSpeechLangForLanguage maps languages to BCP-47 speech tags', () => {
+  assert.equal(getSpeechLangForLanguage('en'), 'en-US');
+  assert.equal(getSpeechLangForLanguage('es'), 'es-ES');
+  assert.equal(getSpeechLangForLanguage('vi'), 'vi-VN');
+});
+
+test('loadStoredLanguage and saveStoredLanguage round-trip language preference', () => {
+  const store = new Map<string, string>();
+  const mockStorage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, val: string) => {
+      store.set(key, val);
+    },
+  };
+
+  assert.equal(loadStoredLanguage(mockStorage), 'en');
+  saveStoredLanguage('vi', mockStorage);
+  assert.equal(store.get(LANGUAGE_STORAGE_KEY), 'vi');
+  assert.equal(loadStoredLanguage(mockStorage), 'vi');
+  saveStoredLanguage('es', mockStorage);
+  assert.equal(loadStoredLanguage(mockStorage), 'es');
+});
+
+test('official links remain clickable inside Spanish and Vietnamese translations', () => {
+  for (const code of ['es', 'vi'] as const) {
+    const bundle = getTranslation(code);
+    const heroSegments = tokenizeOfficialLinks(bundle.scamShield.heroBodyPrefix);
+    assert.ok(
+      heroSegments.some((s) => s.type === 'link' && s.domain === 'wehope.org'),
+      `${code} scamShield hero should link WeHOPE`
+    );
+    assert.ok(
+      heroSegments.some((s) => s.type === 'link' && s.domain === 'www.scchousingauthority.org'),
+      `${code} scamShield hero should link SCCHA`
+    );
+    const checklistSegments = tokenizeOfficialLinks(bundle.scamShield.checklist[2]);
+    assert.ok(
+      checklistSegments.some((s) => s.type === 'link' && s.domain === 'portal.scchousingauthority.org'),
+      `${code} checklist should link portal.scchousingauthority.org`
+    );
+  }
+});

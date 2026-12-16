@@ -1,4 +1,5 @@
-import { PUBLIC_STEPS, STEP_SUB_STEPS, SubStepItem } from '../data/housingData';
+import { SubStepItem } from '../data/housingData';
+import { LanguageCode, getTranslation } from '../i18n';
 
 export type ActivePage =
   | 'guide'
@@ -20,64 +21,75 @@ export interface ScamRiskVerdict {
   guidance: string;
 }
 
-export function getSubStepsForStep(stepId: number): SubStepItem[] {
-  return STEP_SUB_STEPS.filter((item) => item.stepId === stepId);
+export function getSubStepsForStep(
+  stepId: number,
+  language: LanguageCode = 'en'
+): SubStepItem[] {
+  const bundle = getTranslation(language);
+  return bundle.stepDetail.subSteps.filter((item) => item.stepId === stepId);
 }
 
-export function evaluateScamRisk(input: ScamRiskInput): ScamRiskVerdict {
+export function evaluateScamRisk(
+  input: ScamRiskInput,
+  language: LanguageCode = 'en'
+): ScamRiskVerdict {
+  const { verdicts } = getTranslation(language).scamShield;
+
   if (input.askedForMoney || input.askedForSsnOrPassword) {
     return {
       level: 'danger',
-      headline: 'High Scam Risk — Do Not Pay or Share Details',
-      guidance:
-        'Official WeHOPE navigation, Coordinated Entry, and SCCHA RentCafé waitlists never charge fees and never ask you to text or DM SSNs or passwords. Stop replying and call WeHOPE or SCCHA (408) 275-8770 directly.',
+      headline: verdicts.danger.headline,
+      guidance: verdicts.danger.guidance,
     };
   }
 
   if (input.unverifiedDomain) {
     return {
       level: 'caution',
-      headline: 'Verify the Website Before Logging In',
-      guidance:
-        'Official Santa Clara County Housing Authority portals end in scchousingauthority.org. Double-check the address with a WeHOPE case manager before entering your email or personal info.',
+      headline: verdicts.caution.headline,
+      guidance: verdicts.caution.guidance,
     };
   }
 
   return {
     level: 'safe',
-    headline: 'No Red Flags Checked Yet',
-    guidance:
-      'Keep checking every item in the Official Verification Checklist on the left before entering personal details or clicking an unfamiliar housing link.',
+    headline: verdicts.safe.headline,
+    guidance: verdicts.safe.guidance,
   };
 }
 
 export function getVoiceSummaryForState(
   activePage: ActivePage,
   selectedStepId: number | null,
-  selectedSubStepIndex: number
+  selectedSubStepIndex: number,
+  language: LanguageCode = 'en'
 ): string {
+  const bundle = getTranslation(language);
+  const { voiceSummaries } = bundle;
+
   switch (activePage) {
     case 'guide':
-      return '1Step2Home 5-Step Housing Readiness Guide. Temporary shelter and safe parking keep you stable, and these five steps help you enter Coordinated Entry and unlock every eligible Santa Clara County RentCafé voucher.';
+      return voiceSummaries.guide;
     case 'step-detail': {
       const stepId = selectedStepId ?? 1;
-      const step = PUBLIC_STEPS.find((s) => s.id === stepId) ?? PUBLIC_STEPS[0];
-      const subSteps = getSubStepsForStep(step.id);
+      const steps = bundle.guide.steps;
+      const step = steps.find((s) => s.id === stepId) ?? steps[0];
+      const subSteps = getSubStepsForStep(step.id, language);
       const subStep = subSteps[selectedSubStepIndex] ?? subSteps[0];
       if (subStep) {
-        return `${step.title}. ${subStep.subLabel}: ${subStep.title}. ${subStep.summary} Tip: ${subStep.actionTip}`;
+        return `${step.title}. ${subStep.subLabel}: ${subStep.title}. ${subStep.summary} ${voiceSummaries.tipWord} ${subStep.actionTip}`;
       }
       return `${step.title}. ${step.summary}`;
     }
     case 'scam-shield':
-      return 'Scam Shield Protection. WeHOPE services, Coordinated Entry assessments, and SCCHA RentCafé interest lists are 100 percent free. Never pay application fees or share SSNs or passwords over text.';
+      return voiceSummaries.scamShield;
     case 'simulator':
-      return 'RentCafé Portal Simulator. Practice setting up your account safely, claiming the Santa Clara County local live or work preference, and unlocking every eligible voucher before applying on the official portal.';
+      return voiceSummaries.simulator;
     case 'advocate':
-      return 'Advocate Directory, Pre-Intake Screener, and Housing Pathway Assistant. Check SCCHA income limits, contact verified county partners, or unlock the WeHOPE and HomeFirst partner workspaces.';
+      return voiceSummaries.advocate;
     case 'materials':
-      return 'Printable Housing Materials and 20-Item Application Checklist. Follow the step-by-step RentCafé order, review SCCHA income limits, and find WeHOPE East Palo Alto and San Jose intake contacts.';
+      return voiceSummaries.materials;
     default:
-      return '1Step2Home Housing Pathway Guide powered by WeHOPE and HomeFirst.';
+      return voiceSummaries.fallback;
   }
 }

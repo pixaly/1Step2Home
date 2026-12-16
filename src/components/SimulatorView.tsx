@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Info, Laptop, ShieldCheck } from 'lucide-react';
-import { SIMULATOR_SCREENS } from '../data/housingData';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   formatSimulatorPracticeSummary,
   getNextSimulatorIndex,
@@ -21,19 +21,21 @@ export function SimulatorView({
   coachTipsOn,
   onToggleCoachTips,
 }: SimulatorViewProps) {
-  const [practiceSelections, setPracticeSelections] = useState<string[]>([
-    'Housing Choice Voucher (HCV / Section 8)',
-    'Project-Based Vouchers (PBV)',
-    'Mainstream Vouchers (18–61 w/ Disability)',
-  ]);
+  const { t } = useLanguage();
+  const { simulator } = t;
+  const [practiceSelectionIndices, setPracticeSelectionIndices] = useState<number[]>([0, 1, 2]);
 
-  const currentScreen = SIMULATOR_SCREENS[simIndex] ?? SIMULATOR_SCREENS[0];
+  const currentScreen = simulator.screens[simIndex] ?? simulator.screens[0];
 
-  const togglePracticeOption = (option: string) => {
-    setPracticeSelections((prev) =>
-      prev.includes(option) ? prev.filter((item) => item !== option) : [...prev, option]
+  const togglePracticeOption = (idx: number) => {
+    setPracticeSelectionIndices((prev) =>
+      prev.includes(idx) ? prev.filter((item) => item !== idx) : [...prev, idx]
     );
   };
+
+  const selectedLabels = currentScreen.practiceOptions
+    ? currentScreen.practiceOptions.filter((_, idx) => practiceSelectionIndices.includes(idx))
+    : [];
 
   return (
     <div className="space-y-8">
@@ -45,15 +47,13 @@ export function SimulatorView({
           </div>
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#3730A3]">
-              Training Simulator · Safe Practice Mode
+              {simulator.eyebrow}
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F172A]">
-              <LinkedText tone="indigo" text="SCCHA RentCafé Portal Simulator" />
+              <LinkedText tone="indigo" text={simulator.title} />
             </h1>
             <p className="text-base text-[#334155] leading-relaxed max-w-2xl">
-              Practice the exact RentCafé enrollment choices with a sample persona before visiting
-              the official housing authority portal. Nothing typed here is submitted or saved to a
-              waitlist.
+              {simulator.description}
             </p>
           </div>
         </div>
@@ -64,15 +64,19 @@ export function SimulatorView({
           aria-pressed={coachTipsOn}
           className="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white border border-[#C7D2FE] text-[#3730A3] hover:bg-[#E0E7FF] transition-colors whitespace-nowrap shrink-0"
         >
-          Coach Tips: {coachTipsOn ? 'ON' : 'OFF'}
+          {coachTipsOn ? simulator.coachTipsOn : simulator.coachTipsOff}
         </button>
       </section>
 
       {/* Main Simulator Frame */}
       <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
-          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Simulator screens">
-            {SIMULATOR_SCREENS.map((screen, idx) => {
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="tablist"
+            aria-label={simulator.screensAria}
+          >
+            {simulator.screens.map((screen, idx) => {
               const isCurrent = idx === simIndex;
               return (
                 <button
@@ -87,13 +91,14 @@ export function SimulatorView({
                       : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
-                  Screen {screen.step}
+                  {simulator.screenTabPrefix} {screen.step}
                 </button>
               );
             })}
           </div>
           <span className="text-xs font-medium text-[#475569] tabular-nums">
-            Screen {simIndex + 1} of {SIMULATOR_SCREENS.length} · Sample Persona
+            {simulator.screenLabel} {simIndex + 1} {simulator.ofWord} {simulator.screens.length} ·{' '}
+            {simulator.samplePersona}
           </span>
         </div>
 
@@ -115,7 +120,7 @@ export function SimulatorView({
               readOnly
               value={
                 currentScreen.practiceOptions
-                  ? formatSimulatorPracticeSummary(practiceSelections)
+                  ? formatSimulatorPracticeSummary(selectedLabels)
                   : currentScreen.sampleValue
               }
               className="w-full min-h-[44px] px-4 py-3 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-[#0F172A] font-medium"
@@ -125,14 +130,14 @@ export function SimulatorView({
           {currentScreen.practiceOptions && (
             <div className="pt-1 space-y-3">
               <p className="text-xs font-semibold text-[#334155] tabular-nums">
-                Practice Selecting All Eligible Vouchers ({practiceSelections.length} selected)
+                {simulator.practiceHeading} ({selectedLabels.length} {simulator.selectedCountSuffix})
               </p>
               <div className="grid sm:grid-cols-2 gap-3">
-                {currentScreen.practiceOptions.map((option) => {
-                  const active = practiceSelections.includes(option);
+                {currentScreen.practiceOptions.map((option, idx) => {
+                  const active = practiceSelectionIndices.includes(idx);
                   return (
                     <label
-                      key={option}
+                      key={idx}
                       className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer text-sm min-h-[48px] transition-colors ${
                         active
                           ? 'border-[#3730A3] bg-[#EEF2FF] text-[#0F172A] font-medium'
@@ -142,7 +147,7 @@ export function SimulatorView({
                       <input
                         type="checkbox"
                         checked={active}
-                        onChange={() => togglePracticeOption(option)}
+                        onChange={() => togglePracticeOption(idx)}
                         className="w-4 h-4 accent-[#3730A3] shrink-0"
                       />
                       <span>{option}</span>
@@ -157,7 +162,7 @@ export function SimulatorView({
             <div className="p-4 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] text-sm text-[#312E81] flex items-start gap-3 leading-relaxed">
               <Info className="w-4 h-4 text-[#3730A3] shrink-0 mt-1" aria-hidden="true" />
               <p>
-                <strong className="font-semibold">Coach Tip:</strong>{' '}
+                <strong className="font-semibold">{simulator.coachTipPrefix}</strong>{' '}
                 <LinkedText tone="indigo" text={currentScreen.coachTip} />
               </p>
             </div>
@@ -169,23 +174,23 @@ export function SimulatorView({
             type="button"
             disabled={simIndex === 0}
             onClick={() =>
-              onChangeSimIndex(getNextSimulatorIndex(simIndex, SIMULATOR_SCREENS.length, 'prev'))
+              onChangeSimIndex(getNextSimulatorIndex(simIndex, simulator.screens.length, 'prev'))
             }
             className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
-            Previous Screen
+            {simulator.prevBtn}
           </button>
 
           <button
             type="button"
             onClick={() =>
-              onChangeSimIndex(getNextSimulatorIndex(simIndex, SIMULATOR_SCREENS.length, 'next'))
+              onChangeSimIndex(getNextSimulatorIndex(simIndex, simulator.screens.length, 'next'))
             }
             className="min-h-[44px] px-5 py-2 text-sm font-semibold rounded-lg bg-[#3730A3] text-white hover:bg-[#312E81] transition-colors"
           >
-            {simIndex === SIMULATOR_SCREENS.length - 1
-              ? 'Restart Walkthrough'
-              : 'Save & Next Screen'}
+            {simIndex === simulator.screens.length - 1
+              ? simulator.restartBtn
+              : simulator.nextBtn}
           </button>
         </div>
       </section>
@@ -196,12 +201,11 @@ export function SimulatorView({
           <ShieldCheck className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1">
             <h3 className="text-sm font-semibold text-[#0F172A]">
-              <LinkedText text="Ready for the Real SCCHA Portal?" />
+              <LinkedText text={simulator.readyTitle} />
             </h3>
             <p className="text-xs text-[#475569] leading-relaxed">
-              Always verify the address ends in{' '}
-              <LinkedText text="scchousingauthority.org" /> and select &ldquo;I do NOT have a
-              registration code&rdquo; when creating a new account.
+              {simulator.readyBodyPrefix}{' '}
+              <LinkedText text="scchousingauthority.org" /> {simulator.readyBodySuffix}
             </p>
           </div>
         </div>

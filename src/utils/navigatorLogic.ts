@@ -1,6 +1,39 @@
+export interface GroundedSource {
+  url: string;
+  title: string;
+}
+
 export interface ChatMessage {
   role: 'user' | 'assistant';
   text: string;
+  sources?: GroundedSource[];
+}
+
+export function sanitizeGroundedSources(raw: unknown): GroundedSource[] {
+  if (!Array.isArray(raw)) return [];
+  const byUrl = new Map<string, GroundedSource>();
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const rawUrl = typeof (item as { url?: unknown }).url === 'string' ? (item as { url: string }).url.trim() : '';
+    if (!rawUrl) continue;
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') continue;
+      const normalizedUrl = parsed.toString();
+      if (byUrl.has(normalizedUrl)) continue;
+      const rawTitle =
+        typeof (item as { title?: unknown }).title === 'string'
+          ? (item as { title: string }).title.trim()
+          : '';
+      byUrl.set(normalizedUrl, {
+        url: normalizedUrl,
+        title: rawTitle || parsed.hostname.replace(/^www\./, ''),
+      });
+    } catch {
+      // Ignore malformed URLs
+    }
+  }
+  return Array.from(byUrl.values()).slice(0, 8);
 }
 
 export interface NavigatorPhase {
@@ -52,20 +85,26 @@ const SSN_PATTERN = /\b\d{3}[-\s]\d{2}[-\s]\d{4}\b|\b\d{9}\b/;
 const DOB_PATTERN = /\b(date of birth|dob\s*[:=]|born\s+on\s+\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\b/i;
 const PASSWORD_PATTERN = /\b(my\s+password\s+is|password\s*[:=]|passcode\s*[:=]|pin\s+is\s+\d{4,})\b/i;
 const EMAIL_PATTERN = /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g;
-const PHONE_PATTERN = /\b(?:\+?1[-\s.]?)?(?:\(\d{3}\)|\d{3})[-\s.]\d{3}[-\s.]\d{4}\b/g;
+const PHONE_PATTERN = /(?<!\d)(?:\+?1[-\s.]?)?(?:\(\d{3}\)|\d{3})[-\s.]\d{3}[-\s.]\d{4}\b/g;
 const HMIS_ID_PATTERN = /\b(hmis\s*(?:id|#|number)\s*[:=#]?\s*[a-z0-9-]+|client\s*(?:id|#)\s*[:=#]?\s*[a-z0-9-]+|case\s*(?:id|#|number)\s*[:=#]?\s*[a-z0-9-]+)\b/i;
 const STREET_ADDRESS_PATTERN = /\b\d{2,5}\s+[A-Za-z0-9.\s]{2,30}\s+(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pl|Place)\b(?:\s*(?:#|Apt|Unit)\s*[A-Za-z0-9-]+)?/i;
 
-const PUBLIC_OFFICIAL_EMAILS = new Set(['ce@homefirstservices.org']);
+const PUBLIC_OFFICIAL_EMAILS = new Set([
+  'ce@homefirstservices.org',
+  'fairhousing@scchousingauthority.org',
+]);
 const PUBLIC_OFFICIAL_PHONES = new Set([
   '6503308000',
   '4084022402',
   '4082758770',
+  '4089933041',
   '4085392100',
   '4083852400',
   '8665425480',
   '4082430222',
   '4087384321',
+  '4082802424',
+  '8005515554',
 ]);
 
 export function detectSensitivePii(text: string): PiiDetectionResult {

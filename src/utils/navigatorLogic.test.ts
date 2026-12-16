@@ -5,6 +5,7 @@ import {
   detectSensitivePii,
   inferNavigatorPhase,
   sanitizeChatMessages,
+  sanitizeGroundedSources,
 } from './navigatorLogic';
 
 test('NAVIGATOR_PHASES defines all 5 sequential phases', () => {
@@ -90,4 +91,20 @@ test('inferNavigatorPhase tracks phase 1 through phase 5 from assistant turns', 
     ]),
     5
   );
+});
+
+test('sanitizeGroundedSources filters unsafe URLs, deduplicates, and supplies hostname fallback', () => {
+  const result = sanitizeGroundedSources([
+    { url: 'https://www.scchousingauthority.org/housing/', title: 'SCCHA Housing' },
+    { url: 'https://www.scchousingauthority.org/housing/', title: 'Duplicate' },
+    { url: 'https://www.wehope.org', title: '' },
+    { url: 'javascript:alert(1)', title: 'Bad' },
+    { url: 'not-a-url', title: 'Malformed' },
+  ]);
+
+  assert.deepEqual(result, [
+    { url: 'https://www.scchousingauthority.org/housing/', title: 'SCCHA Housing' },
+    { url: 'https://www.wehope.org/', title: 'wehope.org' },
+  ]);
+  assert.deepEqual(sanitizeGroundedSources(null), []);
 });

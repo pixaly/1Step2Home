@@ -36,3 +36,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  @page {
+    margin: 0.55in;
+  }
+
+  html, body {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+}
+

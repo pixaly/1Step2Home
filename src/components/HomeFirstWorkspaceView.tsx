@@ -99,42 +99,42 @@ export function HomeFirstWorkspaceView({
 
   return (
     <div className="space-y-6">
-      {/* HomeFirst Workspace Banner */}
+      {/* HomeFirst Resident Applicant Workshop Banner */}
       <section className="bg-[#1E3A5F] text-white rounded-2xl p-6 sm:p-8 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs font-medium text-[#BFDBFE]">
             <LinkedText
               tone="on-dark"
-              text="HomeFirst Partner Workspace · Santa Clara County Coordinated Entry & HOPE"
+              text="HomeFirst Resident Applicant Workshop · Santa Clara County Coordinated Entry & HOPE"
             />
           </p>
           <span className="inline-flex items-center gap-1.5 text-xs text-[#DBEAFE]">
             <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Zero-PII Safe · No client names, SSNs, or HMIS IDs</span>
+            <span>Zero-PII Safe · No legal names, SSNs, or HMIS IDs</span>
           </span>
         </div>
         <h2 className="font-display text-2xl sm:text-3xl font-semibold">
-          Coordinated Entry Triage &amp; HOPE Move-In Desk
+          Resident Applicant Triage &amp; HOPE Move-In Planner
         </h2>
         <p className="text-sm sm:text-base text-[#E0F2FE] leading-relaxed max-w-3xl">
           <LinkedText
             tone="on-dark"
-            text="Route Santa Clara County households to Here4You shelter beds, verify VI-SPDAT & SCCHA RentCafé synchronization, and prepare one-time HOPE security deposit packets once a unit is matched."
+            text="Designed for HomeFirst resident applicants: find immediate Here4You shelter routing, confirm VI-SPDAT & SCCHA RentCafé synchronization, and estimate one-time HOPE security deposit assistance once matched to an apartment."
           />
         </p>
       </section>
 
-      {/* HomeFirst Sub-Tabs */}
+      {/* HomeFirst Resident Applicant Workshop Sub-Tabs */}
       <div
         className="bg-white border border-[#E2E8F0] rounded-2xl p-2 flex flex-wrap gap-2"
         role="tablist"
-        aria-label="HomeFirst Workspace tools"
+        aria-label="HomeFirst Resident Applicant Workshop modules"
       >
         {(
           [
-            { id: 'triage', label: '1. Coordinated Entry & Triage' },
-            { id: 'hope-deposit', label: '2. HOPE Deposit & Move-In' },
-            { id: 'directory', label: '3. Shelter & Partner Handoffs' },
+            { id: 'triage', label: '1. Applicant Housing Triage' },
+            { id: 'hope-deposit', label: '2. HOPE Move-In & Deposit Planner' },
+            { id: 'directory', label: '3. Shelter & County Contacts' },
           ] as const
         ).map((tab) => {
           const active = activeTab === tab.id;
@@ -165,10 +165,10 @@ export function HomeFirstWorkspaceView({
             <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
               <div>
                 <h3 className="text-base font-semibold text-[#0F172A]">
-                  1. Anonymized Household Triage
+                  1. Your Household Triage (Zero PII)
                 </h3>
                 <p className="text-xs text-[#475569] mt-0.5">
-                  Select situational factors without entering personal identifiers.
+                  Select your current situation without entering names or personal IDs.
                 </p>
               </div>
               <button
@@ -312,7 +312,7 @@ export function HomeFirstWorkspaceView({
               <div>
                 <p className="text-xs font-semibold text-[#1E3A5F]">{triagePlan.priorityTier}</p>
                 <h3 className="text-base font-semibold text-[#0F172A] mt-0.5">
-                  <LinkedText tone="navy" text="2. HomeFirst Routing & Coordinated Entry Brief" />
+                  <LinkedText tone="navy" text="2. Your HomeFirst Routing & Coordinated Entry Plan" />
                 </h3>
               </div>
 
