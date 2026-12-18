@@ -4,7 +4,6 @@ import {
   Cloud,
   CloudOff,
   EyeOff,
-  Lock,
   LogIn,
   LogOut,
   Monitor,
@@ -15,8 +14,6 @@ import {
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import {
-  AUTO_LOCK_OPTIONS,
-  AutoLockMinutes,
   DEFAULT_PRIVACY_SETTINGS,
   UserPrivacySettings,
   maskEmailAddress,
@@ -31,9 +28,8 @@ interface PrivacyModalProps {
   settingsSavedNotice: string | null;
   completedStepCount: number;
   prepChecklistCount: number;
+  zeroIncomeChecklistCount: number;
   orderChecklistCount: number;
-  homefirstCheckCount: number;
-  isStaffMode: boolean;
   authReady: boolean;
   firebaseUser: User | null;
   isSigningIn: boolean;
@@ -42,7 +38,6 @@ interface PrivacyModalProps {
   onResetPrivacyDefaults: () => void;
   onSignInWithGoogle: () => Promise<void>;
   onSignOut: () => Promise<void>;
-  onLockStaffMode: () => void;
   onClearLocalOnly: () => void;
   onClearLocalAndCloud: () => Promise<void>;
   onClose: () => void;
@@ -91,17 +86,21 @@ function SettingSwitch({
         aria-checked={checked}
         disabled={disabled}
         onClick={onToggle}
-        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] disabled:opacity-50 ${
-          checked
-            ? 'bg-[#0F766E] border-[#0F766E]'
-            : 'bg-[#E2E8F0] border-[#CBD5E1]'
-        }`}
+        className="inline-flex items-center justify-end min-w-[48px] min-h-[44px] shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] disabled:opacity-50"
       >
         <span
-          className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
-            checked ? 'translate-x-5.5' : 'translate-x-1'
+          className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${
+            checked
+              ? 'bg-[#0F766E] border-[#0F766E]'
+              : 'bg-[#E2E8F0] border-[#CBD5E1]'
           }`}
-        />
+        >
+          <span
+            className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
+              checked ? 'translate-x-5.5' : 'translate-x-1'
+            }`}
+          />
+        </span>
       </button>
     </div>
   );
@@ -114,9 +113,8 @@ export function PrivacyModal({
   settingsSavedNotice,
   completedStepCount,
   prepChecklistCount,
+  zeroIncomeChecklistCount,
   orderChecklistCount,
-  homefirstCheckCount,
-  isStaffMode,
   authReady,
   firebaseUser,
   isSigningIn,
@@ -125,7 +123,6 @@ export function PrivacyModal({
   onResetPrivacyDefaults,
   onSignInWithGoogle,
   onSignOut,
-  onLockStaffMode,
   onClearLocalOnly,
   onClearLocalAndCloud,
   onClose,
@@ -153,8 +150,8 @@ export function PrivacyModal({
   const totalSavedItems =
     completedStepCount +
     prepChecklistCount +
-    orderChecklistCount +
-    homefirstCheckCount;
+    zeroIncomeChecklistCount +
+    orderChecklistCount;
 
   const isSignedInVerified = Boolean(firebaseUser && firebaseUser.emailVerified);
   const isActivelySyncing = isSignedInVerified && privacySettings.cloudSyncEnabled;
@@ -189,7 +186,7 @@ export function PrivacyModal({
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-[#0F172A]/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -199,15 +196,17 @@ export function PrivacyModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="privacy-modal-title"
-        className="bg-white border border-[#E2E8F0] rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto"
+        className="bg-white border border-[#E2E8F0] rounded-t-3xl sm:rounded-2xl max-w-xl w-full p-4 sm:p-6 pb-safe shadow-xl space-y-5 max-h-[92dvh] overflow-y-auto"
       >
+        <div className="w-10 h-1.5 rounded-full bg-[#CBD5E1] mx-auto sm:hidden" aria-hidden="true" />
+
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
-          <div className="flex items-center gap-3">
+        <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5 text-[#0F766E]" aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2
                 id="privacy-modal-title"
                 className="font-display text-lg font-semibold text-[#0F172A]"
@@ -225,9 +224,9 @@ export function PrivacyModal({
             type="button"
             onClick={onClose}
             aria-label="Close privacy and security settings"
-            className="p-2 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors shrink-0"
           >
-            <X className="w-4 h-4" aria-hidden="true" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -252,9 +251,9 @@ export function PrivacyModal({
               <button
                 type="button"
                 onClick={onResetPrivacyDefaults}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:underline"
+                className="inline-flex items-center gap-1 min-h-[44px] px-2 text-xs font-semibold text-[#0F766E] hover:underline"
               >
-                <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Reset Defaults</span>
               </button>
             )}
@@ -304,7 +303,7 @@ export function PrivacyModal({
               description={
                 privacySettings.sharedDeviceMode
                   ? 'Enabled automatically while Shared / Public Device Mode is active.'
-                  : 'Displays a masked address (e.g., 1s***@gmail.com) to protect shoulder-surfing privacy.'
+                  : 'Displays a masked address (e.g., ap***@example.com) to protect shoulder-surfing privacy.'
               }
               checked={shouldMaskEmail}
               disabled={privacySettings.sharedDeviceMode}
@@ -313,48 +312,6 @@ export function PrivacyModal({
                 onUpdatePrivacySettings({ maskEmailInUi: !privacySettings.maskEmailInUi })
               }
             />
-
-            {/* Staff Workspace Inactivity Auto-Lock */}
-            <div className="py-3.5 space-y-2.5">
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center shrink-0 mt-0.5">
-                  <Lock className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#0F172A]">
-                    Staff Workspace Auto-Lock Timer
-                  </p>
-                  <p className="text-xs text-[#475569] leading-relaxed mt-0.5">
-                    Automatically locks WeHOPE and HomeFirst partner tools after inactivity.
-                  </p>
-                </div>
-              </div>
-
-              <div
-                className="grid grid-cols-4 gap-1.5 pl-11"
-                role="group"
-                aria-label="Staff workspace auto-lock duration"
-              >
-                {AUTO_LOCK_OPTIONS.map((minutes: AutoLockMinutes) => {
-                  const selected = privacySettings.autoLockMinutes === minutes;
-                  return (
-                    <button
-                      key={minutes}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => onUpdatePrivacySettings({ autoLockMinutes: minutes })}
-                      className={`min-h-[36px] px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors tabular-nums ${
-                        selected
-                          ? 'bg-[#0F766E] border-[#0F766E] text-white'
-                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155] hover:border-[#0F766E]'
-                      }`}
-                    >
-                      {minutes === 0 ? 'Off' : `${minutes} min`}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
           </div>
         </section>
 
@@ -408,9 +365,9 @@ export function PrivacyModal({
               <button
                 type="button"
                 onClick={() => void onSignOut()}
-                className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#0F766E] bg-white text-[#0F766E] hover:bg-[#CCFBF1]/40 transition-colors"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#0F766E] bg-white text-[#0F766E] hover:bg-[#CCFBF1]/40 transition-colors"
               >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <LogOut className="w-4 h-4" aria-hidden="true" />
                 <span>Sign Out</span>
               </button>
             ) : (
@@ -418,21 +375,10 @@ export function PrivacyModal({
                 type="button"
                 disabled={!authReady || isSigningIn}
                 onClick={() => void onSignInWithGoogle()}
-                className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#115E59] disabled:opacity-50 transition-colors"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#115E59] disabled:opacity-50 transition-colors"
               >
-                <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+                <LogIn className="w-4 h-4" aria-hidden="true" />
                 <span>{isSigningIn ? 'Signing in...' : 'Sign in with Google to Sync'}</span>
-              </button>
-            )}
-
-            {isStaffMode && (
-              <button
-                type="button"
-                onClick={onLockStaffMode}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
-              >
-                <Lock className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
-                <span>Lock Staff Workspace Now</span>
               </button>
             )}
           </div>
@@ -455,13 +401,13 @@ export function PrivacyModal({
           <div className="grid grid-cols-2 gap-2 text-[#475569] tabular-nums">
             <span>4-Step Guide: {completedStepCount}</span>
             <span>Prep Checklist: {prepChecklistCount}</span>
+            <span>Zero-Income Checklist: {zeroIncomeChecklistCount}</span>
             <span>20-Item Order: {orderChecklistCount}</span>
-            <span>HomeFirst Packet: {homefirstCheckCount}</span>
           </div>
         </section>
 
         {/* Footer Actions with Two-Step Clear Confirmation */}
-        <div className="space-y-3 pt-1">
+        <div className="space-y-3 pt-1 pb-2 sm:pb-0">
           {confirmingClear && (
             <div
               role="alert"
@@ -470,12 +416,12 @@ export function PrivacyModal({
               <p className="text-xs font-semibold text-[#991B1B]">
                 Choose which saved checklists and reminders to clear:
               </p>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={isClearing}
                   onClick={handleConfirmLocalClear}
-                  className="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEE2E2] disabled:opacity-50 transition-colors"
+                  className="min-h-[44px] px-3 py-2 text-xs font-semibold rounded-lg border border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEE2E2] disabled:opacity-50 transition-colors"
                 >
                   Clear Local Browser Only
                 </button>
@@ -484,7 +430,7 @@ export function PrivacyModal({
                     type="button"
                     disabled={isClearing}
                     onClick={() => void handleConfirmCloudClear()}
-                    className="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#B91C1C] text-white hover:bg-[#991B1B] disabled:opacity-50 transition-colors"
+                    className="min-h-[44px] px-3 py-2 text-xs font-semibold rounded-lg bg-[#B91C1C] text-white hover:bg-[#991B1B] disabled:opacity-50 transition-colors"
                   >
                     {isClearing ? 'Clearing...' : 'Clear Local & Cloud Data'}
                   </button>
@@ -493,7 +439,7 @@ export function PrivacyModal({
                   type="button"
                   disabled={isClearing}
                   onClick={() => setConfirmingClear(false)}
-                  className="min-h-[38px] px-3 py-1.5 text-xs font-medium text-[#475569] hover:text-[#0F172A] transition-colors"
+                  className="min-h-[44px] px-3 py-2 text-xs font-medium text-[#475569] hover:text-[#0F172A] transition-colors"
                 >
                   Cancel
                 </button>
@@ -501,12 +447,12 @@ export function PrivacyModal({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center justify-between gap-2.5">
             <button
               type="button"
               disabled={totalSavedItems === 0 && !isSignedInVerified}
               onClick={() => setConfirmingClear((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2] disabled:opacity-40 disabled:cursor-not-allowed transition-colors order-2 sm:order-1"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Clear Saved Data...</span>
@@ -515,7 +461,7 @@ export function PrivacyModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-5 py-2 text-sm font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#115E59] transition-colors"
+              className="min-h-[44px] px-5 py-2 text-sm font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#115E59] transition-colors order-1 sm:order-2"
             >
               Done
             </button>

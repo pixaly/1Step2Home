@@ -14,7 +14,7 @@
         },
         "completedSteps": {
           "type": "array",
-          "description": "List of completed 5-step pathway step IDs (bounded to max 10 items)."
+          "description": "List of completed 4-step pathway step IDs (bounded to max 10 items)."
         },
         "checkedPrepItems": {
           "type": "array",

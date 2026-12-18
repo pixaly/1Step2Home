@@ -234,9 +234,7 @@ export function validateWorkflowNoteDraft(
 }
 
 export function createSafeNoteId(): string {
-  const rand =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID().replace(/[^a-zA-Z0-9_-]/g, '')
-      : `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-  return `note_${rand}`.slice(0, MAX_ID_LENGTH);
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `note_${hex}`.slice(0, MAX_ID_LENGTH);
 }

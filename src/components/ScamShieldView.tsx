@@ -34,9 +34,9 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Amber Hero Banner */}
-      <section className="bg-[#FFFBEB] border border-[#FCD34D] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-start gap-4">
+      <section className="bg-[#FFFBEB] border border-[#FCD34D] rounded-2xl p-4 sm:p-8 flex flex-col sm:flex-row sm:items-start gap-4">
         <div className="w-11 h-11 rounded-lg bg-[#FEF3C7] border border-[#F59E0B] flex items-center justify-center shrink-0">
           <ShieldAlert className="w-5 h-5 text-[#B45309]" aria-hidden="true" />
         </div>
@@ -47,7 +47,7 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
           <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F172A]">
             {scamShield.heroTitle}
           </h1>
-          <p className="text-base text-[#334155] leading-relaxed max-w-2xl">
+          <p className="text-sm sm:text-base text-[#334155] leading-relaxed max-w-2xl">
             <LinkedText tone="amber" text={scamShield.heroBodyPrefix} />{' '}
             <strong className="font-semibold text-[#0F172A]">{scamShield.freeHighlight}</strong>.{' '}
             {scamShield.heroBodySuffix}
@@ -56,8 +56,8 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
       </section>
 
       {/* Verification Checklist + Quick-Check Tool */}
-      <div className="grid lg:grid-cols-12 gap-8 items-start">
-        <section className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
+      <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        <section className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-6 space-y-4">
           <div className="flex items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
             <div>
               <h2 className="font-display text-xl font-semibold text-[#0F172A]">
@@ -86,7 +86,7 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleVerification(idx)}
-                      className="mt-0.5 w-4 h-4 accent-[#B45309] shrink-0"
+                      className="mt-0.5 w-5 h-5 accent-[#B45309] shrink-0"
                     />
                     <span className="min-w-0 break-words">
                       <LinkedText tone="amber" text={item} />
@@ -99,7 +99,7 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
         </section>
 
         {/* Quick-Check Tool */}
-        <section className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
+        <section className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-6 space-y-4">
           <div className="border-b border-[#E2E8F0] pb-3">
             <h2 className="font-display text-xl font-semibold text-[#0F172A]">
               {scamShield.quickCheckTitle}
@@ -108,32 +108,32 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
           </div>
 
           <div className="space-y-2.5">
-            <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer text-sm min-h-[48px]">
+            <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer text-sm min-h-[52px]">
               <input
                 type="checkbox"
                 checked={askedForMoney}
                 onChange={(e) => setAskedForMoney(e.target.checked)}
-                className="mt-0.5 w-4 h-4 accent-[#B45309] shrink-0"
+                className="mt-0.5 w-5 h-5 accent-[#B45309] shrink-0"
               />
               <span className="text-[#0F172A]">{scamShield.flagAskedMoney}</span>
             </label>
 
-            <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer text-sm min-h-[48px]">
+            <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer text-sm min-h-[52px]">
               <input
                 type="checkbox"
                 checked={askedForSsnOrPassword}
                 onChange={(e) => setAskedForSsnOrPassword(e.target.checked)}
-                className="mt-0.5 w-4 h-4 accent-[#B45309] shrink-0"
+                className="mt-0.5 w-5 h-5 accent-[#B45309] shrink-0"
               />
               <span className="text-[#0F172A]">{scamShield.flagAskedSsnPassword}</span>
             </label>
 
-            <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer text-sm min-h-[48px]">
+            <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer text-sm min-h-[52px]">
               <input
                 type="checkbox"
                 checked={unverifiedDomain}
                 onChange={(e) => setUnverifiedDomain(e.target.checked)}
-                className="mt-0.5 w-4 h-4 accent-[#B45309] shrink-0"
+                className="mt-0.5 w-5 h-5 accent-[#B45309] shrink-0"
               />
               <span className="text-[#0F172A] min-w-0 break-words">
                 <LinkedText tone="amber" text={scamShield.flagUnverifiedDomain} />
@@ -207,25 +207,25 @@ export function ScamShieldView({ onGoToAdvocate }: ScamShieldViewProps) {
       </section>
 
       {/* Verify directly */}
-      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6">
         <div className="space-y-1.5">
           <h2 className="text-lg font-semibold text-[#0F172A]">{scamShield.verifyTitle}</h2>
           <p className="text-sm text-[#334155] leading-relaxed">
             <LinkedText tone="amber" text={scamShield.verifyBody} />
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
           <a
             href={WEHOPE_LOCATIONS[0].tel}
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#B45309] text-white text-sm font-semibold hover:bg-[#92400E] transition-colors tabular-nums"
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-lg bg-[#B45309] text-white text-sm font-semibold hover:bg-[#92400E] transition-colors tabular-nums"
           >
-            <PhoneCall className="w-4 h-4" aria-hidden="true" />
+            <PhoneCall className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{WEHOPE_LOCATIONS[0].phone}</span>
           </a>
           <button
             type="button"
             onClick={onGoToAdvocate}
-            className="min-h-[44px] px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
+            className="min-h-[48px] px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors text-center"
           >
             {scamShield.openAdvocateBtn}
           </button>

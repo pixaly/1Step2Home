@@ -13,8 +13,6 @@ test('buildReadinessExportPacket aggregates completion counts and Zero-PII notic
     completedSteps: [1, 2, 2],
     checkedPrepItems: [0, 3, 99],
     checkedOrderItems: [1, 2, 16, 25],
-    handoffChecks: ['match-letter'],
-    homefirstChecks: ['hf-match-letter', 'hf-rent-cap'],
     criteria: {
       ...DEFAULT_ELIGIBILITY_CRITERIA,
       veteran: true,
@@ -39,8 +37,6 @@ test('buildReadinessExportPacket aggregates completion counts and Zero-PII notic
 
   assert.ok(packet.zeroPiiNotice.includes('Contains no client names, Social Security numbers'));
   assert.ok(packet.blueprintSection?.vouchers.some((v) => v.code.includes('HUD-VASH')));
-  assert.equal(packet.workshopProgress.rscHandoffDone, 1);
-  assert.equal(packet.workshopProgress.homefirstHopeDone, 2);
 });
 
 test('buildReadinessExportPacket respects section filter options and localization', () => {
@@ -49,8 +45,6 @@ test('buildReadinessExportPacket respects section filter options and localizatio
     completedSteps: [1, 2, 3, 4],
     checkedPrepItems: [],
     checkedOrderItems: [],
-    handoffChecks: [],
-    homefirstChecks: [],
     criteria: DEFAULT_ELIGIBILITY_CRITERIA,
     options: {
       ...DEFAULT_EXPORT_OPTIONS,

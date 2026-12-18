@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   NAVIGATOR_PHASES,
+  detectExtendedPii,
   detectSensitivePii,
   inferNavigatorPhase,
   sanitizeChatMessages,
@@ -27,6 +28,15 @@ test('detectSensitivePii flags SSNs, DOB phrases, and passwords while allowing s
 
   const safePhone = detectSensitivePii('Call (408) 385-2400 for shelter beds');
   assert.equal(safePhone.hasPii, false);
+
+  assert.equal(
+    detectExtendedPii('Submit written appeal to info@homefirstservices.org', true).hasPii,
+    false
+  );
+  assert.equal(
+    detectExtendedPii('Email me at resident.name@gmail.com', true).hasPii,
+    true
+  );
 });
 
 test('sanitizeChatMessages filters invalid items and trims text', () => {

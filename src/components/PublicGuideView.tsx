@@ -1,8 +1,18 @@
-import { ArrowRight, CheckCircle2, FileDown, RotateCcw, ShieldCheck, XCircle } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  FileDown,
+  FileText,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+  XCircle,
+} from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { calculateReadinessProgress } from '../utils/housingLogic';
 import { ActivePage, getSubStepsForStep } from '../utils/routeHelpers';
 import { EditorialImage } from './EditorialImage';
+import { HomeFirstLetterMode } from './HomeFirstAppealGenerator';
 import { LinkedText } from './LinkedText';
 import { ScchaZeroIncomeGuide } from './ScchaZeroIncomeGuide';
 
@@ -13,10 +23,13 @@ interface PublicGuideViewProps {
   onResetProgress: () => void;
   onNavigatePage: (page: ActivePage) => void;
   onOpenCoordinatedEntry: () => void;
+  onOpenAppealGenerator: (mode?: HomeFirstLetterMode) => void;
   onOpenExport: () => void;
   scchaZeroIncomeSteps: string[];
   onToggleScchaZeroIncomeStep: (id: string) => void;
   onResetScchaZeroIncomeSteps: () => void;
+  isCloudSynced?: boolean;
+  isSharedDeviceMode?: boolean;
 }
 
 export function PublicGuideView({
@@ -26,30 +39,33 @@ export function PublicGuideView({
   onResetProgress,
   onNavigatePage,
   onOpenCoordinatedEntry,
+  onOpenAppealGenerator,
   onOpenExport,
   scchaZeroIncomeSteps,
   onToggleScchaZeroIncomeStep,
   onResetScchaZeroIncomeSteps,
+  isCloudSynced = false,
+  isSharedDeviceMode = false,
 }: PublicGuideViewProps) {
   const { language, t } = useLanguage();
   const { guide, coordinatedEntryGuide } = t;
   const progress = calculateReadinessProgress(completedSteps, guide.steps.length);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 sm:space-y-10">
       {/* Editorial Hero Split */}
-      <section className="grid lg:grid-cols-12 gap-8 items-stretch">
-        <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
-          <div className="space-y-4">
+      <section className="grid lg:grid-cols-12 gap-5 sm:gap-8 items-stretch">
+        <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6">
+          <div className="space-y-3 sm:space-y-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
               <LinkedText text={guide.eyebrow} />
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#0F172A] leading-tight">
+            <h1 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight text-[#0F172A] leading-tight">
               {guide.heroTitle}
             </h1>
             <p className="text-base text-[#334155] leading-relaxed max-w-2xl">
               <LinkedText text={guide.heroIntroPrefix} />
-              <LinkedText text="HomeFirst" />. {guide.heroIntroSuffix}
+              <LinkedText text="HomeFirst" />. <LinkedText text={guide.heroIntroSuffix} />
             </p>
           </div>
 
@@ -61,11 +77,11 @@ export function PublicGuideView({
                 </span>
                 <span className="text-[#475569] font-normal">({progress.percent}%)</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={onOpenExport}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] hover:bg-[#CCFBF1] min-h-[40px] px-3 rounded-lg transition-colors whitespace-nowrap"
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] hover:bg-[#CCFBF1] min-h-[44px] px-3.5 rounded-lg transition-colors whitespace-nowrap"
                 >
                   <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{guide.exportSummaryBtn}</span>
@@ -74,7 +90,7 @@ export function PublicGuideView({
                   <button
                     type="button"
                     onClick={onResetProgress}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] min-h-[40px] px-3 rounded-lg hover:bg-[#F8FAFC] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] min-h-[44px] px-3.5 rounded-lg hover:bg-[#F8FAFC] transition-colors whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{guide.resetProgress}</span>
@@ -99,7 +115,13 @@ export function PublicGuideView({
 
             <div className="flex items-start gap-2 text-xs text-[#475569]">
               <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{guide.privacySafeNotice}</span>
+              <span>
+                {isSharedDeviceMode
+                  ? 'Shared Device Mode active: Checklists stay in memory only and are never saved to this browser.'
+                  : isCloudSynced
+                    ? 'Privacy Safe: Zero-PII checklists are synced to your signed-in Google account. Never enter real names, SSNs, or HMIS IDs.'
+                    : guide.privacySafeNotice}
+              </span>
             </div>
           </div>
         </div>
@@ -138,7 +160,7 @@ export function PublicGuideView({
                       : 'bg-white border-[#E2E8F0] hover:border-[#0F766E]'
                   }`}
                 >
-                  <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div
                       onClick={() => onOpenStep(step.id)}
                       className="flex-1 text-left space-y-2 cursor-pointer"
@@ -158,7 +180,7 @@ export function PublicGuideView({
                           </span>
                         )}
                       </div>
-                      <h3 className="text-lg font-semibold text-[#0F172A]">
+                      <h3 className="text-base sm:text-lg font-semibold text-[#0F172A]">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -175,19 +197,19 @@ export function PublicGuideView({
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap sm:flex-col items-stretch sm:items-end gap-2 shrink-0">
+                    <div className="grid grid-cols-2 sm:flex sm:flex-col items-stretch sm:items-end gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => onOpenStep(step.id)}
-                        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#115E59] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#115E59] transition-colors whitespace-nowrap active:scale-[0.98]"
                       >
                         <span>{guide.openStep}</span>
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={() => onToggleComplete(step.id)}
-                        className={`min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap ${
+                        className={`min-h-[44px] px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap active:scale-[0.98] ${
                           isDone
                             ? 'bg-white border-[#CBD5E1] text-[#0F172A] hover:bg-[#F8FAFC]'
                             : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155] hover:bg-[#E2E8F0]/60'
@@ -204,8 +226,8 @@ export function PublicGuideView({
         </div>
 
         {/* Right Editorial Rail: Housing Myths vs Reality & Quick Links */}
-        <aside className="lg:col-span-4 space-y-6">
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-5">
+        <aside className="lg:col-span-4 space-y-5 sm:space-y-6">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-6 space-y-5">
             <div className="border-b border-[#E2E8F0] pb-3">
               <h2 className="font-display text-xl font-semibold text-[#0F172A]">
                 {guide.mythsTitle}
@@ -228,7 +250,7 @@ export function PublicGuideView({
             </div>
           </div>
 
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-3">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-6 space-y-3">
             <h3 className="text-base font-semibold text-[#0F172A]">{guide.quickJumpTitle}</h3>
             <p className="text-sm text-[#334155] leading-relaxed">{guide.quickJumpSubtitle}</p>
             <div className="flex flex-col gap-2.5 pt-1">
@@ -256,6 +278,22 @@ export function PublicGuideView({
               </button>
               <button
                 type="button"
+                onClick={() => onOpenAppealGenerator('appeal')}
+                className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg bg-[#1E3A5F] text-white hover:bg-[#172D4A] transition-colors text-left inline-flex items-center gap-2"
+              >
+                <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>HomeFirst Hearing &amp; Appeal Letter</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAppealGenerator('stay-of-exit')}
+                className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg bg-[#9A3412] text-white hover:bg-[#7C2D12] transition-colors text-left inline-flex items-center gap-2"
+              >
+                <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>HomeFirst Stay of Exit Request</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => onNavigatePage('scam-shield')}
                 className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg border border-[#F59E0B] bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7] transition-colors text-left"
               >
@@ -276,7 +314,7 @@ export function PublicGuideView({
       {/* Coordinated Entry System (CES) vs. Section 8 Vouchers */}
       <section
         aria-labelledby="ces-vs-section8-heading"
-        className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 space-y-8"
+        className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-8 space-y-6 sm:space-y-8"
       >
         <div className="space-y-3 max-w-3xl">
           <p className="text-xs font-semibold text-[#0F766E]">
@@ -464,10 +502,10 @@ export function PublicGuideView({
             <button
               type="button"
               onClick={onOpenCoordinatedEntry}
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59] transition-colors whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59] transition-colors text-center sm:whitespace-nowrap shrink-0"
             >
               <span>{coordinatedEntryGuide.jumpFromGuideBtn}</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </button>
           </div>
         </div>

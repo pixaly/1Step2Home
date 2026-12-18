@@ -129,7 +129,7 @@ test('sanitizePrivacySettings enforces allowlisted autoLockMinutes and boolean d
 });
 
 test('maskEmailAddress obscures local part while preserving domain', () => {
-  assert.equal(maskEmailAddress('1step2home@gmail.com'), '1s***@gmail.com');
+  assert.equal(maskEmailAddress('applicant@example.com'), 'ap***@example.com');
   assert.equal(maskEmailAddress('a@example.org'), 'a***@example.org');
   assert.equal(maskEmailAddress(''), '');
 });

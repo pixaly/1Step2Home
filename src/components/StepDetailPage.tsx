@@ -65,18 +65,18 @@ export function StepDetailPage({
   return (
     <div className="space-y-6">
       {/* Top Bar: Back + Step Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
         <button
           type="button"
           onClick={onBackToAllSteps}
-          className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
+          className="inline-flex items-center justify-center sm:justify-start gap-2 min-h-[44px] px-3.5 py-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors w-full sm:w-auto"
         >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{stepDetail.backToGuide}</span>
         </button>
 
         <div
-          className="flex flex-wrap items-center gap-1.5"
+          className="grid grid-cols-4 sm:flex items-center gap-1.5 w-full sm:w-auto"
           role="group"
           aria-label={stepDetail.jumpToStepAria}
         >
@@ -89,7 +89,7 @@ export function StepDetailPage({
                 type="button"
                 onClick={() => onSelectStepAndSubStep(step.id, 0)}
                 aria-current={isActive ? 'step' : undefined}
-                className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold tabular-nums transition-colors ${
+                className={`min-h-[44px] px-2 sm:px-3 py-1.5 rounded-lg text-xs font-semibold tabular-nums transition-colors text-center ${
                   isActive
                     ? 'bg-[#0F766E] text-white'
                     : stepDone
@@ -105,7 +105,7 @@ export function StepDetailPage({
       </div>
 
       {/* Step Header Card */}
-      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 space-y-5">
+      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-8 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2.5 text-xs">
@@ -120,7 +120,7 @@ export function StepDetailPage({
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F172A]">
               {activeStep.title}
             </h1>
-            <p className="text-base text-[#334155] leading-relaxed max-w-3xl">
+            <p className="text-sm sm:text-base text-[#334155] leading-relaxed max-w-3xl">
               <LinkedText text={activeStep.summary} />
             </p>
           </div>
@@ -128,13 +128,13 @@ export function StepDetailPage({
           <button
             type="button"
             onClick={() => onToggleComplete(activeStep.id)}
-            className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold border transition-colors shrink-0 whitespace-nowrap ${
+            className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold border transition-colors shrink-0 whitespace-nowrap ${
               isCompleted
                 ? 'bg-[#F0FDFA] border-[#0F766E] text-[#0F766E] hover:bg-[#CCFBF1]'
                 : 'bg-[#0F766E] border-[#0F766E] text-white hover:bg-[#115E59]'
             }`}
           >
-            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{isCompleted ? stepDetail.completedBtn : stepDetail.markStepCompleteBtn}</span>
           </button>
         </div>
@@ -142,7 +142,7 @@ export function StepDetailPage({
         {/* Sub-Step Tabs */}
         {subSteps.length > 0 && (
           <div
-            className="pt-4 border-t border-[#E2E8F0] flex flex-wrap gap-2"
+            className="pt-4 border-t border-[#E2E8F0] grid grid-cols-1 sm:flex sm:flex-wrap gap-2"
             role="tablist"
             aria-label={stepDetail.subSectionsAria}
           >
@@ -155,7 +155,7 @@ export function StepDetailPage({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => onSelectStepAndSubStep(activeStep.id, idx)}
-                  className={`min-h-[44px] px-4 py-2 rounded-xl text-left text-xs sm:text-sm font-semibold border transition-colors ${
+                  className={`min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold border transition-colors ${
                     selected
                       ? 'bg-[#0F766E] border-[#0F766E] text-white'
                       : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155] hover:border-[#0F766E]'
@@ -172,7 +172,7 @@ export function StepDetailPage({
 
       {/* Active Sub-Step Detail */}
       {activeSubStep && (
-        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 space-y-6">
+        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-8 space-y-5 sm:space-y-6">
           <div className="space-y-2 border-b border-[#E2E8F0] pb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-mono font-semibold text-[#0F766E]">
@@ -192,7 +192,7 @@ export function StepDetailPage({
             {activeSubStep.bullets.map((bullet, idx) => (
               <li
                 key={idx}
-                className="flex items-start gap-3 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-sm sm:text-base text-[#0F172A] leading-relaxed"
+                className="flex items-start gap-3 p-3.5 sm:p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-sm sm:text-base text-[#0F172A] leading-relaxed"
               >
                 <span className="font-mono text-xs font-semibold text-[#0F766E] mt-1 shrink-0 tabular-nums">
                   0{idx + 1}
@@ -214,7 +214,7 @@ export function StepDetailPage({
             </div>
           </div>
 
-          {activeSubStep.id === '1.2' && (
+          {(activeSubStep.id === '1.2' || activeSubStep.id === '3.2') && (
             <ScchaZeroIncomeGuide
               compact
               completedStepIds={scchaZeroIncomeSteps}
@@ -224,38 +224,38 @@ export function StepDetailPage({
           )}
 
           {/* Step Navigation Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E2E8F0]">
+          <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 sm:gap-3 pt-4 border-t border-[#E2E8F0]">
             <button
               type="button"
               disabled={!prevStep && safeSubIdx === 0}
               onClick={handlePrevious}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-3 sm:px-4 py-2 rounded-lg border border-[#E2E8F0] bg-white text-xs sm:text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>{stepDetail.previousBtn}</span>
+              <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{stepDetail.previousBtn}</span>
             </button>
 
             {nextStep || safeSubIdx < subSteps.length - 1 ? (
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59] transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-3 sm:px-5 py-2 rounded-lg bg-[#0F766E] text-white text-xs sm:text-sm font-semibold hover:bg-[#115E59] transition-colors"
               >
-                <span>
+                <span className="truncate">
                   {safeSubIdx < subSteps.length - 1
                     ? stepDetail.nextSubStepBtn
                     : `${stepDetail.continueToStepPrefix} ${nextStep?.id}`}
                 </span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={onBackToAllSteps}
-                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59] transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-3 sm:px-5 py-2 rounded-lg bg-[#0F766E] text-white text-xs sm:text-sm font-semibold hover:bg-[#115E59] transition-colors"
               >
-                <span>{stepDetail.finishReturnBtn}</span>
-                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                <span className="truncate">{stepDetail.finishReturnBtn}</span>
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             )}
           </div>

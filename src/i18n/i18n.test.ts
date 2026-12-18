@@ -90,6 +90,21 @@ test('every supported language bundle includes all 4 steps, 8 sub-steps, coordin
       'https://portal.scchousingauthority.org/',
       `${lang.code} step 3 must link to SCCHA Tenant Portal`
     );
+    assert.equal(
+      bundle.guide.participantZeroIncomeGuide.actions.length,
+      5,
+      `${lang.code} must have 5 Section 8 participant zero-income actions`
+    );
+    assert.equal(
+      bundle.guide.participantZeroIncomeGuide.actions[0].linkUrl,
+      'https://portal-scchousingauthority.securecafe.com/residentservices/santa-clara-county-live-0/userlogin.aspx',
+      `${lang.code} action 1 must link to SCCHA Resident Tenant Portal`
+    );
+    assert.equal(
+      bundle.guide.participantZeroIncomeGuide.actions[4].phoneHref,
+      'tel:211',
+      `${lang.code} action 5 must include 211 phone link`
+    );
     assert.equal(bundle.stepDetail.subSteps.length, 8, `${lang.code} must have 8 sub-steps`);
     assert.equal(bundle.scamShield.checklist.length, 4, `${lang.code} must have 4 checklist items`);
     assert.equal(bundle.scamShield.rules.length, 3, `${lang.code} must have 3 scam rules`);

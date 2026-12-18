@@ -3,16 +3,16 @@ import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/aut
 import { doc, onSnapshot } from 'firebase/firestore';
 import { AdvocateView } from './components/AdvocateView';
 import { HeaderNav } from './components/HeaderNav';
-import { HomeFirstTab } from './components/HomeFirstWorkspaceView';
+import { HomeFirstLetterMode } from './components/HomeFirstAppealGenerator';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { MaterialsView } from './components/MaterialsView';
+import { PrintableAppealLetter } from './components/PrintableAppealLetter';
 import { PrintableReadinessPacket } from './components/PrintableReadinessPacket';
 import { PrivacyModal } from './components/PrivacyModal';
 import { PublicGuideView } from './components/PublicGuideView';
 import { ReadinessExportModal } from './components/ReadinessExportModal';
 import { ScamShieldView } from './components/ScamShieldView';
 import { SimulatorView } from './components/SimulatorView';
-import { StaffLoginModal } from './components/StaffLoginModal';
 import { StepDetailPage } from './components/StepDetailPage';
 import {
   DEFAULT_EXPORT_OPTIONS,
@@ -54,9 +54,7 @@ import {
 import {
   DEFAULT_ELIGIBILITY_CRITERIA,
   EligibilityCriteria,
-  StaffPartner,
   calculateReadinessProgress,
-  resolveStaffPasscodePartner,
 } from './utils/housingLogic';
 import { ActivePage, getVoiceSummaryForState } from './utils/routeHelpers';
 
@@ -67,44 +65,6 @@ const SCCHA_PREP_KEY = 'onestep2home_sccha_prep';
 const SCCHA_ZERO_INCOME_KEY = 'onestep2home_sccha_zero_income_steps';
 const APPLICATION_ORDER_KEY = 'onestep2home_application_order_20';
 const PRIVACY_SETTINGS_KEY = 'onestep2home_privacy_settings';
-const STAFF_AUTH_KEY = 'wehope_staff_auth';
-const STAFF_UNLOCKED_PARTNERS_KEY = 'onestep2home_unlocked_partners';
-const STAFF_PARTNER_KEY = 'onestep2home_staff_partner';
-
-function loadUnlockedPartners(): StaffPartner[] {
-  try {
-    const raw = sessionStorage.getItem(STAFF_UNLOCKED_PARTNERS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        return parsed.filter(
-          (item): item is StaffPartner => item === 'wehope' || item === 'homefirst'
-        );
-      }
-    }
-    if (sessionStorage.getItem(STAFF_AUTH_KEY) === 'true') {
-      const saved = sessionStorage.getItem(STAFF_PARTNER_KEY);
-      return [saved === 'wehope' ? 'wehope' : 'homefirst'];
-    }
-    return [];
-  } catch {
-    return [];
-  }
-}
-
-function saveUnlockedPartners(partners: StaffPartner[]) {
-  try {
-    if (partners.length > 0) {
-      sessionStorage.setItem(STAFF_AUTH_KEY, 'true');
-      sessionStorage.setItem(STAFF_UNLOCKED_PARTNERS_KEY, JSON.stringify(partners));
-    } else {
-      sessionStorage.removeItem(STAFF_AUTH_KEY);
-      sessionStorage.removeItem(STAFF_UNLOCKED_PARTNERS_KEY);
-    }
-  } catch {
-    // Ignore session storage errors
-  }
-}
 
 function loadStoredArray<T>(key: string, fallback: T[]): T[] {
   try {
@@ -154,7 +114,6 @@ export default function App() {
   // Voice & Privacy/Security controls
   const [isVoiceActive, setIsVoiceActive] = useState(false);
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
-  const [securityNotice, setSecurityNotice] = useState<string | null>(null);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [privacySettings, setPrivacySettings] = useState<UserPrivacySettings>(
     loadStoredPrivacySettings
@@ -162,30 +121,16 @@ export default function App() {
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [settingsSavedNotice, setSettingsSavedNotice] = useState<string | null>(null);
 
-  // Staff & applicant workshop workspace auth & tools
-  const [unlockedPartners, setUnlockedPartners] = useState<StaffPartner[]>(loadUnlockedPartners);
-  const isStaffMode = unlockedPartners.length > 0;
-  const isHomeFirstUnlocked = unlockedPartners.includes('homefirst');
-  const isWeHopeUnlocked = unlockedPartners.includes('wehope');
-  const [staffPartner, setStaffPartner] = useState<StaffPartner>(() => {
-    try {
-      const saved = sessionStorage.getItem(STAFF_PARTNER_KEY);
-      return saved === 'wehope' ? 'wehope' : 'homefirst';
-    } catch {
-      return 'homefirst';
-    }
-  });
-  const [loginPreferredPartner, setLoginPreferredPartner] = useState<StaffPartner>('homefirst');
-  const [showLoginModal, setShowLoginModal] = useState(false);
-  const [passcode, setPasscode] = useState('');
-  const [loginError, setLoginError] = useState('');
-  const [homefirstTab, setHomefirstTab] = useState<HomeFirstTab>('blueprint');
+  // Blueprint, simulator, and export controls
   const [criteria, setCriteria] = useState<EligibilityCriteria>(DEFAULT_ELIGIBILITY_CRITERIA);
-  const [simIndex, setSimIndex] = useState(0);
+  const [simIndex, setSimIndex] = useState(3);
   const [coachTipsOn, setCoachTipsOn] = useState(true);
   const [showExportModal, setShowExportModal] = useState(false);
   const [exportOptions, setExportOptions] =
     useState<ExportSectionOptions>(DEFAULT_EXPORT_OPTIONS);
+  const [activePrintLetter, setActivePrintLetter] = useState<string | null>(null);
+  const [letterGeneratorMode, setLetterGeneratorMode] = useState<HomeFirstLetterMode>('appeal');
+  const [letterModeRequestVersion, setLetterModeRequestVersion] = useState(0);
 
   // Device-local persisted progress (skipped on load if Shared Device Mode is active)
   const [completedSteps, setCompletedSteps] = useState<number[]>(() =>
@@ -224,9 +169,11 @@ export default function App() {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [firestoreFatalError, setFirestoreFatalError] = useState<Error | null>(null);
   const [cloudHydratedUid, setCloudHydratedUid] = useState<string | null>(null);
   const [settingsHydratedUid, setSettingsHydratedUid] = useState<string | null>(null);
   const [cloudDataVersion, setCloudDataVersion] = useState(0);
+  const printCleanupRef = useRef<(() => void) | null>(null);
 
   const currentProgress = useMemo<UserProgressData>(
     () =>
@@ -252,21 +199,10 @@ export default function App() {
         completedSteps,
         checkedPrepItems,
         checkedOrderItems,
-        handoffChecks,
-        homefirstChecks,
         criteria,
         options: exportOptions,
       }),
-    [
-      language,
-      completedSteps,
-      checkedPrepItems,
-      checkedOrderItems,
-      handoffChecks,
-      homefirstChecks,
-      criteria,
-      exportOptions,
-    ]
+    [language, completedSteps, checkedPrepItems, checkedOrderItems, criteria, exportOptions]
   );
 
   const verifiedUid = firebaseUser?.emailVerified ? firebaseUser.uid : null;
@@ -374,7 +310,15 @@ export default function App() {
             setHomefirstChecks(remote.homefirstChecks);
           },
           (error) => {
-            handleFirestoreError(error, OperationType.GET, docPath);
+            try {
+              handleFirestoreError(error, OperationType.GET, docPath);
+            } catch (formattedError) {
+              setFirestoreFatalError(
+                formattedError instanceof Error
+                  ? formattedError
+                  : new Error(String(formattedError))
+              );
+            }
           }
         );
       })
@@ -457,43 +401,6 @@ export default function App() {
     privacySettings.sharedDeviceMode,
   ]);
 
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(STAFF_PARTNER_KEY, staffPartner);
-    } catch {
-      // Ignore session storage errors
-    }
-  }, [staffPartner]);
-
-  // Staff workspace inactivity auto-lock timer
-  useEffect(() => {
-    if (!isStaffMode || privacySettings.autoLockMinutes <= 0) return;
-
-    const timeoutMs = privacySettings.autoLockMinutes * 60 * 1000;
-    let timerId = window.setTimeout(lockAfterTimeout, timeoutMs);
-
-    function lockAfterTimeout() {
-      setUnlockedPartners([]);
-      saveUnlockedPartners([]);
-      setSecurityNotice(
-        `Workshop workspaces locked automatically after ${privacySettings.autoLockMinutes} minutes of inactivity.`
-      );
-    }
-
-    const resetTimer = () => {
-      window.clearTimeout(timerId);
-      timerId = window.setTimeout(lockAfterTimeout, timeoutMs);
-    };
-
-    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
-    events.forEach((evt) => window.addEventListener(evt, resetTimer, { passive: true }));
-
-    return () => {
-      window.clearTimeout(timerId);
-      events.forEach((evt) => window.removeEventListener(evt, resetTimer));
-    };
-  }, [isStaffMode, privacySettings.autoLockMinutes]);
-
   // Sync document language attribute & persist preference
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -502,11 +409,15 @@ export default function App() {
     saveStoredLanguage(language);
   }, [language]);
 
-  // Clean up speech synthesis when unmounting or navigating away while speaking
+  // Clean up speech synthesis and any pending print listeners on unmount
   useEffect(() => {
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
+      }
+      if (printCleanupRef.current) {
+        printCleanupRef.current();
+        printCleanupRef.current = null;
       }
     };
   }, []);
@@ -585,6 +496,93 @@ export default function App() {
     });
   };
 
+  const handleOpenAppealGenerator = (mode: HomeFirstLetterMode = 'appeal') => {
+    stopVoice();
+    setVoiceNotice(null);
+    setLetterGeneratorMode(mode);
+    setLetterModeRequestVersion((prev) => prev + 1);
+    setActivePage('materials');
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        const el = document.getElementById('homefirst-appeal-generator');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 60);
+    });
+  };
+
+  const clearPendingPrintLetter = () => {
+    if (printCleanupRef.current) {
+      printCleanupRef.current();
+      printCleanupRef.current = null;
+    }
+    setActivePrintLetter(null);
+  };
+
+  const handlePrintGuide = () => {
+    clearPendingPrintLetter();
+    window.requestAnimationFrame(() => {
+      window.print();
+    });
+  };
+
+  const handlePrintAppealLetter = (letterText: string) => {
+    clearPendingPrintLetter();
+    setActivePrintLetter(letterText);
+
+    const mediaQuery =
+      typeof window.matchMedia === 'function' ? window.matchMedia('print') : null;
+    let printTimeoutId: number | null = null;
+    let focusFallbackArmed = false;
+
+    const cleanup = () => {
+      if (printTimeoutId !== null) {
+        window.clearTimeout(printTimeoutId);
+        printTimeoutId = null;
+      }
+      window.removeEventListener('afterprint', handleAfterPrint);
+      window.removeEventListener('focus', handleWindowFocus);
+      mediaQuery?.removeEventListener?.('change', handleMediaChange);
+    };
+
+    const finishPrint = () => {
+      cleanup();
+      printCleanupRef.current = null;
+      setActivePrintLetter(null);
+    };
+
+    const handleAfterPrint = () => {
+      finishPrint();
+    };
+
+    const handleMediaChange = (event: MediaQueryListEvent) => {
+      if (!event.matches) {
+        finishPrint();
+      }
+    };
+
+    const handleWindowFocus = () => {
+      if (focusFallbackArmed) {
+        finishPrint();
+      }
+    };
+
+    printCleanupRef.current = cleanup;
+    window.addEventListener('afterprint', handleAfterPrint);
+    window.addEventListener('focus', handleWindowFocus);
+    mediaQuery?.addEventListener?.('change', handleMediaChange);
+
+    window.requestAnimationFrame(() => {
+      printTimeoutId = window.setTimeout(() => {
+        focusFallbackArmed = true;
+        window.print();
+      }, 40);
+    });
+  };
+
   const handleOpenStep = (stepId: number, subStepIdx = 0) => {
     stopVoice();
     setVoiceNotice(null);
@@ -627,46 +625,8 @@ export default function App() {
     }
   };
 
-  const handleStaffLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    const matchedPartner = resolveStaffPasscodePartner(passcode);
-    if (matchedPartner) {
-      setUnlockedPartners((prev) => {
-        const next = prev.includes(matchedPartner) ? prev : [...prev, matchedPartner];
-        saveUnlockedPartners(next);
-        return next;
-      });
-      setStaffPartner(matchedPartner);
-      setSecurityNotice(null);
-      try {
-        sessionStorage.setItem(STAFF_PARTNER_KEY, matchedPartner);
-      } catch {
-        // Ignore session storage errors
-      }
-      setShowLoginModal(false);
-      setPasscode('');
-      setLoginError('');
-    } else {
-      setLoginError('Invalid access code. Please verify your master access code and try again.');
-    }
-  };
-
-  const handleStaffLogout = (partner?: StaffPartner) => {
-    setUnlockedPartners((prev) => {
-      const next = partner ? prev.filter((item) => item !== partner) : [];
-      saveUnlockedPartners(next);
-      return next;
-    });
-  };
-
   const toggleStepComplete = (id: number) => {
     setCompletedSteps((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  const toggleHomefirstCheck = (id: string) => {
-    setHomefirstChecks((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
@@ -743,12 +703,16 @@ export default function App() {
     }
   };
 
+  if (firestoreFatalError) {
+    throw firestoreFatalError;
+  }
+
   return (
     <LanguageProvider language={language} onChangeLanguage={handleChangeLanguage}>
       <div
         id="top"
         className={`min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col ${
-          showExportModal ? 'print:hidden' : ''
+          showExportModal || activePrintLetter ? 'print:hidden' : ''
         }`}
       >
         <HeaderNav
@@ -764,24 +728,8 @@ export default function App() {
           }}
         />
 
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-24">
+        <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-6 pb-8 sm:pb-12">
           <LanguageSwitcher />
-
-          {securityNotice && (
-            <div
-              role="status"
-              className="mb-6 p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FCD34D] text-xs font-medium text-[#78350F] flex items-center justify-between gap-3"
-            >
-              <span>{securityNotice}</span>
-              <button
-                type="button"
-                onClick={() => setSecurityNotice(null)}
-                className="text-xs font-semibold underline shrink-0"
-              >
-                {t.notices.dismiss}
-              </button>
-            </div>
-          )}
 
           {voiceNotice && (
             <div
@@ -807,10 +755,13 @@ export default function App() {
               onResetProgress={() => setCompletedSteps([])}
               onNavigatePage={navigateToPage}
               onOpenCoordinatedEntry={handleOpenCoordinatedEntry}
+              onOpenAppealGenerator={handleOpenAppealGenerator}
               onOpenExport={() => setShowExportModal(true)}
               scchaZeroIncomeSteps={scchaZeroIncomeSteps}
               onToggleScchaZeroIncomeStep={toggleScchaZeroIncomeStep}
               onResetScchaZeroIncomeSteps={() => setScchaZeroIncomeSteps([])}
+              isCloudSynced={isProgressSyncActive}
+              isSharedDeviceMode={privacySettings.sharedDeviceMode}
             />
           )}
 
@@ -845,24 +796,8 @@ export default function App() {
             <AdvocateView
               checkedPrepItems={checkedPrepItems}
               onTogglePrepItem={togglePrepItem}
-              isHomeFirstUnlocked={isHomeFirstUnlocked}
-              isWeHopeUnlocked={isWeHopeUnlocked}
-              staffPartner={staffPartner}
-              onSelectStaffPartner={setStaffPartner}
-              onOpenStaffLogin={(preferredPartner = staffPartner) => {
-                setLoginError('');
-                setPasscode('');
-                setLoginPreferredPartner(preferredPartner);
-                setShowLoginModal(true);
-              }}
-              onStaffLogout={handleStaffLogout}
-              homefirstTab={homefirstTab}
-              onSelectHomefirstTab={setHomefirstTab}
               criteria={criteria}
               onChangeCriteria={setCriteria}
-              homefirstChecks={homefirstChecks}
-              onToggleHomefirstCheck={toggleHomefirstCheck}
-              onOpenSimulator={() => navigateToPage('simulator')}
               onOpenExport={() => setShowExportModal(true)}
               authReady={authReady}
               firebaseUser={firebaseUser}
@@ -879,6 +814,10 @@ export default function App() {
               checkedOrderItems={checkedOrderItems}
               onToggleOrderItem={toggleOrderItem}
               onOpenExport={() => setShowExportModal(true)}
+              onPrintGuide={handlePrintGuide}
+              onPrintAppealLetter={handlePrintAppealLetter}
+              requestedLetterMode={letterGeneratorMode}
+              letterModeRequestVersion={letterModeRequestVersion}
               scchaZeroIncomeSteps={scchaZeroIncomeSteps}
               onToggleScchaZeroIncomeStep={toggleScchaZeroIncomeStep}
               onResetScchaZeroIncomeSteps={() => setScchaZeroIncomeSteps([])}
@@ -886,13 +825,13 @@ export default function App() {
           )}
         </main>
 
-        <footer className="border-t border-[#E2E8F0] bg-white print:hidden">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-[#475569] leading-relaxed space-y-1.5">
+        <footer className="border-t border-[#E2E8F0] bg-white pb-20 sm:pb-20 print:hidden">
+          <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-5 text-xs text-[#475569] leading-relaxed space-y-2">
             <p className="font-semibold text-[#0F172A]">
               Independent Community Guide &amp; Legal Notice
             </p>
             <p>
-              1Step2Home is an independent community educational and workshop guide—not an official
+              1Step2Home is an independent community educational guide—not an official
               government, SCCHA, WeHOPE, or HomeFirst intake portal. Program rules, HUD 50% AMI
               income limits, and housing laws (including HUD 24 CFR Part 5 and California AB 12 /
               Civ. Code § 1950.5) are summarized for general information only and do not constitute
@@ -931,9 +870,8 @@ export default function App() {
             calculateReadinessProgress(completedSteps, t.guide.steps.length).count
           }
           prepChecklistCount={checkedPrepItems.length}
+          zeroIncomeChecklistCount={scchaZeroIncomeSteps.length}
           orderChecklistCount={checkedOrderItems.length}
-          homefirstCheckCount={homefirstChecks.length}
-          isStaffMode={isStaffMode}
           authReady={authReady}
           firebaseUser={firebaseUser}
           isSigningIn={isSigningIn}
@@ -942,28 +880,9 @@ export default function App() {
           onResetPrivacyDefaults={handleResetPrivacyDefaults}
           onSignInWithGoogle={handleSignInWithGoogle}
           onSignOut={handleSignOut}
-          onLockStaffMode={() => handleStaffLogout()}
           onClearLocalOnly={handleClearLocalOnly}
           onClearLocalAndCloud={handleClearLocalAndCloud}
           onClose={() => setShowPrivacyModal(false)}
-        />
-
-        <StaffLoginModal
-          isOpen={showLoginModal}
-          preferredPartner={loginPreferredPartner}
-          passcode={passcode}
-          error={loginError}
-          onChangePreferredPartner={(partner) => {
-            setLoginPreferredPartner(partner);
-            setPasscode('');
-            setLoginError('');
-          }}
-          onChangePasscode={setPasscode}
-          onSubmit={handleStaffLogin}
-          onClose={() => {
-            setShowLoginModal(false);
-            setLoginError('');
-          }}
         />
 
         <ReadinessExportModal
@@ -976,6 +895,9 @@ export default function App() {
       </div>
 
       {showExportModal && <PrintableReadinessPacket packet={exportPacket} />}
+      {activePrintLetter && !showExportModal && (
+        <PrintableAppealLetter letterText={activePrintLetter} />
+      )}
     </LanguageProvider>
   );
 }

@@ -1,5 +1,7 @@
 import {
+  BAY_AREA_211_URL,
   IRS_GET_TRANSCRIPT_URL,
+  SCCHA_RESIDENT_TENANT_PORTAL_URL,
   SCCHA_TENANT_PORTAL_URL,
 } from '../data/housingData';
 import { TranslationBundle } from './types';
@@ -280,6 +282,81 @@ export const VI_TRANSLATIONS: TranslationBundle = {
         },
       ],
     },
+    participantZeroIncomeGuide: {
+      eyebrow: 'Người đang giữ phiếu Section 8 SCCHA · Quyền lợi & Các bước khi thu nhập $0',
+      title: 'Đang có phiếu Section 8 nhưng thu nhập $0?',
+      reassuranceTitle: 'Không có thu nhập KHÔNG làm bạn mất điều kiện',
+      reassuranceBody:
+        'Việc không có thu nhập không tự động khiến bạn mất quyền hưởng trợ cấp nhà ở Section 8 hay bị thu hồi phiếu—nó chỉ thay đổi cách tính phần tiền thuê bạn đóng và các giấy tờ bạn cần nộp.',
+      intro:
+        'Nếu bạn đã là người tham gia chương trình của Cơ quan Quản lý Nhà ở Quận Santa Clara (SCCHA), đây là những việc bạn có thể làm ngay:',
+      lobbyNoticeLabel: 'Thông báo đóng cửa sảnh tiếp dân SCCHA',
+      lobbyNoticeBody:
+        'Sảnh tiếp dân (lobby) của SCCHA đóng cửa vào Thứ Sáu, ngày 18 tháng 12 năm 2026 và Thứ Hai, ngày 21 tháng 12 năm 2026. Bạn có thể nộp cập nhật qua Cổng Người thuê hoặc gọi (408) 275-8770.',
+      actions: [
+        {
+          id: 'report-income-change',
+          number: '01',
+          title: '1. Báo cáo thay đổi thu nhập ngay lập tức',
+          summary:
+            'Đăng nhập vào Cổng Người thuê (Tenant Portal) để báo cáo thay đổi thu nhập ngay. Nếu bạn mất việc, ngừng nhận trợ cấp hoặc có thu nhập $0, SCCHA có thể tính lại phần tiền thuê nhà của bạn để bạn không bị kẹt phải trả mức tiền vượt quá khả năng chi trả.',
+          linkText: 'Mở Cổng Người thuê SCCHA',
+          linkUrl: SCCHA_RESIDENT_TENANT_PORTAL_URL,
+          linkDomain: 'portal-scchousingauthority.securecafe.com',
+        },
+        {
+          id: 'zero-income-certification',
+          number: '02',
+          title: '2. Chứng nhận Không Có Thu Nhập & Tiền Thuê Tối Thiểu',
+          summary:
+            'Cơ quan nhà ở sẽ kiểm tra định kỳ tình trạng thu nhập $0 và có chính sách miễn giảm nếu bạn không thể trả mức tiền thuê tối thiểu.',
+          bullets: [
+            {
+              label: 'Biểu mẫu không có thu nhập',
+              text: 'Cơ quan nhà ở thường yêu cầu các hộ gia đình có thu nhập $0 điền một bản "Chứng nhận Không Có Thu Nhập" (Zero-Income Certification) hoặc bảng hỏi ngắn mỗi vài tháng để giải thích cách trang trải nhu cầu cơ bản (như thực phẩm, đồ dùng cá nhân hoặc tiện ích)—ví dụ qua CalFresh, gia đình hỗ trợ hoặc chương trình cộng đồng.',
+            },
+            {
+              label: 'Tiền thuê tối thiểu & miễn giảm khó khăn tài chính',
+              text: 'Nhiều chương trình Section 8 có mức tiền thuê tối thiểu nhỏ (thường từ $0 đến $50/tháng). Nếu bạn thực sự không có thu nhập và không thể trả nổi mức tối thiểu đó, bạn có thể xin miễn giảm do khó khăn tài chính (financial hardship exemption) để tạm thời ngưng khoản này.',
+            },
+          ],
+        },
+        {
+          id: 'utility-allowances',
+          number: '03',
+          title: '3. Kiểm tra Trợ cấp Tiện ích (Utility Allowances)',
+          summary:
+            'Nếu bạn tự trả tiền điện, nước, gas và có thu nhập $0, bạn có thể đủ điều kiện nhận séc hoàn trả tiền tiện ích (một khoản thanh toán nhỏ hàng tháng giúp trang trải chi phí tiện ích cơ bản), tùy theo điều khoản phiếu và biểu mức trợ cấp tại địa phương.',
+        },
+        {
+          id: 'reasonable-accommodation',
+          number: '04',
+          title: '4. Hỏi về Điều chỉnh Hợp lý (Nếu liên quan đến Khuyết tật)',
+          summary:
+            'Nếu tình trạng khuyết tật ảnh hưởng đến khả năng làm việc, chuẩn bị giấy tờ hoặc đáp ứng thời hạn báo cáo, bạn cũng có thể gửi yêu cầu điều chỉnh hợp lý (reasonable accommodation) qua Cổng Người thuê (ví dụ: xin gia hạn thời gian nộp mẫu không thu nhập hoặc cho phép người đại diện hỗ trợ xử lý hồ sơ).',
+          linkText: 'Gửi yêu cầu qua Cổng Người thuê',
+          linkUrl: SCCHA_RESIDENT_TENANT_PORTAL_URL,
+          linkDomain: 'portal-scchousingauthority.securecafe.com',
+        },
+        {
+          id: 'local-help-211',
+          number: '05',
+          title: '5. Hỗ trợ tại địa phương khi không có thu nhập',
+          summary:
+            'Tại Quận Santa Clara, bạn có thể gọi 211 (hoặc truy cập trang web) để kết nối với hỗ trợ tiền thuê nhà khẩn cấp, chương trình thực phẩm (như CalFresh), giảm giá điện gas (như chương trình CARE/REACH của PG&E) và trợ cấp tiền mặt General Assistance (GA).',
+          linkText: 'Truy cập 211 Bay Area',
+          linkUrl: BAY_AREA_211_URL,
+          linkDomain: '211bayarea.org',
+          phoneLabel: 'Gọi 211 (Hỗ trợ địa phương 24/7)',
+          phoneHref: 'tel:211',
+        },
+      ],
+      specialistTitle: 'Nhắn tin cho Chuyên viên Nhà ở hoặc gọi SCCHA',
+      specialistBody:
+        'Nếu bạn đã ở trong chương trình SCCHA, bạn cũng có thể nhắn trực tiếp cho Chuyên viên Nhà ở qua Cổng Người thuê hoặc gọi SCCHA theo số (408) 275-8770 để hỏi về điều chỉnh thu nhập $0.',
+      tenantPortalBtnLabel: 'Mở Cổng Người thuê',
+      callScchaLabel: 'Gọi SCCHA (408) 275-8770',
+    },
   },
   stepDetail: {
     backToGuide: 'Quay lại Hướng dẫn 4 bước',
@@ -520,7 +597,7 @@ export const VI_TRANSLATIONS: TranslationBundle = {
         step: 1,
         title: 'Thiết lập tài khoản & Liên hệ',
         fieldLabel: 'Email liên hệ chính & Điện thoại dự phòng',
-        sampleValue: 'jordan.rivera.sj@gmail.com | (408) 555-0194',
+        sampleValue: 'applicant@example.com | (408) 555-0194',
         coachTip:
           'Luôn dùng email cá nhân bạn kiểm soát lâu dài—không dùng địa chỉ tạm thời của nơi trú ẩn—và thêm nhân viên hồ sơ WeHOPE làm liên hệ dự phòng.',
       },
@@ -588,16 +665,10 @@ export const VI_TRANSLATIONS: TranslationBundle = {
     wehopeServicesTitle: 'Dịch vụ khu vực & Kênh hỗ trợ',
   },
   advocate: {
-    eyebrow: 'Hội thảo & Danh bạ Hỗ trợ · Người nộp đơn HomeFirst & RSC WeHOPE',
-    title: 'Hội thảo nhà ở & Hỗ trợ điều phối viên',
+    eyebrow: 'Hỗ trợ Điều phối viên & Danh bạ · Quận Santa Clara & San Mateo',
+    title: 'Điều hướng Nhà ở & Hỗ trợ Điều phối viên',
     subtitle:
-      'Chuyển đổi giữa Hội thảo Người nộp đơn Cư dân HomeFirst và Hội thảo Điều phối viên Dịch vụ Cư dân (RSC) WeHOPE, sàng lọc trước SCCHA không PII hoặc xuất bản tóm tắt.',
-    unlockRscWorkshop: 'Mở bàn hỗ trợ RSC WeHOPE',
-    lockRscWorkshop: 'Khóa chế độ RSC',
-    unlockHomefirstWorkshop: 'Mở bàn hỗ trợ HomeFirst',
-    lockHomefirstWorkshop: 'Khóa chế độ HomeFirst',
-    trackHomefirstLabel: 'Người nộp đơn Cư dân HomeFirst',
-    trackWehopeRscLabel: 'Điều phối viên Dịch vụ Cư dân (RSC) WeHOPE',
+      'Tìm hiểu quy trình Tiếp nhận Phối hợp, sàng lọc trước SCCHA không PII, thiết lập lộ trình chọn lựa RentCafé hoặc xuất hồ sơ chuẩn bị.',
     exportSummaryBtn: 'Xuất PDF hồ sơ',
     screenerTitle: 'Sàng lọc trước SCCHA (Không PII)',
     screenerSubtitle:

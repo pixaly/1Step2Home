@@ -95,7 +95,7 @@ export function ReadinessExportModal({
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-[#0F172A]/60 backdrop-blur-[2px] flex items-center justify-center p-4 print:hidden"
+      className="fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 print:hidden"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -105,17 +105,21 @@ export function ReadinessExportModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="export-modal-title"
-        className="bg-white border border-[#E2E8F0] rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden"
+        className="bg-white border border-[#E2E8F0] rounded-t-3xl sm:rounded-2xl max-w-4xl w-full max-h-[92dvh] flex flex-col shadow-xl overflow-hidden"
       >
+        <div className="pt-2.5 sm:hidden flex justify-center shrink-0">
+          <div className="w-10 h-1.5 rounded-full bg-[#CBD5E1]" aria-hidden="true" />
+        </div>
+
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-start justify-between gap-4">
-          <div className="space-y-1">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-[#E2E8F0] flex items-start justify-between gap-3 shrink-0">
+          <div className="space-y-1 min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
               Zero-PII Readiness Packet · Independent Community Guide
             </p>
             <h2
               id="export-modal-title"
-              className="font-display text-xl sm:text-2xl font-semibold text-[#0F172A]"
+              className="font-display text-lg sm:text-2xl font-semibold text-[#0F172A]"
             >
               Export Housing Readiness &amp; SCCHA Summary
             </h2>
@@ -125,14 +129,14 @@ export function ReadinessExportModal({
             type="button"
             onClick={onClose}
             aria-label="Close export summary dialog"
-            className="p-2 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors shrink-0"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors shrink-0"
           >
-            <X className="w-4 h-4" aria-hidden="true" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-6 grid lg:grid-cols-12 gap-6 items-start">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid lg:grid-cols-12 gap-5 sm:gap-6 items-start">
           {/* Left: Section Controls */}
           <div className="lg:col-span-5 space-y-4">
             <div className="p-3.5 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] flex items-start gap-2.5 text-xs text-[#115E59] leading-relaxed">
@@ -149,7 +153,7 @@ export function ReadinessExportModal({
                 return (
                   <label
                     key={item.key}
-                    className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                    className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors min-h-[48px] ${
                       checked
                         ? 'border-[#0F766E] bg-[#F0FDFA]'
                         : 'border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9]'
@@ -161,7 +165,7 @@ export function ReadinessExportModal({
                       onChange={(e) =>
                         onChangeOptions({ ...options, [item.key]: e.target.checked })
                       }
-                      className="w-4 h-4 accent-[#0F766E] mt-0.5 shrink-0"
+                      className="w-5 h-5 accent-[#0F766E] mt-0.5 shrink-0"
                     />
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[#0F172A]">{item.label}</p>
@@ -174,7 +178,7 @@ export function ReadinessExportModal({
           </div>
 
           {/* Right: Live Formatted Summary Preview */}
-          <div className="lg:col-span-7 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-5 space-y-5">
+          <div className="lg:col-span-7 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-[#0F172A]">
@@ -346,20 +350,20 @@ export function ReadinessExportModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-3">
-          <div className="min-h-[20px]">
-            {pdfNotice && (
-              <p role="status" className="text-xs font-semibold text-[#15803D]">
-                {pdfNotice}
-              </p>
-            )}
-          </div>
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 pb-safe border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+          {pdfNotice ? (
+            <p role="status" className="text-xs font-semibold text-[#15803D]">
+              {pdfNotice}
+            </p>
+          ) : (
+            <div className="hidden sm:block" />
+          )}
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium text-[#475569] hover:text-[#0F172A] rounded-lg transition-colors"
+              className="min-h-[44px] inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-medium text-[#475569] hover:text-[#0F172A] border border-[#CBD5E1] sm:border-transparent bg-white sm:bg-transparent rounded-lg transition-colors"
             >
               Close
             </button>
@@ -367,18 +371,18 @@ export function ReadinessExportModal({
               type="button"
               disabled={!hasAnySection}
               onClick={handlePrint}
-              className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-lg border border-[#CBD5E1] bg-white text-[#0F172A] text-xs sm:text-sm font-semibold hover:bg-[#F1F5F9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-lg border border-[#CBD5E1] bg-white text-[#0F172A] text-xs sm:text-sm font-semibold hover:bg-[#F1F5F9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
             >
-              <Printer className="w-4 h-4" aria-hidden="true" />
+              <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Print Summary</span>
             </button>
             <button
               type="button"
               disabled={!hasAnySection}
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-lg bg-[#0F766E] text-white text-xs sm:text-sm font-semibold hover:bg-[#115E59] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-lg bg-[#0F766E] text-white text-xs sm:text-sm font-semibold hover:bg-[#115E59] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
             >
-              <FileDown className="w-4 h-4" aria-hidden="true" />
+              <FileDown className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Download PDF</span>
             </button>
           </div>

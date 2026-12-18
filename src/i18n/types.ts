@@ -2,6 +2,7 @@ import type {
   CesVsSection8Row,
   CoordinatedEntryGuideContent,
   MythRealityItem,
+  ParticipantZeroIncomeGuideContent,
   PublicStep,
   ScamShieldRule,
   ScchaZeroIncomeGuideContent,
@@ -123,6 +124,7 @@ export interface TranslationBundle {
     };
     zeroIncomeGuide: ZeroIncomeGuideContent;
     scchaZeroIncomeGuide: ScchaZeroIncomeGuideContent;
+    participantZeroIncomeGuide: ParticipantZeroIncomeGuideContent;
   };
   stepDetail: {
     backToGuide: string;
@@ -219,12 +221,6 @@ export interface TranslationBundle {
     eyebrow: string;
     title: string;
     subtitle: string;
-    unlockRscWorkshop: string;
-    lockRscWorkshop: string;
-    unlockHomefirstWorkshop: string;
-    lockHomefirstWorkshop: string;
-    trackHomefirstLabel: string;
-    trackWehopeRscLabel: string;
     exportSummaryBtn: string;
     screenerTitle: string;
     screenerSubtitle: string;

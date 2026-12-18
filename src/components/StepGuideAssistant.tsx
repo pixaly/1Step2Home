@@ -193,7 +193,7 @@ export function StepGuideAssistant({ strictPiiGuard = true }: StepGuideAssistant
   return (
     <section
       id="housing-pathway-assistant"
-      className="lg:col-span-6 min-w-0 bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4"
+      className="lg:col-span-6 min-w-0 bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-6 space-y-4"
     >
       <div className="space-y-3 border-b border-[#E2E8F0] pb-3">
         <div className="min-w-0">
@@ -215,7 +215,7 @@ export function StepGuideAssistant({ strictPiiGuard = true }: StepGuideAssistant
             role="tab"
             aria-selected={mode === 'navigator'}
             onClick={() => setMode('navigator')}
-            className={`inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[36px] ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[44px] ${
               mode === 'navigator'
                 ? 'bg-white text-[#0F172A] shadow-xs'
                 : 'text-[#475569] hover:text-[#0F172A]'
@@ -229,7 +229,7 @@ export function StepGuideAssistant({ strictPiiGuard = true }: StepGuideAssistant
             role="tab"
             aria-selected={mode === 'step-guide'}
             onClick={() => setMode('step-guide')}
-            className={`inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[36px] ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[44px] ${
               mode === 'step-guide'
                 ? 'bg-white text-[#0F172A] shadow-xs'
                 : 'text-[#475569] hover:text-[#0F172A]'
@@ -287,7 +287,7 @@ export function StepGuideAssistant({ strictPiiGuard = true }: StepGuideAssistant
                     value={goalInput}
                     onChange={(e) => setGoalInput(e.target.value)}
                     placeholder={assistant.stepCustomPlaceholder}
-                    className="flex-1 min-h-[44px] px-3.5 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/20"
+                    className="flex-1 min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/20"
                   />
                   <button
                     type="submit"
@@ -447,12 +447,12 @@ export function StepGuideAssistant({ strictPiiGuard = true }: StepGuideAssistant
                             value={clarifyInput}
                             onChange={(e) => setClarifyInput(e.target.value)}
                             placeholder="e.g., What if I don't have a California ID yet?"
-                            className="flex-1 min-h-[40px] px-3 py-1.5 text-xs sm:text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#15803D]"
+                            className="flex-1 min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#15803D]"
                           />
                           <button
                             type="submit"
                             disabled={isStepLoading || !clarifyInput.trim()}
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg border border-[#CBD5E1] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#F1F5F9] disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-[#CBD5E1] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#F1F5F9] disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
                           >
                             <span>Ask on Step</span>
                           </button>

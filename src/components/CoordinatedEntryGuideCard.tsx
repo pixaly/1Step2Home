@@ -10,7 +10,7 @@ export function CoordinatedEntryGuideCard() {
     <section
       id="coordinated-entry-guide"
       aria-labelledby="coordinated-entry-guide-heading"
-      className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 space-y-6 scroll-mt-20"
+      className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-8 space-y-5 sm:space-y-6 scroll-mt-20"
     >
       {/* Header */}
       <div className="space-y-3 border-b border-[#E2E8F0] pb-5">
@@ -57,7 +57,7 @@ export function CoordinatedEntryGuideCard() {
         {content.subSections.map((sub) => (
           <article
             key={sub.id}
-            className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 flex flex-col justify-between gap-4"
+            className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5 flex flex-col justify-between gap-4"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2 text-xs">
@@ -104,35 +104,35 @@ export function CoordinatedEntryGuideCard() {
       </div>
 
       {/* Direct Coordinated Entry Contacts */}
-      <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
+      <div className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
           {content.directContactsHeading}
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <a
             href="tel:4085392100"
-            className="inline-flex items-center gap-1.5 min-h-[36px] text-sm font-semibold text-[#1E3A5F] hover:underline tabular-nums whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#1E3A5F] hover:underline tabular-nums sm:whitespace-nowrap"
           >
             <PhoneCall className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{content.homefirstCeLabel}: (408) 539-2100</span>
           </a>
           <a
             href="tel:4082786400"
-            className="inline-flex items-center gap-1.5 min-h-[36px] text-sm font-semibold text-[#1E3A5F] hover:underline tabular-nums whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#1E3A5F] hover:underline tabular-nums sm:whitespace-nowrap"
           >
             <PhoneCall className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{content.wehopeSjLabel}: (408) 278-6400</span>
           </a>
           <a
             href="tel:4083852400"
-            className="inline-flex items-center gap-1.5 min-h-[36px] text-sm font-semibold text-[#0F766E] hover:underline tabular-nums whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#0F766E] hover:underline tabular-nums sm:whitespace-nowrap"
           >
             <PhoneCall className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Here4You Shelter Hotline: (408) 385-2400</span>
           </a>
           <a
             href="tel:+16503308000"
-            className="inline-flex items-center gap-1.5 min-h-[36px] text-sm font-semibold text-[#0F766E] hover:underline tabular-nums whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#0F766E] hover:underline tabular-nums sm:whitespace-nowrap"
           >
             <PhoneCall className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{content.wehopeEpaLabel}: (650) 330-8000</span>

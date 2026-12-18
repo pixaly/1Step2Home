@@ -1,5 +1,7 @@
 import {
+  BAY_AREA_211_URL,
   IRS_GET_TRANSCRIPT_URL,
+  SCCHA_RESIDENT_TENANT_PORTAL_URL,
   SCCHA_TENANT_PORTAL_URL,
 } from '../data/housingData';
 import { TranslationBundle } from './types';
@@ -280,6 +282,81 @@ export const ES_TRANSLATIONS: TranslationBundle = {
         },
       ],
     },
+    participantZeroIncomeGuide: {
+      eyebrow: 'Participantes actuales de Sección 8 en SCCHA · Derechos y pasos con $0 ingresos',
+      title: '¿Ya tiene un vale de Sección 8 y no tiene ingresos ($0)?',
+      reassuranceTitle: 'No tener ingresos NO lo descalifica',
+      reassuranceBody:
+        'No tener ingresos no lo descalifica automáticamente de la asistencia de vivienda Sección 8 ni hace que pierda su vale—solo cambia cómo se calcula su parte de la renta y qué formularios debe presentar.',
+      intro:
+        'Si ya es participante con la Autoridad de Vivienda del Condado de Santa Clara (SCCHA), esto es lo que puede hacer:',
+      lobbyNoticeLabel: 'Aviso de cierre de recepción de SCCHA',
+      lobbyNoticeBody:
+        'La recepción (lobby) de SCCHA estará cerrada el viernes 18 de diciembre de 2026 y el lunes 21 de diciembre de 2026. Puede enviar cambios por el Portal de Inquilinos o llamar al (408) 275-8770.',
+      actions: [
+        {
+          id: 'report-income-change',
+          number: '01',
+          title: '1. Reporte el cambio de ingresos de inmediato',
+          summary:
+            'Inicie sesión en el Portal de Inquilinos para reportar un cambio de ingresos de inmediato. Si pierde su empleo, deja de recibir beneficios o tiene cero ingresos, SCCHA puede recalcular su parte de la renta para que no quede pagando un monto que ya no puede cubrir.',
+          linkText: 'Abrir Portal de Inquilinos de SCCHA',
+          linkUrl: SCCHA_RESIDENT_TENANT_PORTAL_URL,
+          linkDomain: 'portal-scchousingauthority.securecafe.com',
+        },
+        {
+          id: 'zero-income-certification',
+          number: '02',
+          title: '2. Certificación de Cero Ingresos y Renta Mínima',
+          summary:
+            'Las autoridades de vivienda solicitan revisiones periódicas de cero ingresos y ofrecen alivio por dificultades económicas si no puede cubrir la renta mínima.',
+          bullets: [
+            {
+              label: 'Formulario de cero ingresos',
+              text: 'Las autoridades de vivienda suelen pedir a los hogares con $0 ingresos que completen una breve "Certificación de Cero Ingresos" o cuestionario cada pocos meses explicando cómo cubren sus necesidades básicas (como alimentos, artículos de higiene o servicios públicos)—por ejemplo, mediante CalFresh, ayuda familiar o programas comunitarios.',
+            },
+            {
+              label: 'Renta mínima y exención por dificultad económica',
+              text: 'Muchos programas de Sección 8 tienen una renta mínima pequeña (generalmente entre $0 y $50 al mes). Si realmente no tiene ingresos y no puede pagar ni siquiera la renta mínima, puede solicitar una exención por dificultad económica (financial hardship exemption) para suspenderla temporalmente.',
+            },
+          ],
+        },
+        {
+          id: 'utility-allowances',
+          number: '03',
+          title: '3. Revise los subsidios de servicios públicos (Utility Allowances)',
+          summary:
+            'Si paga sus propios servicios públicos y tiene $0 ingresos, podría ser elegible para un cheque de reembolso de servicios (un pequeño pago mensual para ayudar a cubrir costos básicos de electricidad, gas o agua), según los términos de su vale y la tabla local de subsidios.',
+        },
+        {
+          id: 'reasonable-accommodation',
+          number: '04',
+          title: '4. Solicite una Adaptación Razonable (si se relaciona con una discapacidad)',
+          summary:
+            'Si una discapacidad afecta su capacidad para trabajar, reunir documentos o cumplir plazos de reporte, también puede enviar una solicitud de adaptación razonable en el Portal de Inquilinos (por ejemplo, pedir más tiempo para completar un formulario de cero ingresos o permitir que un representante le ayude a tramitarlo).',
+          linkText: 'Solicitar en el Portal de Inquilinos',
+          linkUrl: SCCHA_RESIDENT_TENANT_PORTAL_URL,
+          linkDomain: 'portal-scchousingauthority.securecafe.com',
+        },
+        {
+          id: 'local-help-211',
+          number: '05',
+          title: '5. Ayuda local mientras no tiene ingresos',
+          summary:
+            'En el condado de Santa Clara, puede llamar al 211 (o visitar su sitio web) para conectarse con asistencia de emergencia para la renta, programas de alimentos (como CalFresh), descuentos en servicios públicos (como los programas CARE/REACH de PG&E) y ayuda en efectivo de Asistencia General (GA).',
+          linkText: 'Visitar 211 Bay Area',
+          linkUrl: BAY_AREA_211_URL,
+          linkDomain: '211bayarea.org',
+          phoneLabel: 'Llamar al 211 (Ayuda local 24/7)',
+          phoneHref: 'tel:211',
+        },
+      ],
+      specialistTitle: 'Envíe un mensaje a su Especialista de Vivienda o llame a SCCHA',
+      specialistBody:
+        'Si ya está en el programa de SCCHA, también puede enviar un mensaje directo a su Especialista de Vivienda en el Portal de Inquilinos o llamar a SCCHA al (408) 275-8770 para consultar sobre un ajuste por cero ingresos.',
+      tenantPortalBtnLabel: 'Abrir Portal de Inquilinos',
+      callScchaLabel: 'Llamar a SCCHA (408) 275-8770',
+    },
   },
   stepDetail: {
     backToGuide: 'Volver a la guía de 4 pasos',
@@ -520,7 +597,7 @@ export const ES_TRANSLATIONS: TranslationBundle = {
         step: 1,
         title: 'Configuración de cuenta y contacto',
         fieldLabel: 'Correo principal y teléfono de respaldo',
-        sampleValue: 'jordan.rivera.sj@gmail.com | (408) 555-0194',
+        sampleValue: 'applicant@example.com | (408) 555-0194',
         coachTip:
           'Use siempre un correo personal que pueda mantener a largo plazo —nunca un correo temporal de refugio— y agregue al gestor de WeHOPE como contacto alterno.',
       },
@@ -588,16 +665,10 @@ export const ES_TRANSLATIONS: TranslationBundle = {
     wehopeServicesTitle: 'Servicios regionales y líneas de apoyo',
   },
   advocate: {
-    eyebrow: 'Talleres y Defensoría · Solicitantes HomeFirst y RSC de WeHOPE',
-    title: 'Talleres de vivienda y apoyo de coordinadores',
+    eyebrow: 'Apoyo de Coordinadores y Directorio · Condados de Santa Clara y San Mateo',
+    title: 'Orientación de Vivienda y Apoyo de Coordinadores',
     subtitle:
-      'Alterne entre el taller para solicitantes residentes de HomeFirst y el taller para coordinadores de servicios residenciales (RSC) de WeHOPE, realice pre-evaluaciones sin datos personales o exporte su resumen.',
-    unlockRscWorkshop: 'Abrir escritorio RSC WeHOPE',
-    lockRscWorkshop: 'Bloquear modo RSC',
-    unlockHomefirstWorkshop: 'Abrir escritorio HomeFirst',
-    lockHomefirstWorkshop: 'Bloquear modo HomeFirst',
-    trackHomefirstLabel: 'Solicitantes Residentes HomeFirst',
-    trackWehopeRscLabel: 'Coordinadores de Servicios Residenciales (RSC) WeHOPE',
+      'Consulte los pasos de Entrada Coordinada, realice pre-evaluaciones SCCHA sin datos personales, configure su guía de selección en RentCafé o exporte su resumen.',
     exportSummaryBtn: 'Exportar resumen PDF',
     screenerTitle: 'Pre-evaluación SCCHA (Cero datos personales)',
     screenerSubtitle:

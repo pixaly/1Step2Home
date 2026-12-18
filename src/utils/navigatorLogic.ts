@@ -48,7 +48,7 @@ export const NAVIGATOR_PHASES: NavigatorPhase[] = [
     phase: 1,
     shortTitle: 'Triage',
     title: 'Urgent Crisis & Immediate Shelter Triage',
-    summary: 'Safety tonight, HomeFirst Here4You, Coordinated Entry, and WeHOPE mobile hygiene.',
+    summary: 'Safety tonight, Here4You shelter hotline, Coordinated Entry, and WeHOPE mobile hygiene.',
   },
   {
     phase: 2,
@@ -91,6 +91,7 @@ const STREET_ADDRESS_PATTERN = /\b\d{2,5}\s+[A-Za-z0-9.\s]{2,30}\s+(?:St|Street|
 
 const PUBLIC_OFFICIAL_EMAILS = new Set([
   'ce@homefirstservices.org',
+  'info@homefirstservices.org',
   'fairhousing@scchousingauthority.org',
 ]);
 const PUBLIC_OFFICIAL_PHONES = new Set([

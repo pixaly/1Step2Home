@@ -1,7 +1,5 @@
 import { jsPDF } from 'jspdf';
 import {
-  DEPOSIT_HANDOFF_CHECKLIST,
-  HOMEFIRST_HOPE_CHECKLIST,
   SCCHA_HELP_CONTACTS,
   SCCHA_PORTAL_STEPS,
   SCCHA_PREP_CHECKLIST,
@@ -42,8 +40,6 @@ export interface BuildExportPacketInput {
   completedSteps: number[];
   checkedPrepItems: number[];
   checkedOrderItems: number[];
-  handoffChecks: string[];
-  homefirstChecks: string[];
   criteria: EligibilityCriteria;
   options?: ExportSectionOptions;
   now?: Date;
@@ -106,12 +102,6 @@ export interface ReadinessExportPacket {
     here4YouHotline: string;
     countyOshHotline: string;
   };
-  workshopProgress: {
-    rscHandoffDone: number;
-    rscHandoffTotal: number;
-    homefirstHopeDone: number;
-    homefirstHopeTotal: number;
-  };
 }
 
 export function buildReadinessExportPacket(
@@ -159,12 +149,6 @@ export function buildReadinessExportPacket(
       completedCount: completedChecklistItems,
       totalCount: totalChecklistItems,
       percent: overallPercent,
-    },
-    workshopProgress: {
-      rscHandoffDone: input.handoffChecks.length,
-      rscHandoffTotal: DEPOSIT_HANDOFF_CHECKLIST.length,
-      homefirstHopeDone: input.homefirstChecks.length,
-      homefirstHopeTotal: HOMEFIRST_HOPE_CHECKLIST.length,
     },
   };
 

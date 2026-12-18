@@ -148,14 +148,14 @@ export function CommunityNavigatorChat({
         </div>
 
         <ol
-          className="grid grid-cols-5 gap-1.5"
+          className="flex overflow-x-auto sm:grid sm:grid-cols-5 gap-2 pb-1 no-scrollbar snap-x"
           aria-label="5-phase housing navigator progress"
         >
           {NAVIGATOR_PHASES.map((item) => {
             const isActive = item.phase === activePhase;
             const isPast = item.phase < activePhase;
             return (
-              <li key={item.phase}>
+              <li key={item.phase} className="min-w-[92px] sm:min-w-0 shrink-0 snap-start">
                 <button
                   type="button"
                   disabled={isLoading}
@@ -164,7 +164,7 @@ export function CommunityNavigatorChat({
                   }
                   aria-current={isActive ? 'step' : undefined}
                   title={`Jump to Phase ${item.phase}: ${item.title}`}
-                  className={`w-full text-left px-1.5 sm:px-2.5 py-2 rounded-lg border transition-colors min-h-[44px] ${
+                  className={`w-full text-left px-2.5 py-2 rounded-lg border transition-colors min-h-[44px] ${
                     isActive
                       ? 'bg-[#0F766E] border-[#0F766E] text-white'
                       : isPast
@@ -175,7 +175,7 @@ export function CommunityNavigatorChat({
                   <span className="block font-mono text-[10px] font-semibold tabular-nums">
                     0{item.phase}
                   </span>
-                  <span className="block text-[10px] sm:text-[11px] font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
+                  <span className="block text-[11px] font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
                     {item.shortTitle}
                   </span>
                 </button>
@@ -187,7 +187,7 @@ export function CommunityNavigatorChat({
 
       {/* Conversation History */}
       <div
-        className="space-y-3 max-h-80 overflow-y-auto pr-1"
+        className="space-y-3 max-h-[52dvh] sm:max-h-80 overflow-y-auto pr-1"
         aria-live="polite"
         data-testid="navigator-chat-log"
       >
@@ -247,7 +247,7 @@ export function CommunityNavigatorChat({
                 type="button"
                 disabled={isLoading}
                 onClick={() => handleSubmitText(reply)}
-                className="text-left text-xs font-medium px-3 py-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] hover:border-[#0F766E] hover:text-[#0F172A] transition-colors min-h-[38px]"
+                className="text-left text-xs font-medium px-3 py-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] hover:border-[#0F766E] hover:text-[#0F172A] transition-colors min-h-[44px]"
               >
                 {reply}
               </button>
@@ -284,7 +284,7 @@ export function CommunityNavigatorChat({
               type="button"
               disabled={isLoading}
               onClick={() => void sendToNavigator(failedMessages)}
-              className="text-xs font-semibold underline hover:text-[#7F1D1D] shrink-0"
+              className="text-xs font-semibold underline hover:text-[#7F1D1D] shrink-0 min-h-[36px] px-1"
             >
               Retry
             </button>
@@ -310,7 +310,7 @@ export function CommunityNavigatorChat({
               if (piiWarning) setPiiWarning(null);
             }}
             placeholder={assistant.replyPlaceholder}
-            className="flex-1 min-h-[44px] px-3.5 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+            className="flex-1 min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
           />
           <button
             type="submit"

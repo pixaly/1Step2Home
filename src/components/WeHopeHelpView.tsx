@@ -10,9 +10,9 @@ export function WeHopeHelpView() {
   const { materials } = t;
 
   return (
-    <div className="space-y-10">
-      <section className="grid lg:grid-cols-12 gap-8 items-stretch">
-        <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+    <div className="space-y-8 sm:space-y-10">
+      <section className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
+        <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
               <LinkedText text={materials.wehopeEyebrow} />
@@ -20,7 +20,7 @@ export function WeHopeHelpView() {
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F172A]">
               <LinkedText text={materials.wehopeTitle} />
             </h2>
-            <p className="text-base text-[#334155] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#334155] leading-relaxed">
               <LinkedText text={materials.wehopeIntro} />
             </p>
             <p className="text-xs text-[#475569]">
@@ -33,7 +33,7 @@ export function WeHopeHelpView() {
 
           <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-[#E2E8F0]">
             {WEHOPE_LOCATIONS.map((loc) => (
-              <div key={loc.label} className="space-y-1.5">
+              <div key={loc.label} className="space-y-1">
                 <h3 className="text-sm font-semibold text-[#0F172A]">{loc.label}</h3>
                 <p className="text-xs text-[#475569] flex items-start gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
@@ -41,7 +41,7 @@ export function WeHopeHelpView() {
                 </p>
                 <a
                   href={loc.tel}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F766E] hover:underline tabular-nums pt-0.5"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[#0F766E] hover:underline tabular-nums"
                 >
                   <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{loc.phone}</span>
@@ -63,11 +63,11 @@ export function WeHopeHelpView() {
         <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
           {materials.wehopeServicesTitle}
         </h2>
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
           {WEHOPE_PROGRAMS.map((prog) => (
             <article
               key={prog.name}
-              className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-2.5"
+              className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-6 space-y-2.5"
             >
               <h3 className="text-lg font-semibold text-[#0F766E]">{prog.name}</h3>
               <p className="text-xs font-medium text-[#475569]">{prog.locations}</p>

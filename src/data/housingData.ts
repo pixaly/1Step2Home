@@ -46,19 +46,6 @@ export interface SimulatorScreen {
   practiceOptions?: string[];
 }
 
-export interface PartnerLane {
-  stepNumber: string;
-  partner: string;
-  role: string;
-  description: string;
-}
-
-export interface DepositChecklistItem {
-  id: string;
-  label: string;
-  note: string;
-}
-
 export const PUBLIC_STEPS: PublicStep[] = [
   {
     id: 1,
@@ -304,7 +291,7 @@ export const SIMULATOR_SCREENS: SimulatorScreen[] = [
     step: 1,
     title: 'Account & Contact Setup',
     fieldLabel: 'Primary Contact Email & Backup Phone',
-    sampleValue: 'jordan.rivera.sj@gmail.com | (408) 555-0194',
+    sampleValue: 'applicant@example.com | (408) 555-0194',
     coachTip:
       'Always use a personal email the guest controls long-term—never a temporary shelter address—and add the WeHOPE case manager as an alternate contact.',
   },
@@ -338,43 +325,6 @@ export const SIMULATOR_SCREENS: SimulatorScreen[] = [
     sampleValue: 'Confirmed: Calendar reminder set for 180-day portal check-in',
     coachTip:
       'Set a phone alarm or HMIS case note 5 months out so the guest logs in before their profile expires.',
-  },
-];
-
-export const PARTNER_LANES: PartnerLane[] = [
-  {
-    stepNumber: '01',
-    partner: 'WeHOPE',
-    role: 'Temporary Placement & Navigation',
-    description:
-      'Stabilizes guests in shelter or safe parking, completes Coordinated Entry, gathers IDs and income proof, and unlocks all SCCHA RentCafé vouchers.',
-  },
-  {
-    stepNumber: '02',
-    partner: 'SCCHA / Housing Authorities',
-    role: 'Ongoing Rental Subsidy',
-    description:
-      'Issues the ongoing monthly voucher (HCV, PBV, Mainstream, HUD-VASH) once pulled from the interest list or Coordinated Entry pool.',
-  },
-  {
-    stepNumber: '03',
-    partner: 'HomeFirst & Move-In Partners',
-    role: 'Security Deposits',
-    description:
-      'Partners like HomeFirst assist specifically with security deposits once the guest has a verified voucher and unit match.',
-  },
-];
-
-export const DEPOSIT_HANDOFF_CHECKLIST: DepositChecklistItem[] = [
-  {
-    id: 'match-letter',
-    label: 'Official voucher or unit match letter verified',
-    note: 'Confirm unit address, move-in date, and monthly rent share.',
-  },
-  {
-    id: 'landlord-w9',
-    label: 'Landlord W-9 & rent reasonableness packet ready',
-    note: 'Required before deposit partner funds can be disbursed.',
   },
 ];
 
@@ -713,104 +663,6 @@ export const TWENTY_ITEM_APPLICATION_CHECKLIST: ApplicationOrderItem[] = [
   { order: 20, phase: 'Lease-Up', task: 'Bring any unit match letter to WeHOPE & HomeFirst right away for security deposit assistance.' },
 ];
 
-export interface HomeFirstProgram {
-  id: string;
-  name: string;
-  scope: string;
-  phone: string;
-  tel: string;
-  emailOrPortal?: string;
-  hoursOrSite: string;
-  description: string;
-}
-
-export const HOMEFIRST_PROGRAMS: HomeFirstProgram[] = [
-  {
-    id: 'here4you',
-    name: 'Here4You Shelter Hotline (Santa Clara County)',
-    scope: 'Countywide Emergency Shelter Intake',
-    phone: '(408) 385-2400',
-    tel: 'tel:4083852400',
-    hoursOrSite: 'Daily 9:00 AM – 7:00 PM · Santa Clara County',
-    description:
-      'Central Santa Clara County shelter intake hotline (operated in partnership with Bill Wilson Center and county providers) for emergency shelter beds, family shelter screening, and temporary housing referrals.',
-  },
-  {
-    id: 'coordinated-entry',
-    name: 'Santa Clara County Coordinated Entry (OSH & HomeFirst)',
-    scope: 'Regional Housing Pool Assessment',
-    phone: '(408) 278-6400 / (408) 539-2100',
-    tel: 'tel:4082786400',
-    emailOrPortal: 'osh.santaclaracounty.gov · Dial 211 (24/7)',
-    hoursOrSite: 'Countywide Access Points (OSH, HomeFirst, LifeMoves, PATH)',
-    description:
-      'Administers VI-SPDAT assessments and updates HMIS chronicity/disability records for Santa Clara County Permanent Supportive Housing (PSH) and Rapid Rehousing pulls.',
-  },
-  {
-    id: 'brc-shelter',
-    name: 'Boccardo Reception Center (BRC) & Adult Shelter',
-    scope: '24/7 Adult Stabilization & Navigation',
-    phone: '(408) 539-2100',
-    tel: 'tel:4085392100',
-    hoursOrSite: '2011 Little Orchard St, San Jose · Referral via Here4You',
-    description:
-      'Provides safe emergency beds, meals, showers, medical coordination, and housing case management for single adults in Santa Clara County.',
-  },
-  {
-    id: 'sobrato-family',
-    name: 'Sobrato House & Family Living Center',
-    scope: 'Family Shelter & Rapid Rehousing',
-    phone: '(408) 539-2100',
-    tel: 'tel:4085392100',
-    hoursOrSite: 'Santa Clara County Family Sites · Intake via Here4You',
-    description:
-      'Emergency and transitional shelter for households with minor children paired with Rapid Rehousing and move-in deposit planning.',
-  },
-  {
-    id: 'hope-deposits',
-    name: 'HOPE Move-In & Security Deposit Assistance',
-    scope: 'Lease-Up Deposit & Move-In Bridge',
-    phone: '(408) 539-2100',
-    tel: 'tel:4085392100',
-    hoursOrSite: 'Requires Match Letter & Landlord W-9',
-    description:
-      'Covers one-time security deposits and essential move-in costs once a household holds a verified voucher briefing or PSH/Rapid Rehousing unit match.',
-  },
-  {
-    id: 'veterans-ssvf',
-    name: 'Veterans Supportive Services (SSVF & HUD-VASH Bridge)',
-    scope: 'U.S. Military Veterans & Families',
-    phone: '(408) 539-2100',
-    tel: 'tel:4085392100',
-    hoursOrSite: 'Santa Clara & San Mateo Veteran Outreach',
-    description:
-      'Coordinates SSVF rapid rehousing, eviction prevention, security deposits, and VA Palo Alto / San Jose HUD-VASH voucher referrals.',
-  },
-];
-
-export const HOMEFIRST_HOPE_CHECKLIST: DepositChecklistItem[] = [
-  {
-    id: 'hf-match-letter',
-    label: 'Verified SCCHA voucher briefing, PSH referral, or unit match letter',
-    note: 'Confirm move-in window, unit address, and approved monthly contract rent.',
-  },
-  {
-    id: 'hf-rent-cap',
-    label: 'Security deposit checked against California AB 12 (Civ. Code § 1950.5) cap',
-    note: 'Generally capped at 1 month’s rent (qualifying small landlords with ≤2 properties and ≤4 total units may charge up to 2 months, except active-duty military tenants remain capped at 1 month).',
-  },
-  {
-    id: 'hf-landlord-w9',
-    label: 'Signed Intent to Rent, Landlord W-9, and payee ACH/check form collected',
-    note: 'Payments disburse directly to verified property owners or management companies.',
-  },
-  {
-    id: 'hf-rentcafe-active',
-    label: 'Confirmed SCCHA RentCafé status & 15-business-day change reporting plan',
-    note: 'Verify lease-up contact email and phone are updated inside portal.scchousingauthority.org.',
-  },
-];
-
 export interface ZeroIncomeOption {
   id: string;
   costLabel: string;
@@ -886,6 +738,9 @@ export const ZERO_INCOME_GUIDE_EN: ZeroIncomeGuideContent = {
 
 export const IRS_GET_TRANSCRIPT_URL = 'https://www.irs.gov/individuals/get-transcript';
 export const SCCHA_TENANT_PORTAL_URL = 'https://portal.scchousingauthority.org/';
+export const SCCHA_RESIDENT_TENANT_PORTAL_URL =
+  'https://portal-scchousingauthority.securecafe.com/residentservices/santa-clara-county-live-0/userlogin.aspx';
+export const BAY_AREA_211_URL = 'https://211bayarea.org/';
 
 export interface ScchaZeroIncomeStep {
   id: string;
@@ -956,6 +811,116 @@ export const SCCHA_ZERO_INCOME_GUIDE_EN: ScchaZeroIncomeGuideContent = {
     },
   ],
 };
+
+export interface ParticipantZeroIncomeBullet {
+  label?: string;
+  text: string;
+}
+
+export interface ParticipantZeroIncomeAction {
+  id: string;
+  number: string;
+  title: string;
+  summary: string;
+  bullets?: ParticipantZeroIncomeBullet[];
+  linkText?: string;
+  linkUrl?: string;
+  linkDomain?: string;
+  phoneLabel?: string;
+  phoneHref?: string;
+}
+
+export interface ParticipantZeroIncomeGuideContent {
+  eyebrow: string;
+  title: string;
+  reassuranceTitle: string;
+  reassuranceBody: string;
+  intro: string;
+  lobbyNoticeLabel: string;
+  lobbyNoticeBody: string;
+  actions: ParticipantZeroIncomeAction[];
+  specialistTitle: string;
+  specialistBody: string;
+  tenantPortalBtnLabel: string;
+  callScchaLabel: string;
+}
+
+export const PARTICIPANT_ZERO_INCOME_GUIDE_EN: ParticipantZeroIncomeGuideContent = {
+  eyebrow: 'Current SCCHA Section 8 Participants · $0 Income Rights & Next Steps',
+  title: 'Already Have a Section 8 Voucher with $0 Income?',
+  reassuranceTitle: 'Having No Income Does Not Disqualify You',
+  reassuranceBody:
+    'Having no income does not automatically disqualify you from Section 8 housing assistance or make you lose your voucher—it just changes how your rent portion is calculated and what paperwork you need to submit.',
+  intro:
+    'If you are already a participant with the Santa Clara County Housing Authority (SCCHA), here is what you can do:',
+  lobbyNoticeLabel: 'SCCHA Lobby Closure Notice',
+  lobbyNoticeBody:
+    'The SCCHA lobby is closed Friday, December 18, 2026, and Monday, December 21, 2026. You can submit updates anytime in the Tenant Portal or call (408) 275-8770.',
+  actions: [
+    {
+      id: 'report-income-change',
+      number: '01',
+      title: '1. Report the Income Change Right Away',
+      summary:
+        'Log into the Tenant Portal to report an income change immediately. If you lose your job, stop receiving benefits, or have zero income, SCCHA can recalculate your portion of the rent so you are not stuck paying an amount you can no longer afford.',
+      linkText: 'Open SCCHA Tenant Portal',
+      linkUrl: SCCHA_RESIDENT_TENANT_PORTAL_URL,
+      linkDomain: 'portal-scchousingauthority.securecafe.com',
+    },
+    {
+      id: 'zero-income-certification',
+      number: '02',
+      title: '2. Zero-Income Certification & Minimum Rent',
+      summary:
+        'Housing authorities conduct periodic zero-income check-ins and offer hardship relief if you cannot cover a minimum rent amount.',
+      bullets: [
+        {
+          label: 'Zero-income form',
+          text: 'Housing authorities typically ask households with $0 income to fill out a brief "Zero-Income Certification" or questionnaire every few months explaining how basic needs (like food, toiletries, or utilities) are being covered—for example, through CalFresh, family help, or community programs.',
+        },
+        {
+          label: 'Minimum rent & hardship exemption',
+          text: 'Many Section 8 programs have a small minimum rent (usually between $0 and $50/month). If you genuinely have no income and cannot pay even the minimum rent, you can request a financial hardship exemption to have it temporarily suspended.',
+        },
+      ],
+    },
+    {
+      id: 'utility-allowances',
+      number: '03',
+      title: '3. Check Utility Allowances',
+      summary:
+        'If you pay your own utilities and have $0 income, you may be eligible for a utility reimbursement check (a small monthly payment to help cover basic utility costs), depending on your voucher terms and local allowance schedule.',
+    },
+    {
+      id: 'reasonable-accommodation',
+      number: '04',
+      title: '4. Ask About a Reasonable Accommodation (If Related to a Disability)',
+      summary:
+        'If a disability is affecting your ability to work, gather paperwork, or meet reporting deadlines, you can also submit a reasonable accommodation request through the Tenant Portal (for example, asking for extra time to complete a zero-income form or allowing a representative to help you handle it).',
+      linkText: 'Request via SCCHA Tenant Portal',
+      linkUrl: SCCHA_RESIDENT_TENANT_PORTAL_URL,
+      linkDomain: 'portal-scchousingauthority.securecafe.com',
+    },
+    {
+      id: 'local-help-211',
+      number: '05',
+      title: '5. Local Help While You Have No Income',
+      summary:
+        'In Santa Clara County, you can call 211 (or visit their website) to get connected to emergency rental assistance, food programs (like CalFresh), utility discounts (like PG&E’s CARE/REACH programs), and General Assistance (GA) cash aid.',
+      linkText: 'Visit 211 Bay Area',
+      linkUrl: BAY_AREA_211_URL,
+      linkDomain: '211bayarea.org',
+      phoneLabel: 'Call 211 (24/7 Local Help)',
+      phoneHref: 'tel:211',
+    },
+  ],
+  specialistTitle: 'Message Your Housing Specialist or Call SCCHA',
+  specialistBody:
+    'If you are already in the SCCHA program, you can also message your Housing Specialist directly through the Tenant Portal or call SCCHA at (408) 275-8770 to ask about a zero-income adjustment.',
+  tenantPortalBtnLabel: 'Open Tenant Portal',
+  callScchaLabel: 'Call SCCHA (408) 275-8770',
+};
+
 
 
 

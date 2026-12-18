@@ -20,6 +20,8 @@ interface OfficialLinkRule {
 
 export const OFFICIAL_URLS = {
   scchaPortal: 'https://portal.scchousingauthority.org/',
+  scchaResidentPortal:
+    'https://portal-scchousingauthority.securecafe.com/residentservices/santa-clara-county-live-0/userlogin.aspx',
   scchaMain: 'https://www.scchousingauthority.org/',
   wehope: 'https://wehope.org/',
   homefirst: 'https://www.homefirstservices.org/',
@@ -27,6 +29,12 @@ export const OFFICIAL_URLS = {
 } as const;
 
 const OFFICIAL_LINK_RULES: OfficialLinkRule[] = [
+  {
+    pattern:
+      'https?:\\/\\/portal-scchousingauthority\\.securecafe\\.com[^\\s]*|(?<![@\\w.-])portal-scchousingauthority\\.securecafe\\.com\\b',
+    href: OFFICIAL_URLS.scchaResidentPortal,
+    domain: 'portal-scchousingauthority.securecafe.com',
+  },
   {
     pattern: 'https?:\\/\\/portal\\.scchousingauthority\\.org\\/?|(?<![@\\w.-])portal\\.scchousingauthority\\.org\\b\\/?',
     href: OFFICIAL_URLS.scchaPortal,

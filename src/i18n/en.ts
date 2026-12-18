@@ -3,6 +3,7 @@ import {
   CES_VS_SECTION8_ROWS,
   COORDINATED_ENTRY_GUIDE_EN,
   MYTHS_VS_REALITY,
+  PARTICIPANT_ZERO_INCOME_GUIDE_EN,
   PUBLIC_STEPS,
   SCAM_SHIELD_RULES,
   SCAM_VERIFICATION_CHECKLIST,
@@ -91,6 +92,7 @@ export const EN_TRANSLATIONS: TranslationBundle = {
     },
     zeroIncomeGuide: ZERO_INCOME_GUIDE_EN,
     scchaZeroIncomeGuide: SCCHA_ZERO_INCOME_GUIDE_EN,
+    participantZeroIncomeGuide: PARTICIPANT_ZERO_INCOME_GUIDE_EN,
   },
   stepDetail: {
     backToGuide: 'Back to 4-Step Guide',
@@ -206,16 +208,10 @@ export const EN_TRANSLATIONS: TranslationBundle = {
     wehopeServicesTitle: 'Regional Services & Support Lanes',
   },
   advocate: {
-    eyebrow: 'Workshops & Advocate Directory · HomeFirst Applicants & WeHOPE RSCs',
-    title: 'Housing Workshops & Coordinator Support',
+    eyebrow: 'Coordinator Support & Advocate Directory · Santa Clara & San Mateo Counties',
+    title: 'Housing Navigation & Coordinator Support',
     subtitle:
-      'Switch between the HomeFirst Resident Applicant Workshop and the WeHOPE Residential Service Coordinator (RSC) Workshop, run Zero-PII SCCHA screenings, or export your readiness packet.',
-    unlockRscWorkshop: 'Unlock WeHOPE RSC Desk',
-    lockRscWorkshop: 'Lock RSC Mode',
-    unlockHomefirstWorkshop: 'Unlock HomeFirst Desk',
-    lockHomefirstWorkshop: 'Lock HomeFirst Mode',
-    trackHomefirstLabel: 'HomeFirst Resident Applicants',
-    trackWehopeRscLabel: 'WeHOPE Residential Service Coordinators (RSC)',
+      'Explore Coordinated Entry steps, run Zero-PII SCCHA pre-intake screenings, configure your RentCafé selection blueprint, or export a readiness packet.',
     exportSummaryBtn: 'Export Readiness PDF',
     screenerTitle: 'SCCHA Pre-Intake Screener (Zero PII)',
     screenerSubtitle:

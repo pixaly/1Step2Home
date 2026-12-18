@@ -40,24 +40,6 @@ export const DEFAULT_ELIGIBILITY_CRITERIA: EligibilityCriteria = {
   chronicHomeless: false,
 };
 
-export type StaffPartner = 'wehope' | 'homefirst';
-
-export const MASTER_STAFF_CODES: Readonly<Record<StaffPartner, string>> = {
-  wehope: 'WEHOPE2026',
-  homefirst: 'HOMEFIRST2026',
-};
-
-export function resolveStaffPasscodePartner(input: string): StaffPartner | null {
-  const normalized = input.trim().toUpperCase();
-  if (normalized === MASTER_STAFF_CODES.wehope) return 'wehope';
-  if (normalized === MASTER_STAFF_CODES.homefirst) return 'homefirst';
-  return null;
-}
-
-export function validateStaffPasscode(input: string): boolean {
-  return resolveStaffPasscodePartner(input) !== null;
-}
-
 export function calculateReadinessProgress(
   completedSteps: number[],
   totalSteps: number
