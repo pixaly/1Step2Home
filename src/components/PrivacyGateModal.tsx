@@ -1,4 +1,5 @@
 import { ShieldAlert } from "lucide-react";
+import logoImg from "../assets/images/logo_1step2home.jpg";
 
 interface PrivacyGateModalProps {
   onAcknowledge: () => void;
@@ -14,8 +15,13 @@ export function PrivacyGateModal({ onAcknowledge }: PrivacyGateModalProps) {
         className="bg-white max-w-xl w-full rounded-xl shadow-2xl border border-slate-200 p-6 sm:p-8 space-y-6"
       >
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-lg tracking-tight shrink-0">
-            1S
+          <div className="w-12 h-12 rounded-xl bg-[#f5f6f7] border border-slate-200 overflow-hidden shadow-xs shrink-0 flex items-center justify-center">
+            <img
+              src={logoImg}
+              alt="1Step2Home logo"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div>
             <h1 id="privacy-gate-title" className="text-xl font-bold text-slate-900 leading-snug">

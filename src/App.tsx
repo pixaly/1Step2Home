@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Check, Copy, LogOut, Printer, RotateCcw, ShieldCheck, AlertCircle } from "lucide-react";
+import logoImg from "./assets/images/logo_1step2home.jpg";
 import {
   ROADMAP_DATA,
   SITE_LABELS,
@@ -219,9 +220,19 @@ export default function App() {
         <div className="max-w-5xl mx-auto px-4 py-7 sm:py-9">
           {/* Clean Top Bar Contract: Brand wordmark + utility actions */}
           <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-800">
-            <span className="font-bold text-xl tracking-tight text-white whitespace-nowrap shrink-0">
-              1Step2Home
-            </span>
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#f5f6f7] border border-white/15 overflow-hidden shadow-sm shrink-0 flex items-center justify-center">
+                <img
+                  src={logoImg}
+                  alt="1Step2Home logo"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <span className="font-bold text-xl tracking-tight text-white whitespace-nowrap shrink-0">
+                1Step2Home
+              </span>
+            </div>
 
             <div className="no-print flex items-center gap-2.5 shrink-0">
               <button
