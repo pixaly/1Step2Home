@@ -9,17 +9,15 @@ import {
 } from "./data/housingData";
 import { formatCountdown, sanitizeText } from "./utils/sanitize";
 import { PrivacyGateModal } from "./components/PrivacyGateModal";
-import { RentCafeSimulator } from "./components/RentCafeSimulator";
 import { MythRealitySection } from "./components/MythRealitySection";
 import { AdvocateNotesSection } from "./components/AdvocateNotesSection";
 
-type TabId = "roadmap" | "simulator" | "myths" | "advocate";
+type TabId = "roadmap" | "myths" | "advocate";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "roadmap", label: "1. 5-Step Housing Plan" },
-  { id: "simulator", label: "2. SCCHA RentCafé Simulator" },
-  { id: "myths", label: "3. Myth vs. Reality (2026–27)" },
-  { id: "advocate", label: "4. Advocate & Audit Notes" }
+  { id: "roadmap", label: "1. 5-Step CoC Housing Plan" },
+  { id: "myths", label: "2. Myth vs. Reality (2026–27)" },
+  { id: "advocate", label: "3. Advocate & Audit Notes" }
 ];
 
 export default function App() {
@@ -42,7 +40,7 @@ export default function App() {
   const [siteContext, setSiteContext] = useState<SiteContextKey>(() => {
     try {
       const saved = sessionStorage.getItem("1step2home_site_2027");
-      if (saved === "general" || saved === "arena" || saved === "eih" || saved === "motel") {
+      if (saved === "general" || saved === "psh" || saved === "rrh" || saved === "th") {
         return saved;
       }
       return "general";
@@ -55,21 +53,11 @@ export default function App() {
   const [copied, setCopied] = useState<boolean>(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(900);
 
-  // Simulator state
-  const [simVouchers, setSimVouchers] = useState<string[]>([]);
-  const [simContact, setSimContact] = useState<string>("none");
-  const [simRenewal, setSimRenewal] = useState<string>("unknown");
-  const [simDocs, setSimDocs] = useState<string>("missing");
-
   const wipeSession = useCallback((silent = false) => {
     setChecked({});
     setSiteContext("general");
     setBarrierNote("");
     setPiiWarning(false);
-    setSimVouchers([]);
-    setSimContact("none");
-    setSimRenewal("unknown");
-    setSimDocs("missing");
     setSecondsLeft(900);
     try {
       sessionStorage.clear();
@@ -145,19 +133,6 @@ export default function App() {
     setBarrierNote(cleaned);
   };
 
-  const toggleSimVoucher = (val: string) => {
-    setSimVouchers((prev) =>
-      prev.includes(val) ? prev.filter((item) => item !== val) : [...prev, val]
-    );
-  };
-
-  const resetSimulator = () => {
-    setSimVouchers([]);
-    setSimContact("none");
-    setSimRenewal("unknown");
-    setSimDocs("missing");
-  };
-
   const allItems = ROADMAP_DATA.flatMap((g) => g.items);
   const completedCount = allItems.filter((i) => checked[i.id]).length;
   const progressPct = Math.round((completedCount / allItems.length) * 100);
@@ -167,13 +142,13 @@ export default function App() {
   const pendingList = allItems.filter((i) => !checked[i.id]).map((i) => `[ ] ${i.text}`);
 
   const generatedNote =
-    `HOUSING NAVIGATION PLAN UPDATE (${today}) | Setting: ${SITE_LABELS[siteContext]}\n` +
+    `CA-500 CoC HOUSING PLAN UPDATE (${today}) | Program Track: ${SITE_LABELS[siteContext]}\n` +
     `Readiness Score: ${completedCount}/${allItems.length} milestones verified (${progressPct}%).\n` +
     `COMPLETED:\n${doneList.length ? doneList.join("\n") : "- None recorded yet"}\n` +
     `NEXT ACTION ITEMS:\n${
       pendingList.length
         ? pendingList.slice(0, 4).join("\n")
-        : "- All core housing plan steps complete; ready for lease-up."
+        : "- All core CoC housing plan steps complete; ready for lease-up."
     }` +
     (barrierNote.trim() ? `\nNON-PII ACTION NOTES:\n- ${barrierNote.trim()}` : "");
 
@@ -256,22 +231,22 @@ export default function App() {
 
           <div className="pt-6">
             <p className="text-xs font-medium text-blue-300 tracking-wide">
-              Independent Readiness Companion · San José &amp; Santa Clara County · 2026–2027
+              Independent CoC Readiness Companion · Santa Clara County (CA-500) · 2026–2027
             </p>
             <h1 className="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-white max-w-3xl leading-tight text-balance">
-              Audit-Ready Housing Navigation for San José &amp; Santa Clara County
+              Audit-Ready CoC Program Navigation for Santa Clara County (CA-500)
             </h1>
             <p className="mt-3 text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
-              Step-by-step packet verification, Coordinated Entry alignment, SCCHA RentCafé
-              multi-voucher preparation, and warm handoff documentation built for 2026–2027
-              workflows.
+              Step-by-step HUD Continuum of Care (24 CFR Part 578) verification, Coordinated Entry
+              alignment, Clarity HMIS / MyConnectSV readiness, and CoC PSH, RRH, and TH lease-up
+              documentation.
             </p>
 
             {/* Progress Bar */}
             <div className="mt-6 bg-slate-800/80 border border-slate-700 rounded-xl p-4 sm:p-5 max-w-2xl">
               <div className="flex flex-wrap justify-between items-center gap-2 text-sm mb-2.5">
                 <span className="font-semibold text-slate-100">
-                  Documented Housing Plan Readiness
+                  Documented CoC Plan Readiness
                 </span>
                 <span className="font-bold text-blue-300 tabular-nums">
                   {progressPct}% Complete ({completedCount}/{allItems.length} Steps)
@@ -282,7 +257,7 @@ export default function App() {
                 aria-valuenow={progressPct}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-label="Housing plan readiness progress"
+                aria-label="CoC housing plan readiness progress"
                 className="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden"
               >
                 <div
@@ -328,17 +303,17 @@ export default function App() {
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-4 py-8 space-y-6 flex-1 w-full">
-        {/* TAB 1: 5-STEP HOUSING PLAN */}
+        {/* TAB 1: 5-STEP CoC HOUSING PLAN */}
         {activeTab === "roadmap" && (
           <section className="space-y-6">
             <div className="bg-blue-50/70 border border-blue-200 rounded-xl p-5 flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center">
               <div>
                 <h2 className="font-bold text-slate-900 text-base">
-                  2026–2027 San José Compliance &amp; Throughput Alignment
+                  2026–2027 CA-500 CoC Compliance &amp; Coordinated Entry Alignment
                 </h2>
                 <p className="text-sm text-slate-700 mt-1">
                   Check off milestones as they are verified inside official Clarity HMIS /
-                  MyConnectSV systems.
+                  MyConnectSV systems for CoC-funded programs.
                 </p>
               </div>
               <div className="shrink-0 w-full sm:w-auto">
@@ -346,7 +321,7 @@ export default function App() {
                   htmlFor="site-context-select"
                   className="block text-xs font-semibold text-slate-700 mb-1"
                 >
-                  Active Site Context
+                  Active CoC Program Track
                 </label>
                 <select
                   id="site-context-select"
@@ -430,7 +405,7 @@ export default function App() {
                   type="text"
                   value={barrierNote}
                   onChange={handleBarrierChange}
-                  placeholder="Example: Awaiting DMV voucher for ID replacement; scheduled follow-up next Tuesday."
+                  placeholder="Example: Awaiting third-party chronic homelessness verification form; scheduled follow-up next Tuesday."
                   className="w-full min-h-[42px] text-sm border border-slate-300 rounded-lg px-3.5 py-2 text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 />
                 {piiWarning && (
@@ -486,25 +461,10 @@ export default function App() {
           </section>
         )}
 
-        {/* TAB 2: SCCHA RENTCAFE SIMULATOR */}
-        {activeTab === "simulator" && (
-          <RentCafeSimulator
-            simVouchers={simVouchers}
-            onToggleVoucher={toggleSimVoucher}
-            simContact={simContact}
-            onChangeContact={setSimContact}
-            simRenewal={simRenewal}
-            onChangeRenewal={setSimRenewal}
-            simDocs={simDocs}
-            onChangeDocs={setSimDocs}
-            onResetSimulator={resetSimulator}
-          />
-        )}
-
-        {/* TAB 3: MYTH VS REALITY */}
+        {/* TAB 2: MYTH VS REALITY */}
         {activeTab === "myths" && <MythRealitySection />}
 
-        {/* TAB 4: ADVOCATE & AUDIT NOTES */}
+        {/* TAB 3: ADVOCATE & AUDIT NOTES */}
         {activeTab === "advocate" && <AdvocateNotesSection />}
       </main>
 
@@ -518,18 +478,18 @@ export default function App() {
           <p>
             <strong className="text-slate-200">Non-Affiliation &amp; No Endorsement:</strong>{" "}
             1Step2Home is an independently developed workflow and educational tool. It is not
-            affiliated with, sponsored by, endorsed by, or an official system of the Santa Clara
-            County Housing Authority (SCCHA), the City of San José, the County of Santa Clara Office
-            of Supportive Housing, Bitfocus Clarity HMIS, HUD, or any specific nonprofit service
-            provider. All agency names referenced are used strictly for descriptive, educational
-            navigation context.
+            affiliated with, sponsored by, endorsed by, or an official system of the County of Santa
+            Clara Office of Supportive Housing (OSH), the San José/Santa Clara City &amp; County
+            Continuum of Care (CA-500), Bitfocus Clarity HMIS, HUD, or any specific nonprofit
+            service provider. All agency names referenced are used strictly for descriptive,
+            educational navigation context.
           </p>
           <p>
             <strong className="text-slate-200">No Legal, Financial, or Medical Advice:</strong>{" "}
-            Information provided here is for general workflow guidance only and does not constitute
-            legal advice or guarantee voucher or housing placement. Always confirm live waitlist
-            openings, eligibility criteria, and official forms directly through authorized government
-            portals.
+            Information provided here is for general CoC workflow guidance only and does not
+            constitute legal advice or guarantee housing placement. Always confirm live CoC program
+            requirements, eligibility criteria, and official forms directly through authorized
+            agencies.
           </p>
           <p>
             <strong className="text-slate-200">Zero-PII &amp; Ephemeral Session Protection:</strong>{" "}

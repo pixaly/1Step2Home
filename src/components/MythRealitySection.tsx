@@ -5,11 +5,11 @@ export function MythRealitySection() {
     <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs">
       <div className="border-b border-slate-200 pb-5">
         <h2 className="text-2xl font-bold text-slate-900">
-          Housing Myths vs. 2026–2027 Reality
+          CoC Housing Myths vs. 2026–2027 Reality
         </h2>
         <p className="text-sm text-slate-600 mt-1.5 max-w-2xl">
-          Plain-language facts for residents and shelter staff navigating San José&apos;s interim
-          housing transitions and permanent housing pipelines.
+          Plain-language facts for residents and staff navigating Santa Clara County&apos;s HUD
+          Continuum of Care (CA-500) Coordinated Entry and CoC-funded housing pipelines.
         </p>
       </div>
 

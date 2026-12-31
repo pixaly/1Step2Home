@@ -50,7 +50,8 @@ export function PrivacyGateModal({ onAcknowledge }: PrivacyGateModalProps) {
             </li>
             <li>
               1Step2Home is an <strong>independent educational companion</strong>—not an official
-              portal of SCCHA, Bitfocus HMIS, HUD, or any government or nonprofit agency.
+              portal of the County of Santa Clara Office of Supportive Housing (OSH), CA-500 CoC,
+              Bitfocus Clarity HMIS, HUD, or any government or nonprofit agency.
             </li>
           </ul>
         </div>
