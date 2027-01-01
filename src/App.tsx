@@ -1,40 +1,38 @@
 import React, { useState, useEffect, useCallback } from "react";
 import {
-  AlertCircle,
-  AlertTriangle,
-  Check,
-  Copy,
-  FileText,
+  ArrowRight,
   LogOut,
-  Printer,
+  Menu,
   RotateCcw,
-  ShieldCheck
+  ShieldCheck,
+  X
 } from "lucide-react";
 import logoImg from "./assets/images/logo_1step2home.jpg";
+import heroPathwayImg from "./assets/images/hero_housing_pathway_1798766347146.jpg";
 import {
   COC_ROADMAP_DATA,
   COC_TRACK_LABELS,
-  COC_TRACK_OPTIONS,
   CocTrackKey
 } from "./data/cocData";
+import { QUICK_START_PATHS, STEP_PLAIN_GUIDES } from "./data/clientStepGuides";
 import {
   buildProgressNote,
   clearBrowserStorageAndClipboard,
   formatCountdown,
   sanitizeText
 } from "./utils/sanitize";
+import {
+  getNextIncompleteStepId,
+  shouldAutoStartFromSearch
+} from "./utils/navigation";
 import { PrivacyGateModal } from "./components/PrivacyGateModal";
 import { MythRealitySection } from "./components/MythRealitySection";
 import { AdvocateNotesSection } from "./components/AdvocateNotesSection";
 import { ClientPrepHandoutModal } from "./components/ClientPrepHandoutModal";
+import { HousingNavigator, StepViewMode } from "./components/HousingNavigator";
+import { CaseNoteBuilder } from "./components/CaseNoteBuilder";
 
 type TabId = "roadmap" | "myths" | "advocate";
-
-const TABS: { id: TabId; label: string }[] = [
-  { id: "roadmap", label: "1. Step-by-Step Housing Plan (CoC)" },
-  { id: "myths", label: "2. Myth vs. Reality (2026–27)" },
-  { id: "advocate", label: "3. Case Manager & Audit Notes" }
-];
 
 const STORAGE_KEYS = {
   ack: "1step2home_coc_ack_2027",
@@ -45,12 +43,19 @@ const STORAGE_KEYS = {
 export default function App() {
   const [acknowledged, setAcknowledged] = useState<boolean>(() => {
     try {
+      if (typeof window !== "undefined" && shouldAutoStartFromSearch(window.location.search)) {
+        return true;
+      }
       return sessionStorage.getItem(STORAGE_KEYS.ack) === "true";
     } catch {
       return false;
     }
   });
   const [activeTab, setActiveTab] = useState<TabId>("roadmap");
+  const [activeStepId, setActiveStepId] = useState<string>("step1");
+  const [viewMode, setViewMode] = useState<StepViewMode>("guided");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+
   const [checked, setChecked] = useState<Record<string, boolean>>(() => {
     try {
       const saved = sessionStorage.getItem(STORAGE_KEYS.checked);
@@ -79,6 +84,7 @@ export default function App() {
 
   const resetCheckboxesOnly = useCallback(() => {
     setChecked({});
+    setActiveStepId("step1");
     try {
       sessionStorage.setItem(STORAGE_KEYS.checked, JSON.stringify({}));
     } catch {
@@ -97,10 +103,12 @@ export default function App() {
     setShowPrepHandout(false);
     setAcknowledged(false);
     setActiveTab("roadmap");
+    setActiveStepId("step1");
+    setViewMode("guided");
+    setMobileMenuOpen(false);
     void clearBrowserStorageAndClipboard();
   }, []);
 
-  // Persist to tab-only sessionStorage (wipes automatically when tab closes)
   useEffect(() => {
     if (!acknowledged) return;
     try {
@@ -111,7 +119,6 @@ export default function App() {
     }
   }, [acknowledged, checked, cocTrack]);
 
-  // 15-Minute Shared Kiosk Inactivity Auto-Wipe
   useEffect(() => {
     if (!acknowledged) return;
 
@@ -162,6 +169,8 @@ export default function App() {
   const allItems = COC_ROADMAP_DATA.flatMap((g) => g.items);
   const completedCount = allItems.filter((i) => checked[i.id]).length;
   const progressPct = Math.round((completedCount / allItems.length) * 100);
+  const nextIncompleteId = getNextIncompleteStepId(COC_ROADMAP_DATA, checked);
+  const nextIncompleteGuide = STEP_PLAIN_GUIDES[nextIncompleteId];
 
   const today = new Date().toLocaleDateString("en-CA");
   const doneList = allItems.filter((i) => checked[i.id]).map((i) => `[x] ${i.text}`);
@@ -194,420 +203,437 @@ export default function App() {
     }
   };
 
+  const navigateToStep = (stepId: string) => {
+    setActiveTab("roadmap");
+    setViewMode("guided");
+    setActiveStepId(stepId);
+    setMobileMenuOpen(false);
+    setTimeout(() => {
+      document.getElementById("navigator-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 30);
+  };
+
+  const switchSection = (tab: TabId) => {
+    setActiveTab(tab);
+    setMobileMenuOpen(false);
+  };
+
   if (!acknowledged) {
     return <PrivacyGateModal onAcknowledge={handleAcknowledge} />;
   }
 
   return (
     <>
-    <div id="app-workspace-shell" className="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
-      {/* Top Privacy & Kiosk Auto-Wipe Banner */}
-      <div className="no-print bg-amber-950 text-amber-50 px-4 py-2.5 text-xs sm:text-sm border-b border-amber-800">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
-            <span>
-              <strong>Privacy Protection On</strong> — Do not type names, SSNs, DOBs, or ID numbers.
-              Tab auto-clears in{" "}
-              <strong className="font-mono tabular-nums">{formatCountdown(secondsLeft)}</strong>.
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={wipeSession}
-            className="inline-flex items-center gap-1.5 bg-rose-700 hover:bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Quick Exit &amp; Wipe Screen</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Header & Hero */}
-      <header className="bg-slate-900 text-white border-b border-slate-800">
-        <div className="max-w-5xl mx-auto px-4 py-7 sm:py-9">
-          {/* Clean Top Bar Contract: Brand wordmark + utility actions */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-800">
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#f5f6f7] border border-white/15 overflow-hidden shadow-sm shrink-0 flex items-center justify-center">
-                <img
-                  src={logoImg}
-                  alt="1Step2Home logo"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <span className="font-bold text-xl tracking-tight text-white whitespace-nowrap shrink-0">
-                1Step2Home
+      <div id="app-workspace-shell" className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+        {/* Slim Sticky Privacy & Quick-Exit Safety Bar (< 7% of mobile height) */}
+        <div className="no-print sticky top-0 z-30 bg-slate-900 text-slate-100 border-b border-slate-800 px-4 py-2 text-xs">
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+              <span className="sm:hidden whitespace-nowrap">
+                <strong>Private</strong> ·{" "}
+                <strong className="font-mono tabular-nums text-white">
+                  {formatCountdown(secondsLeft)}
+                </strong>
+              </span>
+              <span className="hidden sm:inline truncate">
+                <strong>Private Mode</strong> · No personal info stored · Auto-clears in{" "}
+                <strong className="font-mono tabular-nums text-white">
+                  {formatCountdown(secondsLeft)}
+                </strong>
               </span>
             </div>
+            <button
+              type="button"
+              onClick={wipeSession}
+              className="inline-flex items-center gap-1.5 bg-rose-700 hover:bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 min-h-[32px] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Quick Exit &amp; Wipe</span>
+            </button>
+          </div>
+        </div>
 
-            <div className="no-print flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+        {/* Clean 3-Zone Top Bar Contract */}
+        <header className="no-print bg-white border-b border-slate-200">
+          <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-8">
+            {/* Zone 1: Single-line Brand Wordmark */}
+            <a
+              href="#top"
+              onClick={(e) => {
+                e.preventDefault();
+                switchSection("roadmap");
+              }}
+              className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-md"
+            >
+              <img
+                src={logoImg}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="w-8 h-8 rounded-lg border border-slate-200 object-cover shrink-0"
+              />
+              <span className="font-extrabold text-lg tracking-tight text-slate-900 whitespace-nowrap shrink-0">
+                1Step2Home
+              </span>
+            </a>
+
+            {/* Zone 2: 4 Clean Single-Line Nav Links */}
+            <nav
+              aria-label="Primary Navigation"
+              className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+            >
               <button
                 type="button"
-                onClick={() => setShowPrepHandout(true)}
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm bg-blue-600 hover:bg-blue-500 text-white font-semibold px-3.5 py-2 min-h-[40px] rounded-lg border border-blue-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                onClick={() => switchSection("roadmap")}
+                aria-current={activeTab === "roadmap" ? "page" : undefined}
+                className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  activeTab === "roadmap"
+                    ? "border-blue-700 text-slate-900 font-semibold"
+                    : "border-transparent hover:text-slate-900 hover:border-slate-300"
+                }`}
               >
-                <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Client Check-In Prep Handout</span>
+                Housing Steps
+              </button>
+              <button
+                type="button"
+                onClick={() => switchSection("myths")}
+                aria-current={activeTab === "myths" ? "page" : undefined}
+                className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  activeTab === "myths"
+                    ? "border-blue-700 text-slate-900 font-semibold"
+                    : "border-transparent hover:text-slate-900 hover:border-slate-300"
+                }`}
+              >
+                Myths &amp; Facts
+              </button>
+              <button
+                type="button"
+                onClick={() => switchSection("advocate")}
+                aria-current={activeTab === "advocate" ? "page" : undefined}
+                className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  activeTab === "advocate"
+                    ? "border-blue-700 text-slate-900 font-semibold"
+                    : "border-transparent hover:text-slate-900 hover:border-slate-300"
+                }`}
+              >
+                Case Manager
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-slate-100 px-3.5 py-2 min-h-[40px] rounded-lg border border-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="py-1.5 border-b-2 border-transparent hover:text-slate-900 hover:border-slate-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
-                <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Print Checklist</span>
+                Print Checklist
               </button>
+            </nav>
+
+            {/* Zone 3: 1 Primary Action + Mobile Menu Trigger */}
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={resetCheckboxesOnly}
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm bg-rose-950/80 hover:bg-rose-900 text-rose-100 px-3.5 py-2 min-h-[40px] rounded-lg border border-rose-800/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                onClick={() => setShowPrepHandout(true)}
+                className="hidden sm:inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Reset Checkboxes Only</span>
+                Check-In Handout
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-expanded={mobileMenuOpen}
+                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-5 h-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="w-5 h-5" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>
 
-          <div className="pt-6">
-            <p className="text-xs font-medium text-blue-300 tracking-wide">
-              Independent Housing Prep Companion · Santa Clara County (CA-500 CoC) · 2026–2027
-            </p>
-            <h1 className="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-white max-w-3xl leading-tight text-balance">
-              Step-by-Step Housing Prep Guide (Audit-Prep)
-            </h1>
-            <p className="mt-3 text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
-              Plain-language steps to get ready for Santa Clara County housing programs (HUD CoC /
-              24 CFR Part 578), local priority matching (CES / Clarity HMIS / MyConnectSV), survivor
-              protections (VAWA), and supportive, rapid re-housing, or transitional housing
-              paperwork (PH-PSH, PH-RRH, TH).
-            </p>
-
-            {/* Progress Bar */}
-            <div className="mt-6 bg-slate-800/80 border border-slate-700 rounded-xl p-4 sm:p-5 max-w-2xl">
-              <div className="flex flex-wrap justify-between items-center gap-2 text-sm mb-2.5">
-                <span className="font-semibold text-slate-100">
-                  Your Housing Prep Progress (CoC Readiness)
-                </span>
-                <span className="font-bold text-blue-300 tabular-nums">
-                  {progressPct}% Complete ({completedCount}/{allItems.length} Steps)
-                </span>
-              </div>
-              <div
-                role="progressbar"
-                aria-valuenow={progressPct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Housing prep plan readiness progress"
-                className="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden"
-              >
-                <div
-                  className="bg-blue-500 h-2.5 rounded-full transition-all duration-200"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Navigation Tabs */}
-      <nav
-        aria-label="Workspace Sections"
-        className="no-print bg-white border-b border-slate-200 sticky top-0 z-20"
-      >
-        <div
-          role="tablist"
-          className="max-w-5xl mx-auto px-4 flex flex-wrap gap-1.5 py-2 text-xs sm:text-sm font-medium"
-        >
-          {TABS.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
+          {/* Mobile Drawer Menu */}
+          {mobileMenuOpen && (
+            <nav
+              aria-label="Mobile Navigation"
+              className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1.5"
+            >
               <button
-                key={tab.id}
-                id={`tab-${tab.id}`}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-controls={`panel-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3 sm:px-4 py-2 min-h-[40px] rounded-lg text-left leading-snug transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                  isActive
-                    ? "bg-blue-50 text-blue-700 font-semibold border border-blue-200"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent"
+                onClick={() => switchSection("roadmap")}
+                className={`w-full text-left px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-semibold ${
+                  activeTab === "roadmap"
+                    ? "bg-blue-50 text-blue-800"
+                    : "text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                {tab.label}
+                Housing Steps
               </button>
-            );
-          })}
-        </div>
-      </nav>
+              <button
+                type="button"
+                onClick={() => switchSection("myths")}
+                className={`w-full text-left px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-semibold ${
+                  activeTab === "myths"
+                    ? "bg-blue-50 text-blue-800"
+                    : "text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                Myths &amp; Facts
+              </button>
+              <button
+                type="button"
+                onClick={() => switchSection("advocate")}
+                className={`w-full text-left px-3.5 py-2.5 min-h-[44px] rounded-lg text-sm font-semibold ${
+                  activeTab === "advocate"
+                    ? "bg-blue-50 text-blue-800"
+                    : "text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                Case Manager
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setShowPrepHandout(true);
+                }}
+                className="w-full text-left px-3.5 py-2.5 min-h-[44px] rounded-lg bg-blue-700 text-white text-sm font-semibold"
+              >
+                Open Check-In Handout
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  window.print();
+                }}
+                className="w-full text-left px-3.5 py-2.5 min-h-[44px] rounded-lg text-slate-700 hover:bg-slate-50 text-sm font-medium"
+              >
+                Print Checklist
+              </button>
+            </nav>
+          )}
+        </header>
 
-      {/* Main Content */}
-      <main className="max-w-5xl mx-auto px-4 py-8 space-y-6 flex-1 w-full">
-        {/* TAB 1: 5-STEP CoC HOUSING PLAN */}
-        {activeTab === "roadmap" && (
-          <section
-            id="panel-roadmap"
-            role="tabpanel"
-            aria-labelledby="tab-roadmap"
-            className="space-y-6"
-          >
-            <div className="bg-blue-50/70 border border-blue-200 rounded-xl p-5 flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center">
-              <div>
-                <h2 className="font-bold text-slate-900 text-base">
-                  Santa Clara County Housing Prep &amp; Priority Guide (2026–2027 CA-500 CoC)
-                </h2>
-                <p className="text-sm text-slate-700 mt-1">
-                  Check off steps as they are confirmed inside the official county system (Clarity
-                  HMIS / MyConnectSV) for HUD-funded housing programs (24 CFR Part 578).
-                </p>
-              </div>
-              <div className="shrink-0 w-full sm:w-auto">
-                <label
-                  htmlFor="coc-track-select"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
-                >
-                  Housing Program Type (CoC Track)
-                </label>
-                <select
-                  id="coc-track-select"
-                  value={cocTrack}
-                  onChange={(e) => setCocTrack(e.target.value as CocTrackKey)}
-                  className="w-full sm:w-auto min-h-[40px] text-sm bg-white border border-blue-300 rounded-lg pl-3 pr-8 py-1.5 text-slate-800 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                >
-                  {COC_TRACK_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+        {/* Main Workspace */}
+        <main className="max-w-6xl mx-auto px-4 py-8 space-y-8 flex-1 w-full">
+          {/* Hero Split + 4-Column Quick Path Strip (shown on Housing Steps tab) */}
+          {activeTab === "roadmap" && (
+            <section aria-labelledby="hero-heading" className="space-y-6">
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs grid lg:grid-cols-12 items-stretch">
+                <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+                  <div className="space-y-3">
+                    <p className="text-xs font-semibold text-blue-700 tracking-wide">
+                      Santa Clara County Housing Companion · CA-500 CoC · 2026–2027
+                    </p>
+                    <h1
+                      id="hero-heading"
+                      className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight text-balance max-w-2xl"
+                    >
+                      Your Step-by-Step Path to Housing Readiness
+                    </h1>
+                    <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+                      Follow five calm, plain-language steps to prepare paperwork, get ready for
+                      your priority check-in, and move into safe housing without sharing personal
+                      information online.
+                    </p>
+                  </div>
 
-            <div className="space-y-5">
-              {COC_ROADMAP_DATA.map((group) => {
-                const groupDone = group.items.filter((i) => checked[i.id]).length;
-                return (
-                  <div
-                    key={group.id}
-                    className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs"
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-100">
-                      <div>
-                        <p className="text-xs font-semibold text-blue-700">
-                          {group.step} · {group.priorityLabel}
-                        </p>
-                        <h3 className="font-bold text-slate-900 text-lg mt-0.5">{group.title}</h3>
-                      </div>
-                      <span className="text-xs font-medium text-slate-500 tabular-nums">
-                        {groupDone}/{group.items.length} verified
+                  {/* Single Dominant Primary CTA + Secondary Link */}
+                  <div className="flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => navigateToStep(nextIncompleteId)}
+                      className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                      <span>
+                        {completedCount === 0
+                          ? "Start Step 1: Paperwork"
+                          : `Continue Step ${nextIncompleteGuide?.stepNumber ?? 1}: ${
+                              nextIncompleteGuide?.shortNavLabel.replace(/^\d+\.\s*/, "") ?? "Next"
+                            }`}
+                      </span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={resetCheckboxesOnly}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Reset Checkboxes</span>
+                    </button>
+                  </div>
+
+                  {/* Live Readiness Meter */}
+                  <div className="pt-4 border-t border-slate-100 space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                      <span className="font-semibold text-slate-700">Your Prep Progress</span>
+                      <span className="font-bold text-blue-700 tabular-nums">
+                        {progressPct}% ({completedCount} of {allItems.length} steps checked)
                       </span>
                     </div>
-                    <div className="space-y-2 mt-3.5">
-                      {group.items.map((item) => {
-                        const isChecked = !!checked[item.id];
-                        return (
-                          <label
-                            key={item.id}
-                            className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors min-h-[44px] ${
-                              isChecked
-                                ? "border-slate-200 bg-slate-50/80"
-                                : "border-slate-100 hover:bg-slate-50"
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={() => toggleItem(item.id)}
-                              className="mt-0.5 h-4 w-4 rounded accent-blue-600 shrink-0"
-                            />
-                            <span
-                              className={`text-sm leading-relaxed ${
-                                isChecked ? "line-through text-slate-400" : "text-slate-800"
-                              }`}
-                            >
-                              {item.text}
-                            </span>
-                          </label>
-                        );
-                      })}
+                    <div
+                      role="progressbar"
+                      aria-valuenow={progressPct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label="Housing prep readiness progress"
+                      className="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden"
+                    >
+                      <div
+                        className="bg-blue-700 h-2.5 rounded-full transition-all duration-200"
+                        style={{ width: `${progressPct}%` }}
+                      />
                     </div>
                   </div>
-                );
-              })}
-            </div>
-
-            {/* PII-Filtered Action Note & HMIS Copy Box */}
-            <div className="no-print bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs space-y-5">
-              <div>
-                <label
-                  htmlFor="barrier-note-input"
-                  className="block font-bold text-slate-900 text-sm mb-2"
-                >
-                  Next-Step Note (No names, phones, emails, DOBs, or personal details)
-                </label>
-                <div
-                  role="note"
-                  className="mb-2.5 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 leading-relaxed"
-                >
-                  <AlertTriangle
-                    className="w-4 h-4 text-amber-700 shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <strong>Privacy Reminder:</strong> Auto-redaction only catches{" "}
-                    <strong>SSNs, phone numbers, emails, DOBs, and ID numbers</strong>—it does{" "}
-                    <strong>not</strong> catch names, shelter names, or other personal details.
-                  </span>
                 </div>
-                <input
-                  id="barrier-note-input"
-                  type="text"
-                  value={barrierNote}
-                  onChange={handleBarrierChange}
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  placeholder="Example: Waiting on letter confirming long-term or repeated time unhoused (separate from medical/disability form); follow-up Tuesday."
-                  className="w-full min-h-[42px] text-sm border border-slate-300 rounded-lg px-3.5 py-2 text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                />
-                {piiWarning && (
-                  <p
-                    role="alert"
-                    className="mt-2 flex items-center gap-1.5 text-xs text-rose-700 font-semibold"
-                  >
-                    <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      Privacy Guard Triggered: A potential SSN, phone number, email, DOB, or ID
-                      number was automatically hidden to protect your privacy.
-                    </span>
-                  </p>
-                )}
-              </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-200">
-                <div>
-                  <h3 className="font-bold text-slate-900 text-base">
-                    Copy-Ready Case Note Template (HMIS Progress Note)
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Copy and paste into the county system (Clarity HMIS). Only enter names or
-                    personal records inside your authorized, secure agency database (24 CFR §
-                    578.103(b)).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                >
-                  {copyStatus === "copied" ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-                      <span>Copied!</span>
-                    </>
-                  ) : copyStatus === "failed" ? (
-                    <>
-                      <AlertCircle className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-                      <span>Clipboard Blocked — Select &amp; Copy Below</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Copy Note Text</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
-                <label className="inline-flex items-center gap-2.5 cursor-pointer font-medium text-slate-800 select-none">
-                  <input
-                    type="checkbox"
-                    checked={includeAllPending}
-                    onChange={(e) => setIncludeAllPending(e.target.checked)}
-                    className="h-4 w-4 rounded accent-blue-600 shrink-0"
+                <div className="lg:col-span-5 bg-slate-100 border-t lg:border-t-0 lg:border-l border-slate-200 min-h-[220px]">
+                  <img
+                    src={heroPathwayImg}
+                    alt="Sunlit California neighborhood pathway leading toward welcoming apartment homes"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover aspect-[16/9] lg:aspect-auto"
                   />
-                  <span>Include all remaining unchecked items ({totalPending})</span>
-                </label>
-                <span className="text-slate-600 tabular-nums font-medium">
-                  {totalPending === 0
-                    ? "0 unchecked items remaining (0 hidden)"
-                    : isTruncated
-                      ? `Showing ${shownPending} of ${totalPending} unchecked (${hiddenPending} hidden)`
-                      : `Showing all ${totalPending} unchecked (0 hidden)`}
-                </span>
+                </div>
               </div>
 
-              <textarea
-                rows={includeAllPending ? Math.min(18, Math.max(7, totalPending + 6)) : 8}
-                readOnly
-                aria-label="Generated HMIS progress note template"
-                value={generatedNote}
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-xs sm:text-sm font-mono text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              {/* Full-Width 4-Column Quick Start Path Strip */}
+              <div className="space-y-3">
+                <h2 className="text-sm font-bold text-slate-700">
+                  Where are you right now? Pick a starting point:
+                </h2>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {QUICK_START_PATHS.map((path, index) => (
+                    <button
+                      key={path.id}
+                      type="button"
+                      onClick={() => {
+                        if (path.targetType === "handout") {
+                          setShowPrepHandout(true);
+                        } else if (path.targetType === "myths") {
+                          switchSection("myths");
+                        } else if (path.targetStepId) {
+                          navigateToStep(path.targetStepId);
+                        }
+                      }}
+                      className="group text-left bg-white border border-slate-200 hover:border-blue-600 rounded-xl p-5 flex flex-col justify-between gap-4 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-semibold text-blue-700">
+                          0{index + 1}. {path.audienceCue}
+                        </p>
+                        <h3 className="text-base font-bold text-slate-900 leading-snug">
+                          {path.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                          {path.description}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 group-hover:translate-x-0.5 transition-transform">
+                        <span>{path.actionLabel}</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Tab 1: Guided 5-Step Navigator + Case Note Builder */}
+          {activeTab === "roadmap" && (
+            <div className="space-y-8">
+              <HousingNavigator
+                checked={checked}
+                onToggleItem={toggleItem}
+                cocTrack={cocTrack}
+                onChangeTrack={setCocTrack}
+                activeStepId={activeStepId}
+                onSelectStep={setActiveStepId}
+                viewMode={viewMode}
+                onChangeViewMode={setViewMode}
+                onOpenHandout={() => setShowPrepHandout(true)}
+                onJumpToCaseNote={() => {
+                  document
+                    .getElementById("case-note-builder")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              />
+
+              <CaseNoteBuilder
+                barrierNote={barrierNote}
+                onBarrierChange={handleBarrierChange}
+                piiWarning={piiWarning}
+                includeAllPending={includeAllPending}
+                onToggleIncludeAllPending={setIncludeAllPending}
+                totalPending={totalPending}
+                shownPending={shownPending}
+                hiddenPending={hiddenPending}
+                isTruncated={isTruncated}
+                generatedNote={generatedNote}
+                copyStatus={copyStatus}
+                onCopy={handleCopy}
               />
             </div>
-          </section>
-        )}
+          )}
 
-        {/* TAB 2: MYTH VS REALITY */}
-        {activeTab === "myths" && (
-          <div id="panel-myths" role="tabpanel" aria-labelledby="tab-myths">
-            <MythRealitySection />
+          {/* Tab 2: Myths & Facts */}
+          {activeTab === "myths" && (
+            <MythRealitySection
+              onGoToSteps={() => switchSection("roadmap")}
+              onOpenHandout={() => setShowPrepHandout(true)}
+            />
+          )}
+
+          {/* Tab 3: Case Manager & Audit Notes */}
+          {activeTab === "advocate" && (
+            <AdvocateNotesSection onGoToSteps={() => switchSection("roadmap")} />
+          )}
+        </main>
+
+        {/* Quiet Legal & Non-Affiliation Footer */}
+        <footer className="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
+          <div className="max-w-6xl mx-auto px-4 py-8 text-xs space-y-2.5 leading-relaxed">
+            <p className="text-slate-100 font-semibold">
+              © 2026–2027 1Step2Home — Independent Personal Creation &amp; Educational Readiness
+              Companion
+            </p>
+            <p>
+              <strong className="text-slate-200">Non-Affiliation &amp; No Endorsement:</strong>{" "}
+              1Step2Home is an independently developed workflow and educational tool. It is not
+              affiliated with, sponsored by, endorsed by, or an official system of the County of
+              Santa Clara Office of Supportive Housing (OSH), the San José/Santa Clara City &amp;
+              County Continuum of Care (CA-500), Bitfocus Clarity HMIS, HUD, or any specific
+              nonprofit service provider. All agency names referenced are used strictly for
+              descriptive, educational navigation context.
+            </p>
+            <p>
+              <strong className="text-slate-200">No Legal, Financial, or Medical Advice:</strong>{" "}
+              Information provided here is for general educational CoC workflow guidance only and
+              does not constitute legal advice, create an attorney-client or case-management
+              relationship, or guarantee housing placement. Always verify current 24 CFR Part 578
+              rules, active federal NOFO notices, CA-500 CoC Written Standards, and official forms
+              directly through authorized agencies or qualified legal counsel.
+            </p>
+            <p>
+              <strong className="text-slate-200">
+                Privacy Protection On (Zero-PII, 24 CFR § 578.103(b) &amp; VAWA Confidentiality):
+              </strong>{" "}
+              No personal data is collected, transmitted, or stored on external servers. Session
+              data clears automatically when this tab closes or after 15 minutes of inactivity.
+            </p>
           </div>
-        )}
+        </footer>
+      </div>
 
-        {/* TAB 3: ADVOCATE & AUDIT NOTES */}
-        {activeTab === "advocate" && (
-          <div id="panel-advocate" role="tabpanel" aria-labelledby="tab-advocate">
-            <AdvocateNotesSection />
-          </div>
-        )}
-      </main>
-
-      {/* Creator IP, Non-Affiliation & Legal Disclaimer Footer */}
-      <footer className="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
-        <div className="max-w-5xl mx-auto px-4 py-8 text-xs space-y-2.5 leading-relaxed">
-          <p className="text-slate-100 font-semibold">
-            © 2026–2027 1Step2Home — Independent Personal Creation &amp; Educational Readiness
-            Companion
-          </p>
-          <p>
-            <strong className="text-slate-200">Non-Affiliation &amp; No Endorsement:</strong>{" "}
-            1Step2Home is an independently developed workflow and educational tool. It is not
-            affiliated with, sponsored by, endorsed by, or an official system of the County of Santa
-            Clara Office of Supportive Housing (OSH), the San José/Santa Clara City &amp; County
-            Continuum of Care (CA-500), Bitfocus Clarity HMIS, HUD, or any specific nonprofit
-            service provider. All agency names referenced are used strictly for descriptive,
-            educational navigation context.
-          </p>
-          <p>
-            <strong className="text-slate-200">No Legal, Financial, or Medical Advice:</strong>{" "}
-            Information provided here is for general educational CoC workflow guidance only and does
-            not constitute legal advice, create an attorney-client or case-management relationship,
-            or guarantee housing placement. Always verify current 24 CFR Part 578 rules, active
-            federal NOFO notices, CA-500 CoC Written Standards, and official forms directly through
-            authorized agencies or qualified legal counsel.
-          </p>
-          <p>
-            <strong className="text-slate-200">
-              Privacy Protection On (Zero-PII, 24 CFR § 578.103(b) &amp; VAWA Confidentiality):
-            </strong>{" "}
-            No personal data is collected, transmitted, or stored on external servers. Session data
-            clears automatically when this tab closes or after 15 minutes of inactivity.
-          </p>
-        </div>
-      </footer>
-    </div>
-
-    <ClientPrepHandoutModal
-      isOpen={showPrepHandout}
-      onClose={() => setShowPrepHandout(false)}
-    />
+      <ClientPrepHandoutModal
+        isOpen={showPrepHandout}
+        onClose={() => setShowPrepHandout(false)}
+      />
     </>
   );
 }

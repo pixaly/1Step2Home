@@ -1,20 +1,41 @@
-export function AdvocateNotesSection() {
+import { ArrowRight, Printer } from "lucide-react";
+
+interface AdvocateNotesSectionProps {
+  onGoToSteps?: () => void;
+}
+
+export function AdvocateNotesSection({ onGoToSteps }: AdvocateNotesSectionProps) {
   return (
     <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs space-y-6">
-      <div className="border-b border-slate-200 pb-5">
-        <h2 className="text-2xl font-bold text-slate-900">
-          2026–2027 Case Manager &amp; File Audit Guide (CoC)
-        </h2>
-        <p className="text-sm text-slate-600 mt-1.5 max-w-2xl">
-          Quick reference for case managers and housing providers keeping audit-ready files in Santa
-          Clara County (HUD CoC / 24 CFR Part 578 / CA-500).
-        </p>
+      <div className="border-b border-slate-200 pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold text-blue-700">
+            Staff &amp; Audit Companion · 24 CFR Part 578
+          </p>
+          <h2 className="text-2xl font-extrabold text-slate-900 mt-1 text-balance">
+            2026–2027 Case Manager &amp; File Audit Guide (CoC)
+          </h2>
+          <p className="text-sm text-slate-600 mt-1.5 max-w-2xl">
+            Quick reference for case managers and housing providers keeping audit-ready files in
+            Santa Clara County (HUD CoC / 24 CFR Part 578 / CA-500).
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[40px] rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <Printer className="w-4 h-4" aria-hidden="true" />
+          <span>Print Guide</span>
+        </button>
       </div>
 
       <div className="grid sm:grid-cols-3 gap-5">
-        <div className="p-5 rounded-lg border border-slate-200 bg-slate-50/70">
-          <h3 className="font-bold text-slate-900 text-sm">
-            1. Eligibility, Yearly Check-In &amp; 5-Year Files
+        <div className="p-5 rounded-xl border border-slate-200 bg-slate-50/70">
+          <p className="text-xs font-semibold text-blue-700">01. Record Retention</p>
+          <h3 className="font-bold text-slate-900 text-base mt-1">
+            Eligibility, Yearly Check-In &amp; 5-Year Files
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
             Under 24 CFR § 578.103 and § 578.77, files document housing status at intake, yearly
@@ -23,9 +44,10 @@ export function AdvocateNotesSection() {
           </p>
         </div>
 
-        <div className="p-5 rounded-lg border border-slate-200 bg-slate-50/70">
-          <h3 className="font-bold text-slate-900 text-sm">
-            2. Home Safety Check (HQS / NSPIRE inspection) &amp; Fair Rent Check
+        <div className="p-5 rounded-xl border border-slate-200 bg-slate-50/70">
+          <p className="text-xs font-semibold text-blue-700">02. Unit Standards</p>
+          <h3 className="font-bold text-slate-900 text-base mt-1">
+            Home Safety Check (HQS / NSPIRE inspection) &amp; Fair Rent Check
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
             Before housing funds are paid, the apartment must pass a Home Safety Check (HQS / NSPIRE
@@ -35,9 +57,10 @@ export function AdvocateNotesSection() {
           </p>
         </div>
 
-        <div className="p-5 rounded-lg border border-slate-200 bg-slate-50/70">
-          <h3 className="font-bold text-slate-900 text-sm">
-            3. Survivor Privacy (VAWA) &amp; System Safeguards (HMIS)
+        <div className="p-5 rounded-xl border border-slate-200 bg-slate-50/70">
+          <p className="text-xs font-semibold text-blue-700">03. Confidentiality</p>
+          <h3 className="font-bold text-slate-900 text-base mt-1">
+            Survivor Privacy (VAWA) &amp; System Safeguards (HMIS)
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
             Under 24 CFR § 578.99(j) and § 578.103(b), programs uphold survivor housing and
@@ -82,6 +105,19 @@ export function AdvocateNotesSection() {
           </li>
         </ul>
       </div>
+
+      {onGoToSteps && (
+        <div className="pt-2 flex justify-end">
+          <button
+            type="button"
+            onClick={onGoToSteps}
+            className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>Return to Client Checklist</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </section>
   );
 }
