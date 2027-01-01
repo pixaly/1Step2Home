@@ -25,6 +25,11 @@
 }
 
 @media print {
+  @page {
+    size: letter;
+    margin: 0.45in;
+  }
+
   .no-print {
     display: none !important;
   }
@@ -32,6 +37,10 @@
   body {
     background-color: #ffffff !important;
     color: #0f172a !important;
+  }
+
+  body[data-print-target="handout"] #app-workspace-shell {
+    display: none !important;
   }
 
   header {

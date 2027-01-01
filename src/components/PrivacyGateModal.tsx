@@ -36,30 +36,33 @@ export function PrivacyGateModal({ onAcknowledge }: PrivacyGateModalProps) {
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-950 space-y-2.5">
           <div className="flex items-center gap-2 font-bold text-amber-950">
             <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
-            <span>Strict Zero-PII Rule (HIPAA &amp; HMIS Safeguard)</span>
+            <span>
+              Privacy Protection Rule — No Personal Details (24 CFR § 578.103(b) / VAWA / HMIS)
+            </span>
           </div>
           <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm leading-relaxed">
             <li>
               <strong>
-                Never enter real client names, dates of birth, SSNs, phone numbers, or Clarity HMIS IDs.
+                Do not type names, dates of birth (DOBs), SSNs, street addresses, phone numbers, or
+                ID numbers (such as Clarity HMIS IDs).
               </strong>
             </li>
             <li>
-              This tool uses <strong>tab-only memory</strong> and automatically wipes after 15 minutes
-              of inactivity to protect shared shelter devices.
+              This tool uses <strong>tab-only memory</strong> and automatically clears after 15
+              minutes of inactivity to protect shared kiosk or agency devices.
             </li>
             <li>
-              1Step2Home is an <strong>independent educational companion</strong>—not an official
-              portal of the County of Santa Clara Office of Supportive Housing (OSH), CA-500 CoC,
-              Bitfocus Clarity HMIS, HUD, or any government or nonprofit agency.
+              1Step2Home is an <strong>independent educational guide</strong>—not an official portal
+              of the County of Santa Clara Office of Supportive Housing (OSH), CA-500 CoC, Bitfocus
+              Clarity HMIS, HUD, or any government or nonprofit agency.
             </li>
           </ul>
         </div>
 
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          By continuing, you agree to use this checklist solely as a non-identifying workflow guide
-          and to enter all personal client records exclusively inside authorized, HIPAA/HMIS-compliant
-          agency systems.
+          By continuing, you agree to use this guide only as a private, non-identifying housing prep
+          checklist (not legal advice) and to enter all personal records exclusively inside
+          authorized, secure agency systems (24 CFR § 578.103(b) &amp; VAWA).
         </p>
 
         <button
@@ -67,7 +70,7 @@ export function PrivacyGateModal({ onAcknowledge }: PrivacyGateModalProps) {
           onClick={onAcknowledge}
           className="w-full min-h-[44px] bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-3 px-4 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 cursor-pointer"
         >
-          I Understand — Open Zero-PII Workspace
+          I Understand — Open Private Workspace
         </button>
       </div>
     </div>

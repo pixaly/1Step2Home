@@ -1,6 +1,6 @@
 {
   "name": "1Step2Home",
-  "description": "Independent Zero-PII HUD Continuum of Care (CA-500) readiness companion for Santa Clara County CoC-funded housing workflows.",
+  "description": "Independent, privacy-protected Step-by-Step Housing Prep Guide (Audit-Prep) for Santa Clara County housing programs (CA-500 CoC).",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

@@ -1,20 +1,20 @@
-import { MYTH_ITEMS } from "../data/housingData";
+import { COC_MYTH_ITEMS } from "../data/cocData";
 
 export function MythRealitySection() {
   return (
     <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs">
       <div className="border-b border-slate-200 pb-5">
         <h2 className="text-2xl font-bold text-slate-900">
-          CoC Housing Myths vs. 2026–2027 Reality
+          Housing Myths vs. 2026–2027 Facts
         </h2>
         <p className="text-sm text-slate-600 mt-1.5 max-w-2xl">
-          Plain-language facts for residents and staff navigating Santa Clara County&apos;s HUD
-          Continuum of Care (CA-500) Coordinated Entry and CoC-funded housing pipelines.
+          Plain-language facts for people seeking housing and case managers navigating Santa Clara
+          County&apos;s housing system (CA-500 CoC / Coordinated Entry / 24 CFR Part 578).
         </p>
       </div>
 
       <div className="mt-6 grid md:grid-cols-2 gap-5">
-        {MYTH_ITEMS.map((item) => (
+        {COC_MYTH_ITEMS.map((item) => (
           <article
             key={item.id}
             className="border border-slate-200 rounded-lg p-5 bg-slate-50/70 flex flex-col justify-between"
